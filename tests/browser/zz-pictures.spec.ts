@@ -40,7 +40,10 @@ for (const scheme of ["light", "dark"] as const)
           await page.getByRole("button", { name: "Seitenaktionen" }).last().click();
         } else {
           await page.getByRole("button", { name: "Seitenaktionen" }).last().click();
-          await page.getByRole("menuitem", { name: /^Lesemodus/ }).or(page.getByRole("button", { name: /^Lesemodus/ })).first().click();
+          await page.waitForTimeout(500);
+          await page.getByText("Mehr …", { exact: true }).click();
+          await shot("menu-more");
+          await page.getByText(/^Lesemodus/).last().click();
           await page.waitForTimeout(600);
           await page.getByRole("button", { name: "Seitenaktionen" }).last().click();
         }
@@ -58,6 +61,6 @@ for (const scheme of ["light", "dark"] as const)
       await page.reload();
       await step("copied", async () => { const b = page.locator(".confirm-button").first(); await b.scrollIntoViewIfNeeded(); await b.click(); });
       await page.goto("/#settings/workspace");
-      await step("saved", async () => { const f = page.getByRole("textbox", { name: "Name" }).first(); await f.fill(`Mein Bereich ${info.project.name}`); await page.getByRole("button", { name: "Speichern", exact: true }).first().click(); });
+      await step("saved", async () => { const f = page.getByRole("textbox", { name: "Name" }).first(); await f.fill(`Mein Bereich ${info.project.name} ${scheme}`); await page.getByRole("button", { name: "Speichern", exact: true }).first().click(); });
     });
   });
