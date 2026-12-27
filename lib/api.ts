@@ -17,6 +17,8 @@ import { shiftArea } from "./server-metrics";
 import { setUserTextMenu, userTextMenu } from "./user-text-menu";
 import { setUserPageIcon, userPageIcon } from "./user-page-icon";
 import { setUserExternalLinkIcon, userExternalLinkIcon } from "./user-external-link-icon";
+import { setUserVocabularyMarks, userVocabularyMarks } from "./user-vocabulary-marks";
+import { hasVocabulary } from "./vocabulary-server";
 import { discoveryPanelsBoot, setUserDiscoveryPanels, setWorkspaceDiscoveryPanels } from "./discovery-panels-server";
 import { setUserDiscoveryFold, userDiscoveryFolds } from "./discovery-folds-server";
 import { setUserQuoteShortcut, userQuoteShortcut } from "./user-quote-shortcut";
@@ -141,7 +143,7 @@ import { propertiesCollapsed, recordPropertiesCollapsed, recordRelatedCollapsed,
 import { saveSidebarState, sidebarState } from "./sidebar-state";
 import { changeDocTask, deleteDocTask, indexPageTasks, markTasksSeen, reindexRowTasks, restoreDocTask, syncDocTasks } from "./doc-tasks";
 import { taskBadges } from "./task-badges";
-import { dayIn } from "./person-day";
+import { dayIn, parseZone } from "./person-day";
 import { addPersonalTask } from "./personal-tasks";
 import { setMyTaskTarget } from "./my-task-target";
 import { setUserUnassignedTasks } from "./unassigned-tasks-pref";
@@ -585,6 +587,10 @@ export async function bootstrap(user: Identity, wid?: string, agent?: string | n
     pageIcon: await userPageIcon(user.id),
     // "Symbol bei externen Links" (#217, lib/external-link-icon-pref.ts).
     externalLinkIcon: await userExternalLinkIcon(user.id),
+    // Vocabularies (#1799, lib/vocabulary.ts): whether there is one this
+    // person may read (else the app loads nothing), and their switch.
+    vocabulary: await hasVocabulary(user, workspace.id),
+    vocabularyMarks: await userVocabularyMarks(user.id),
     // The panels below pages and records (#1015, lib/discovery-panels.ts):
     // what applies, the person's own choice and the workspace's default.
     discoveryPanels: await discoveryPanelsBoot(user.id, workspace.id),
@@ -703,7 +709,7 @@ export async function bootstrap(user: Identity, wid?: string, agent?: string | n
     // of them overdue (`overdueTasks`), counted on `taskDay` – the person's
     // day (#1112, lib/person-day.ts) – and new (#208).
     taskDay: personDay,
-    ...(await taskBadges(user, workspace.id, personDay).then((b) => ({ dueTasks: b.due, overdueTasks: b.overdue, newTasks: b.fresh }))),
+    ...(await taskBadges(user, workspace.id, personDay, parseZone(zone)).then((b) => ({ dueTasks: b.due, overdueTasks: b.overdue, newTasks: b.fresh }))),
     notificationPrefs: await notificationPrefs(user),
     ...(user.isAdmin ? { incidentThreshold: await incidentThreshold(user.id) } : {}),
     weeklyDigest: await weeklyDigestPrefs(user),
@@ -817,9 +823,10 @@ async function pageTemplatePayload(user: Identity, p: Page): Promise<string> {
       ? JSON.stringify({
           appearance: pageAppearance(p),
           database: await (async () => {
-            // Of the settings only the card mapping (flashcards §8.4).
+            // Of the settings only the card mapping (flashcards §8.4) and that
+            // it is a vocabulary (#1799).
             const { settings, ...rest } = await database(p.id);
-            return { ...rest, fields: await readablePickerFilters(user, rest.fields), ...(settings?.study ? { settings: { study: settings.study } } : {}) };
+            return { ...rest, fields: await readablePickerFilters(user, rest.fields), ...(settings?.study || settings?.vocabulary ? { settings: { ...(settings.study ? { study: settings.study } : {}), ...(settings.vocabulary ? { vocabulary: settings.vocabulary } : {}) } } : {}) };
           })(),
           // Only the records this person sees go into the template.
           rows: await visibleRows(user, p, await rows(p.id)),
@@ -1370,7 +1377,7 @@ async function runCommand(
       p.locked &&
       !["page.update", "page.delete", "page.snapshot"].includes(action)
     )
-      throw new HttpError(409, "Diese Seite ist gesperrt.");
+      throw new HttpError(409, "Diese Seite ist schreibgeschützt.");
     // A page whose kind is switched off for the instance (#386) is kept
     // read-only: renaming, moving, deleting and versions stay.
     if (!["page.update", "page.move", "page.delete", "page.snapshot"].includes(action)) await requireModule(pageModule(p));
@@ -1610,6 +1617,10 @@ async function runCommand(
       // The arrow after links to the web (#217, lib/external-link-icon-pref.ts).
       case "profile.externalLinkIcon":
         result = await setUserExternalLinkIcon(user, b.externalLinkIcon);
+        break;
+      // The marks of vocabulary terms (#1799, lib/vocabulary.ts).
+      case "profile.vocabularyMarks":
+        result = await setUserVocabularyMarks(user, b.vocabularyMarks);
         break;
       // The panels below pages and records, null for the workspace's
       // default (#1015, lib/discovery-panels.ts).
@@ -2486,7 +2497,7 @@ async function runCommand(
           .parse(b.patch);
         if (data.cover !== undefined || data.cover_position !== undefined) {
           if (p.locked && data.locked !== false)
-            throw new HttpError(409, "Diese Seite ist gesperrt.");
+            throw new HttpError(409, "Diese Seite ist schreibgeschützt.");
           if (
             b.coverBase &&
             JSON.stringify(appearanceSchema.parse(b.coverBase)) !==
@@ -2715,7 +2726,7 @@ async function runCommand(
         )
           throw new HttpError(400, "Ungültiges Verschieben.");
         if (destinationParent?.locked)
-          throw new HttpError(409, "Zielseite ist gesperrt.");
+          throw new HttpError(409, "Zielseite ist schreibgeschützt.");
         if (
           !destinationParent &&
           !["editor", "owner"].includes(await spaceRole(user, destination) || "")
@@ -2804,7 +2815,7 @@ async function runCommand(
         result = await runTasksBatch(user, b);
         break;
       case "tasks.batch.undo":
-        result = await undoTasksBatch(user, b);
+        result = await undoTasksBatch(user, b, afterCommit);
         break;
       // "Zuweisen …" in My tasks (#1089, lib/my-task-assign.ts): whom to offer.
       case "tasks.assignable":
@@ -3009,7 +3020,7 @@ async function runCommand(
         // Not write(): its own PIN is checked by setJournalLock (the
         // current one, or a reset by a workspace owner).
         const journal = await requirePage(user, pid(), true);
-        if (journal.locked) throw new HttpError(409, "Diese Seite ist gesperrt.");
+        if (journal.locked) throw new HttpError(409, "Diese Seite ist schreibgeschützt.");
         if (journal.kind !== "journal")
           throw new HttpError(400, "Diese Seite ist kein Journal.");
         // Setting a PIN revokes the journal's links and publications; the
@@ -5811,7 +5822,7 @@ async function runCommand(
           // be locked (as for every other write, see write() above).
           const dbPage = await requirePage(user, db, true);
           await requireUnlocked(user, dbPage);
-          if (dbPage.locked) throw new HttpError(409, "Diese Seite ist gesperrt.");
+          if (dbPage.locked) throw new HttpError(409, "Diese Seite ist schreibgeschützt.");
           const saved = await addBookmarks(
             db,
             user.id,
@@ -5889,7 +5900,7 @@ async function runCommand(
         const db = await bookmarksDatabase(wid(), sid, user.id);
         const dbPage = await requirePage(user, db, true);
         await requireUnlocked(user, dbPage);
-        if (dbPage.locked) throw new HttpError(409, "Diese Seite ist gesperrt.");
+        if (dbPage.locked) throw new HttpError(409, "Diese Seite ist schreibgeschützt.");
         const saved = await addBookmarks(db, user.id, items, await hiddenRowIds(user, dbPage));
         result = { id: db, added: saved.added, skipped: saved.skipped };
         break;

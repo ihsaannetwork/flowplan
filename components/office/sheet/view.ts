@@ -6,16 +6,21 @@
 import type { BorderArea, CellStyle, Color, Model } from "@ironcalc/wasm";
 import { Session } from "./session";
 import { areaOf, isShift, LAST_COLUMN, LAST_ROW, moved, nowhere, shiftFormula, structural, type Area, type Op, type Structural } from "./ops";
+import { choices, matching } from "./lists";
+import { listAt, type List } from "./own";
 import { contrast } from "@/lib/workspace-theme";
 
 export type Selection = { s: string; r: number; c: number; a: Area };
 export type Box = { left: number; top: number; width: number; height: number };
 // The grid's own measures.
-const HEAD_X = 30,
+export const HEAD_X = 30,
   HEAD_Y = 28,
   FROZEN = 3;
 // How much larger the grid writes a point.
-const POINT = 1.2;
+export const POINT = 1.2;
+// What the grid asks for each cell, row and column, and how many answers are kept.
+const KEPT = ["getCellArrayStructure", "getColumnWidth", "getFrozenRowsCount", "getMergedCells", "getRowHeight"] as const;
+const SAID = 20_000;
 const DARK_PAPER = "#16171c";
 type Box4 = { sheet: number; row: number; column: number; width: number; height: number };
 const areaOfBox = (b: Box4): Area => [b.row, b.column, b.row + b.height - 1, b.column + b.width - 1];
@@ -25,7 +30,7 @@ export const rowsOnly = (a: Area) => a[1] === 1 && a[3] === LAST_COLUMN;
 
 const TIME = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
 // The engine marks functions that could fill several cells: =@INDEX(…).
-const unmarked = (formula: string) => (formula.startsWith("=") && formula.includes("@") ? formula.replace(/("(?:[^"]|"")*")|@(?=[\p{L}_][\p{L}\p{N}_.]*\()/gu, (_, text) => text ?? "") : formula);
+export const unmarked = (formula: string) => (formula.startsWith("=") && formula.includes("@") ? formula.replace(/("(?:[^"]|"")*")|@(?=[\p{L}_][\p{L}\p{N}_.]*\()/gu, (_, text) => text ?? "") : formula);
 
 export class SheetView {
   readonly model: Model;
@@ -38,6 +43,13 @@ export class SheetView {
   size = { width: 0, height: 0 };
   // What was cut, until it is pasted or its place has moved.
   cut: { id: string; s: string; a: Area } | null = null;
+  // The chart that is chosen instead of cells (charts.ts), by its name.
+  chart: string | null = null;
+  pick = (id: string | null) => {
+    if (this.chart === id) return;
+    this.chart = id;
+    this.tell();
+  };
   private version = 0;
   private listeners = new Set<() => void>();
   private places = new Set<() => void>();
@@ -142,7 +154,7 @@ export class SheetView {
       const at = this.session[way]();
       if (at && this.book.index(at.s) >= 0) {
         const a = at.a;
-        this.go(at.s, a[2] === LAST_ROW || a[3] === LAST_COLUMN || count(a) > 5000 ? null : a);
+        this.go(at.s, !a || a[2] === LAST_ROW || a[3] === LAST_COLUMN || count(a) > 5000 ? null : a);
       }
     } catch (error) {
       this.failed(error);
@@ -163,6 +175,10 @@ export class SheetView {
     this.tell();
     return author;
   }
+  // Set by the component: something was typed that is not in the cell's list,
+  // and what opens that list.
+  offered: (list: List) => void = () => {};
+  openList: () => boolean = () => false;
   // Set by the component: whether somebody writes in a cell just now.
   writing: () => boolean = () => false;
 
@@ -170,8 +186,12 @@ export class SheetView {
 
   go(s: string, a: Area | null) {
     if (this.book.index(s) < 0) return;
-    if (this.sheet !== s) this.live.setSelectedSheet(this.book.index(s));
+    if (this.sheet !== s) {
+      this.live.setSelectedSheet(this.book.index(s));
+      this.chart = null;
+    }
     if (a) {
+      this.chart = null;
       this.live.setSelectedCell(a[0], a[1]);
       this.live.setSelectedRange(...a);
       this.reveal(a[0], a[1]);
@@ -298,6 +318,26 @@ export class SheetView {
 
   // ---- What the grid gets ----
 
+  // The grid asks for every cell it shows at each of its drawings, although
+  // mostly only the selection has moved: what the engine said holds until
+  // something changes.
+  private said = new Map<string, Map<number, unknown>>();
+  private saidOf: { book: unknown; changes: number; dark: boolean } | null = null;
+  private ask<T>(name: string, sheet = 0, row = 0, column = 0, find = () => (this.live as unknown as Record<string, (...a: number[]) => T>)[name](sheet, row, column)): T {
+    const { book } = this;
+    if (this.saidOf?.book !== book || this.saidOf.changes !== book.changes || this.saidOf.dark !== this.dark) {
+      this.said.clear();
+      this.saidOf = { book, changes: book.changes, dark: this.dark };
+    }
+    let answers = this.said.get(name);
+    if (!answers || answers.size > SAID) this.said.set(name, (answers = new Map()));
+    // Rows and columns: 2^20 and 2^14.
+    const key = (sheet * 2 ** 21 + row) * 2 ** 15 + column;
+    let answer = answers.get(key);
+    if (answer === undefined) answers.set(key, (answer = find()));
+    return answer as T;
+  }
+
   private grid(): Model {
     // eslint-disable-next-line @typescript-eslint/no-this-alias
     const view = this;
@@ -306,36 +346,39 @@ export class SheetView {
       (name: "setSelectedCell" | "setSelectedRange" | "setSelectedSheet" | "onAreaSelecting" | "onArrowDown" | "onArrowUp" | "onArrowLeft" | "onArrowRight" | "onExpandSelectedRange" | "onNavigateToEdgeInDirection" | "onPageDown" | "onPageUp") =>
       (...args: never[]) => {
         if (view.still) return;
+        view.chart = null;
         (view.live[name] as (...a: never[]) => void)(...args);
         view.tell();
       };
     const own: Partial<Record<keyof Model, unknown>> = {
       // ---- Reading ----
       getCellStyle(sheet: number, row: number, column: number) {
-        const got = view.live.getCellStyle(sheet, row, column),
-          { font, fill } = got.style;
-        font.sz = Math.round(font.sz * POINT * 100) / 100;
-        if (view.dark && !fill.color && font.color) font.color = readable(font.color, view.live);
-        // Bars behind light text: dark ones.
-        if (view.dark && !fill.color && got.data_bar) got.data_bar = { ...got.data_bar, is_gradient: false, positive_color: dimmed(got.data_bar.positive_color, view.live), negative_color: dimmed(got.data_bar.negative_color, view.live) };
-        return got;
+        return view.ask("getCellStyle", sheet, row, column, () => {
+          const got = view.live.getCellStyle(sheet, row, column),
+            { font, fill } = got.style;
+          font.sz = Math.round(font.sz * POINT * 100) / 100;
+          if (view.dark && !fill.color && font.color) font.color = readable(font.color, view.live);
+          // Bars behind light text: dark ones.
+          if (view.dark && !fill.color && got.data_bar) got.data_bar = { ...got.data_bar, is_gradient: false, positive_color: dimmed(got.data_bar.positive_color, view.live), negative_color: dimmed(got.data_bar.negative_color, view.live) };
+          return got;
+        });
       },
       getCellContent: (sheet: number, row: number, column: number) => (sheet === view.index ? view.typed(row, column) : unmarked(view.live.getCellContent(sheet, row, column))),
       // A merged title that begins in a frozen column and ends behind it is
       // left out by the grid, unless nothing is frozen for its text.
       getCellType(sheet: number, row: number, column: number) {
-        const frozen = view.live.getFrozenColumnsCount(sheet);
-        view.crossing = frozen && column <= frozen && view.live.getMergedCells(sheet).some((m) => m.row === row && m.column === column && m.column + m.width - 1 > frozen) ? `${row}:${column}` : "";
-        return view.live.getCellType(sheet, row, column);
+        const frozen = view.ask<number>("getFrozenColumnsCount", sheet);
+        view.crossing = frozen && column <= frozen && view.ask<ReturnType<Model["getMergedCells"]>>("getMergedCells", sheet).some((m) => m.row === row && m.column === column && m.column + m.width - 1 > frozen) ? `${row}:${column}` : "";
+        return view.ask("getCellType", sheet, row, column);
       },
       getFormattedCellValue(sheet: number, row: number, column: number) {
         view.crossing = view.crossing === `${row}:${column}` ? "now" : "";
-        return view.live.getFormattedCellValue(sheet, row, column);
+        return view.ask("getFormattedCellValue", sheet, row, column);
       },
       getFrozenColumnsCount(sheet: number) {
         const now = view.crossing === "now";
         view.crossing = "";
-        return now ? 0 : view.live.getFrozenColumnsCount(sheet);
+        return now ? 0 : view.ask("getFrozenColumnsCount", sheet);
       },
       getLanguage: () => view.language,
       getLocale: () => view.language,
@@ -366,6 +409,7 @@ export class SheetView {
       setLocale() {},
       flushSendQueue: () => new Uint8Array(),
     };
+    for (const name of KEPT) own[name] = (sheet: number, row?: number, column?: number) => view.ask(name, sheet, row, column);
     const reading = /^(get|can|copy|resolve|cycle|is)/;
     const made = new Map<string, unknown>();
     return new Proxy({} as Model, {
@@ -402,6 +446,15 @@ export class SheetView {
     }
     if (this.book.index(s) < 0) return;
     if (text === this.typed(r, c) && s === this.sheet) return void this.tell();
+    const list = text && !text.startsWith("=") ? listAt(this.book.info, s, r, c) : null;
+    if (list && list.strict !== "none" && s === this.sheet) {
+      const from = choices(this, list, r, c),
+        right = from.length ? matching(this, from, text) : text;
+      if (right === null) {
+        this.offered(list);
+        if (list.strict === "stop") return void this.tell();
+      } else text = right;
+    }
     const ops: Op[] = [];
     const time = TIME.exec(text.trim());
     if (time) {

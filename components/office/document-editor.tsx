@@ -14,11 +14,19 @@ import { useT } from "../i18n";
 import { useMedia } from "../use-media";
 import { OfficeAwareness } from "./document/awareness";
 import { exportDocx, inText, openView, record, replay, type DocView, type Recorded } from "./document/view";
+import { documentFormats } from "./document/formats";
 import { DocumentShell } from "./document/shell";
 import "superdoc/style.css";
 import "@/app/office-document.css";
 
 type Shown = DocView & { awareness: OfficeAwareness | null; stopRecording?: () => void };
+
+// The file as the server has it.
+const stored = async ({ id, version }: { id: string; version: number }) => {
+  const answer = await fetch(`/api/files/${id}?v=${version}`, { credentials: "same-origin", cache: "no-store" });
+  if (!answer.ok) throw new Error(`HTTP ${answer.status}`);
+  return await answer.blob();
+};
 
 export default function DocumentEditor(props: OfficeEditorProps) {
   const t = useT();
@@ -30,6 +38,8 @@ export default function DocumentEditor(props: OfficeEditorProps) {
   const [view, setView] = useState<DocView | null>(null);
   const [failed, setFailed] = useState<unknown>(null);
   const touch = useCallback(() => sync.current?.touch(), []);
+  // What is written in a footnote is only taken over now and then.
+  const keepNote = useRef<() => void>(undefined);
 
   useLayoutEffect(() => {
     const { opened, start, channel, me, readOnly, register, ready, onLosses, onError, t, phone } = first.current;
@@ -60,7 +70,8 @@ export default function DocumentEditor(props: OfficeEditorProps) {
       if (over) return drop(next);
       const before = shown,
         stage = host.current!.parentElement!,
-        top = stage.scrollTop;
+        top = stage.scrollTop,
+        writing = inText(document.activeElement);
       if (before && !readOnly) {
         const mode = before.ui.document.getSnapshot().mode;
         before.ui.document.setMode("viewing");
@@ -84,18 +95,33 @@ export default function DocumentEditor(props: OfficeEditorProps) {
       }
       shown = next;
       next.element.dataset.shown = "";
+      const zoom = before?.ui.zoom.getSnapshot();
+      if (zoom && zoom.mode !== "fit-width") next.ui.zoom.set(zoom.value);
       drop(before);
       stage.scrollTop = top;
-      if (before) next.core().view.focus();
+      // Whoever only reads stays where they read.
+      if (before && writing) next.core().view.focus();
       setView(next);
+      keepNote.current = next.keepNote;
       if (!readOnly)
         register({
-          flush: () => room?.send(),
+          flush: () => {
+            next.keepNote();
+            room?.send();
+          },
           capture: () => {
             const made = exportDocx(next);
             saving = made.catch(() => {});
             return { state: room!.state(), file: () => made };
           },
+          formats: documentFormats(next),
+        });
+      // Only looking: the file is the stored one.
+      else
+        register({
+          flush() {},
+          capture: () => ({ state: new Uint8Array(), file: () => stored(opened.file) }),
+          formats: documentFormats(next),
         });
     };
     // One after another: a view that is just opening is finished first.
@@ -125,10 +151,7 @@ export default function DocumentEditor(props: OfficeEditorProps) {
         },
         "state" in start ? start.state : null,
       ));
-      const bytes: ArrayBuffer = file ?? (await fetch(`/api/files/${opened.file.id}?v=${opened.file.version}`, { credentials: "same-origin", cache: "no-store" }).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.arrayBuffer();
-      }));
+      const bytes: ArrayBuffer = file ?? (await (await stored(opened.file)).arrayBuffer());
       file = bytes;
       if (over) return;
       if (!readOnly) void docxLosses(new Uint8Array(bytes), t).then((losses) => over || onLosses(losses));
@@ -139,6 +162,7 @@ export default function DocumentEditor(props: OfficeEditorProps) {
     });
     return () => {
       over = true;
+      if (!readOnly) shown?.keepNote();
       sync.current?.send();
       register(null);
       sync.current?.stop();
@@ -156,12 +180,18 @@ export default function DocumentEditor(props: OfficeEditorProps) {
   useEffect(() => {
     if (readOnly) return;
     const events = ["beforeinput", "paste", "cut", "drop", "compositionstart", "keydown"] as const;
+    let pause: ReturnType<typeof setTimeout> | undefined;
     const hear = (event: Event) => {
       if (!inText(event.target) || (event instanceof KeyboardEvent && /^(Arrow|Page|Home|End|Shift|Control|Alt|Meta|Escape)/.test(event.key))) return;
       touch();
+      clearTimeout(pause);
+      pause = setTimeout(() => keepNote.current?.(), 1000);
     };
     events.forEach((name) => window.addEventListener(name, hear, true));
-    return () => events.forEach((name) => window.removeEventListener(name, hear, true));
+    return () => {
+      clearTimeout(pause);
+      events.forEach((name) => window.removeEventListener(name, hear, true));
+    };
   }, [readOnly, touch]);
 
   if (failed) throw failed;

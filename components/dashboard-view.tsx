@@ -24,6 +24,8 @@ import { useT } from "./i18n";
 import { useMasonry } from "./use-masonry";
 import { Modal, PageIcon, api } from "./ui";
 import { Select } from "./select";
+import { TagSymbol } from "./tag-symbol";
+import { TileLookFields, lookFromDraft, type LookDraft } from "./tile-look-fields";
 import { FlowletMenu } from "./flowlet-menu";
 import type { FlowletMenuState } from "./flowlet-block";
 import { FlowletSelect, newPlacement, useSurfaceBlocks } from "./flowlet-picker";
@@ -31,9 +33,15 @@ import { ContextMenu, type ContextMenuItem } from "./context-menu";
 import { useAiAvailability, useAiBlockedHint } from "./ai-context";
 import { currentStreak, localDay } from "./journal-view";
 import { localToday } from "@/lib/task-due";
+import { dueDay } from "@/lib/task-order";
+import { deviceZone } from "@/lib/person-day";
 import { LOCALE_TAG } from "@/lib/locale-tag";
+import { ChartMeasures, type ChartMeasure } from "./chart-measures";
+import { LinksFields, LinksTile } from "./dashboard-links";
+import { compactLook, tileColor } from "@/lib/tile-look";
 import { chartGroupField, chartNumberField } from "@/lib/database-chart";
-import { tileTypes, tileSizes, type Tile, type TileSize, type TileType } from "@/lib/dashboard-schema";
+import { pageLocationHash } from "@/lib/page-location";
+import { tileTypes, tileSizes, type Tile, type TileLink, type TileSize, type TileType } from "@/lib/dashboard-schema";
 import type { DashboardSources } from "@/lib/dashboard";
 import type { DatabaseData } from "./database-view";
 import type { Field, Page, Role, Row, User, View } from "@/lib/types";
@@ -70,7 +78,7 @@ type TileData =
       related: Record<string, Row[]>;
       journalId: string;
       days: { id: string; date: string; written: boolean; excerpt: string }[];
-      tasks: { pageId: string; rowId: string | null; index: number; text: string; due: string | null; title: string; icon: string }[];
+      tasks: { pageId: string; rowId: string | null; index: number; text: string; due: string | null; dueAt?: string | null; title: string; icon: string }[];
       pages: { id: string; title: string; icon: string; kind: string; updated_at: string }[];
       unread: number;
       html: string;
@@ -121,6 +129,7 @@ export default function DashboardView({
     tasks: t("Meine fälligen Aufgaben", "My due tasks"),
     recent: t("Zuletzt geändert", "Recently changed"),
     text: t("Text", "Text"),
+    links: t("Seitenlinks", "Page links"),
     flowlet: "Flowlet",
   };
   const sizeNames: Record<TileSize, string> = {
@@ -224,7 +233,7 @@ export default function DashboardView({
         {tiles.map((tile, index) => (
           <section
             key={tile.id}
-            className={`dashboard-tile size-${tile.size} type-${tile.type}${dragged === tile.id ? " dragging" : ""}`}
+            className={`dashboard-tile size-${tile.size} type-${tile.type}${lookClass(tile, dashboard.data[tile.id])}${dragged === tile.id ? " dragging" : ""}`}
             aria-label={tile.title || typeNames[tile.type]}
             draggable={canEdit}
             onDragStart={(e) => {
@@ -246,6 +255,7 @@ export default function DashboardView({
           >
             <header className="dashboard-tile-header">
               {canEdit && <DotsSixVertical size={16} className="dashboard-grip" aria-hidden="true" />}
+              {tile.type === "number" && tile.look?.icon && <TagSymbol icon={tile.look.icon} size={18} />}
               <h2>{tile.title || defaultTitle(tile, dashboard.data[tile.id], typeNames)}</h2>
               {tile.type === "flowlet" && !canEdit && <FlowletMenu menu={flowletMenus[tile.id] ?? null} />}
               {canEdit && (
@@ -327,6 +337,7 @@ export default function DashboardView({
           initial={configuring}
           isNew={!tiles.some((x) => x.id === configuring.id)}
           sources={dashboard.sources || { databases: [], journals: [] }}
+          pages={pages}
           typeNames={typeNames}
           sizeNames={sizeNames}
           onClose={() => setConfiguring(null)}
@@ -339,6 +350,13 @@ export default function DashboardView({
       )}
     </div>
   );
+}
+
+// The colour of a metric tile (#1809): its own or the one its value asks for.
+function lookClass(tile: Tile, data: TileData | undefined) {
+  if (tile.type !== "number" || !data?.available) return "";
+  const color = tileColor(tile.look, data.value);
+  return color ? ` colored opt-${color}` : "";
 }
 
 function defaultTitle(tile: Tile, data: TileData | undefined, names: Record<TileType, string>) {
@@ -406,7 +424,8 @@ function TileBody({
     case "number":
       return (
         <div className="dashboard-number">
-          <a className="dashboard-value" href={`/#page=${tile.source}`}>
+          {/* The records that were counted: the tile's view with its filters (#1826). */}
+          <a className="dashboard-value" href={`/${pageLocationHash({ pageId: tile.source, viewId: data.view ? tile.view : undefined })}`}>
             {data.formatted}
           </a>
           {tile.target !== null && (
@@ -425,7 +444,7 @@ function TileBody({
               </small>
             </>
           )}
-          <small className="dashboard-muted">{[data.source, data.view as string, data.field].filter(Boolean).join(" · ")}</small>
+          {!tile.look?.hideSource && <small className="dashboard-muted">{[data.source, data.view as string, data.field].filter(Boolean).join(" · ")}</small>}
         </div>
       );
     case "chart":
@@ -439,6 +458,7 @@ function TileBody({
             related={data.related || {}}
             members={members}
             editable={false}
+            valuesFolded
             onSave={async () => undefined}
             onOpenRow={(row) => {
               location.hash = `page=${tile.source}&row=${row}`;
@@ -452,7 +472,9 @@ function TileBody({
       return <JournalTile tile={tile} data={data} />;
     case "tasks": {
       const today = localToday();
-      const due = (data.tasks || []).filter((task) => task.due && task.due <= today);
+      // A date with a time: the day it falls on here.
+      const zone = deviceZone() ?? "UTC";
+      const due = (data.tasks || []).map((task) => (task.dueAt ? { ...task, due: dueDay(task.dueAt, zone) } : task)).filter((task) => task.due && task.due <= today);
       if (!due.length) return <p className="dashboard-muted">{t("Nichts fällig – alles erledigt.", "Nothing due – all done.")}</p>;
       return (
         <ul className="dashboard-list">
@@ -495,6 +517,8 @@ function TileBody({
           </ul>
         </>
       );
+    case "links":
+      return <LinksTile links={tile.links} shown={data.pages || []} pages={pages} editing={editable} />;
     case "view":
       return <ViewTile tile={tile} data={data} userId={userId} members={members} pages={pages} onError={onError} />;
   }
@@ -606,12 +630,14 @@ function TileEditor({
   initial,
   isNew,
   sources,
+  pages,
   typeNames,
   sizeNames,
   onClose,
   onSave,
 }: {
   pageId: string;
+  pages: Page[];
   initial: Tile;
   isNew: boolean;
   sources: DashboardSources;
@@ -634,6 +660,7 @@ function TileEditor({
     interactive: false,
     limit: 6,
     text: "",
+    links: [{ page: "", label: "" }],
     pluginId: "",
     blockType: "",
     label: "",
@@ -652,8 +679,14 @@ function TileEditor({
     (type !== "flowlet" || !!draft.pluginId) &&
     (needsDatabase ? !!database : true) &&
     (type !== "journal" || sources.journals.some((j) => j.id === draft.source)) &&
+    (type !== "links" || (draft.links as TileLink[]).some((l) => l.page)) &&
     (type !== "number" || draft.aggregate === "count" || !!draft.field);
+  // More than one series (#1812): further values or a property, not both.
+  const measures = (draft.measures as ChartMeasure[] | undefined) ?? [];
+  const seriesField = groupFields.some((f) => f.id === draft.seriesField && f.id !== draft.xField) ? String(draft.seriesField) : "";
+  const stacks = (draft.kind === "bar" || draft.kind === "horizontal") && (draft.aggregate === "count" || draft.aggregate === "sum");
   function build(): Tile {
+    const look = compactLook(lookFromDraft((draft.look as LookDraft | undefined) ?? {}));
     const base = { id: String(draft.id), size: draft.size as TileSize, title: String(draft.title || "").slice(0, 120) };
     switch (type) {
       case "view":
@@ -667,6 +700,7 @@ function TileEditor({
           aggregate: draft.aggregate as "count",
           field: draft.aggregate === "count" ? "" : String(draft.field),
           target: typeof draft.target === "number" && Number.isFinite(draft.target) ? draft.target : null,
+          ...(look ? { look } : {}),
         };
       case "chart":
         return {
@@ -678,6 +712,7 @@ function TileEditor({
           xField: String(draft.xField),
           aggregate: draft.aggregate as "count",
           yField: draft.aggregate === "count" ? "" : String(draft.yField),
+          ...(draft.kind === "donut" ? {} : measures.length ? { measures } : seriesField ? { seriesField, ...(stacks && draft.seriesMode === "stacked" ? { seriesMode: "stacked" as const } : {}) } : {}),
         };
       case "journal":
         return { ...base, type, source: String(draft.source) };
@@ -687,6 +722,8 @@ function TileEditor({
         return { ...base, type, limit: Math.max(1, Math.min(20, Number(draft.limit) || 6)) };
       case "text":
         return { ...base, type, text: String(draft.text || "") };
+      case "links":
+        return { ...base, type, links: (draft.links as TileLink[]).filter((l) => l.page).map((l) => ({ page: l.page, label: l.label.trim() })) };
       case "flowlet":
         return { ...base, type, pluginId: String(draft.pluginId), blockType: String(draft.blockType), label: String(draft.label), bindings: String(draft.bindings), data: String(draft.data) };
     }
@@ -709,7 +746,7 @@ function TileEditor({
       >
         <label>
           {t("Art", "Type")}
-          <Select value={type} onChange={(e) => set({ type: e.target.value, source: "", view: "", field: "", xField: "", yField: "" })}>
+          <Select value={type} onChange={(e) => set({ type: e.target.value, source: "", view: "", field: "", xField: "", yField: "", measures: undefined, seriesField: undefined, seriesMode: undefined })}>
             {/* Flowlets only where one is made for dashboards. */}
             {tileTypes.filter((kind) => kind !== "flowlet" || type === "flowlet" || !!flowlets?.length).map((kind) => (
               <option key={kind} value={kind}>
@@ -736,7 +773,7 @@ function TileEditor({
           <>
             <label>
               {t("Datenbank", "Database")}
-              <Select value={String(draft.source)} onChange={(e) => set({ source: e.target.value, view: "", field: "", xField: "", yField: "" })}>
+              <Select value={String(draft.source)} onChange={(e) => set({ source: e.target.value, view: "", field: "", xField: "", yField: "", measures: undefined, seriesField: undefined, seriesMode: undefined })}>
                 <option value="">{t("Auswählen …", "Choose …")}</option>
                 {sources.databases.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -821,6 +858,36 @@ function TileEditor({
                 </Select>
               </label>
             )}
+            {type === "chart" && draft.kind !== "donut" && !seriesField && numberFields.length > 0 && (
+              <div className="tile-look-field" role="group" aria-label={t("Weitere Werte", "More values")}>
+                <span>{t("Weitere Werte", "More values")}</span>
+                <ChartMeasures measures={measures} fields={numberFields} onChange={(next) => set({ measures: next.length ? next : undefined })} />
+              </div>
+            )}
+            {type === "chart" && draft.kind !== "donut" && !measures.length && (
+              <label>
+                {t("Datenreihen", "Series")}
+                <Select value={seriesField} onChange={(e) => set({ seriesField: e.target.value || undefined })}>
+                  <option value="">{t("Keine (eine Reihe)", "None (one series)")}</option>
+                  {groupFields
+                    .filter((f) => f.id !== draft.xField)
+                    .map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                </Select>
+              </label>
+            )}
+            {type === "chart" && seriesField && !measures.length && stacks && (
+              <label>
+                {t("Darstellung der Reihen", "Series layout")}
+                <Select value={String(draft.seriesMode || "grouped")} onChange={(e) => set({ seriesMode: e.target.value })}>
+                  <option value="grouped">{t("Nebeneinander", "Side by side")}</option>
+                  <option value="stacked">{t("Gestapelt", "Stacked")}</option>
+                </Select>
+              </label>
+            )}
             {type === "number" && (
               <label>
                 {t("Ziel (optional, zeigt einen Fortschrittsbalken)", "Target (optional, shows a progress bar)")}
@@ -832,6 +899,7 @@ function TileEditor({
                 />
               </label>
             )}
+            {type === "number" && <TileLookFields look={(draft.look as LookDraft | undefined) ?? {}} onChange={(look) => set({ look })} />}
           </>
         )}
         {type === "journal" && (
@@ -859,6 +927,7 @@ function TileEditor({
             <FlowletSelect blocks={flowlets || []} value={{ pluginId: String(draft.pluginId), blockType: String(draft.blockType), label: String(draft.label) }} onChange={(chosen) => set(newPlacement(chosen))} />
           </label>
         )}
+        {type === "links" && <LinksFields links={draft.links as TileLink[]} pages={pages.filter((p) => p.id !== pageId)} onChange={(links) => set({ links })} />}
         {type === "text" && (
           <label>
             {t("Text (Markdown)", "Text (Markdown)")}
