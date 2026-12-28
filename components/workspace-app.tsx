@@ -1670,16 +1670,18 @@ export default function WorkspaceApp({
     paletteWish = useRef<PaletteOpenOptions | null>(null),
     paletteTyping = useRef<(() => void) | null>(null),
     [paletteMounted, setPaletteMounted] = useState(false);
-  // The quick search's code arrives while the workspace idles, so that the
-  // first opening does not wait for it.
+  // The quick search's code arrives with the first key or pointer press, so
+  // that the first opening does not wait for it and a page that is only read
+  // does not load it (#4, #5).
   useEffect(() => {
-    const load = () => void import("./command-palette").catch(() => {});
-    if (!window.requestIdleCallback) {
-      const timer = window.setTimeout(load, 3000);
-      return () => window.clearTimeout(timer);
-    }
-    const idle = window.requestIdleCallback(load, { timeout: 8000 });
-    return () => window.cancelIdleCallback(idle);
+    const events = ["keydown", "pointerdown"] as const;
+    const load = () => {
+      stop();
+      void import("./command-palette").catch(() => {});
+    };
+    const stop = () => events.forEach((type) => window.removeEventListener(type, load, true));
+    events.forEach((type) => window.addEventListener(type, load, true));
+    return stop;
   }, []);
   const paletteHandle = useCallback((handle: PaletteHandle | null) => {
     palette.current = handle;
