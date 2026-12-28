@@ -1,4 +1,3 @@
-import { z } from "zod";
 import type { Tone } from "./notification-sound";
 
 // "Ton beim Abhaken von Aufgaben" (#960, Settings → Notifications → Sound):
@@ -16,7 +15,6 @@ import type { Tone } from "./notification-sound";
 //
 // Pure: the setting, the tones and the decision whether a tick sounds.
 export const DEFAULT_TASK_DONE_SOUND = true;
-export const taskDoneSoundSchema = z.boolean();
 
 // What a stored value means: only an explicit "off" silences it.
 export function taskDoneSoundOf(value: unknown): boolean {

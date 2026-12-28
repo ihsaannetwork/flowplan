@@ -25,12 +25,8 @@ import type { Field, Row } from "./types";
 import { formulaReferences } from "./formula";
 import { publicHiddenFieldIds, readRestricted, stripCells, writeRestricted } from "./field-access";
 import { cellText } from "./cell-text";
-import {
-  fileIdOf,
-  fileRefSchema,
-  fileUrls,
-  MAX_CELL_FILES,
-} from "./file-cells";
+import { fileIdOf, fileUrls, MAX_CELL_FILES } from "./file-cells";
+import { fileRefSchema } from "./file-cells-schema";
 import { documentChanged } from "./document-live";
 import { rowChanged, rowCreated } from "./automations";
 import { GUEST_LIVE_MB, takeAnonymousBudget } from "./anonymous-budget";

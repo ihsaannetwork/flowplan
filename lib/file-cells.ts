@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 // "Files & media" cells hold uploaded files of the database page
 // (/api/files/<id>) or external http(s) links. Older values are a single
 // string; new values are an array. Both are read through fileUrls.
@@ -8,13 +6,6 @@ export const fileIdOf = (url: string) =>
   /^\/api\/files\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.exec(
     url,
   )?.[1];
-export const fileRefSchema = z
-  .string()
-  .max(2000)
-  .refine(
-    (value) => !!fileIdOf(value) || /^https?:\/\/[^\s]+$/i.test(value),
-    "Bitte eine hochgeladene Datei oder einen http(s)-Link verwenden.",
-  );
 export function fileUrls(value: unknown): string[] {
   if (typeof value === "string") return value ? [value] : [];
   if (Array.isArray(value))

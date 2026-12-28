@@ -2,7 +2,8 @@
 // lib/done-strike-pref.ts), kept in users.strike_done_tasks (NULL: never
 // chosen, the default – struck through – applies).
 import { run } from "./db";
-import { strikeDoneTasksOf, strikeDoneTasksSchema } from "./done-strike-pref";
+import { strikeDoneTasksOf } from "./done-strike-pref";
+import { strikeDoneTasksSchema } from "./done-strike-pref-schema";
 import type { Identity } from "./types";
 import { userRow } from "./user-row";
 

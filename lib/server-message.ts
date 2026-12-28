@@ -25,9 +25,18 @@ export function serverMessage(message: string | undefined) {
   return message;
 }
 // Loaded ahead while idle: a refusal shortly after the start is in the
-// page's language already.
+// page's language already. On the sign-in screen only once someone touches
+// it (#4), still ahead of the answer to anything they send.
 if (typeof window !== "undefined" && PAGE_LOCALE !== "de") {
+  const load = () => void loadServerMessages();
+  const whenIdle = () => {
+    if (document.querySelector(".login")) {
+      for (const type of ["pointerdown", "keydown", "focusin"]) document.addEventListener(type, load, { once: true, capture: true });
+      return;
+    }
+    load();
+  };
   const idle = (window as { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
-  if (idle) idle(() => void loadServerMessages(), { timeout: 5000 });
-  else setTimeout(() => void loadServerMessages(), 2000);
+  if (idle) idle(whenIdle, { timeout: 5000 });
+  else setTimeout(whenIdle, 2000);
 }

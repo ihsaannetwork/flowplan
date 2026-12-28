@@ -1,11 +1,7 @@
 import { numberCell } from "./field-format";
 import { ROWS_BULK_MAX } from "./bulk-limits";
-import {
-  fileIdOf,
-  fileRefSchema,
-  fileUrls,
-  MAX_CELL_FILES,
-} from "./file-cells";
+import { fileIdOf, fileUrls, MAX_CELL_FILES } from "./file-cells";
+import { fileRefSchema } from "./file-cells-schema";
 import { maintainRowOrders } from "./row-order-server";
 import { trashRow } from "./row-trash";
 import { isMultiPerson, MAX_PEOPLE, ONE_PERSON_MESSAGE, personCell, personIds } from "./person-values";

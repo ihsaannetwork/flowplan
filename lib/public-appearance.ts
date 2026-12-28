@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { DEFAULT_PAGE_ICON_PREF, pageIconPrefOf, pageIconPrefSchema, type PageIconPref } from "./page-icon-pref";
 import { personalFontOf, personalFontSchema, type PersonalFont } from "./personal-font";
-import { DEFAULT_STRIKE_DONE_TASKS, DONE_TASKS_PLAIN_CLASS, strikeDoneTasksOf, strikeDoneTasksSchema } from "./done-strike-pref";
+import { DEFAULT_STRIKE_DONE_TASKS, DONE_TASKS_PLAIN_CLASS, strikeDoneTasksOf } from "./done-strike-pref";
+import { strikeDoneTasksSchema } from "./done-strike-pref-schema";
 
 // How a shared or published page looks to its visitors (#526): "What I see
 // is what others get". The personal settings that change how a page's

@@ -2,7 +2,8 @@
 // lib/task-done-sound.ts), kept in users.task_done_sound (NULL: never
 // chosen, the default – on – applies).
 import { run } from "./db";
-import { taskDoneSoundOf, taskDoneSoundSchema } from "./task-done-sound";
+import { taskDoneSoundOf } from "./task-done-sound";
+import { taskDoneSoundSchema } from "./task-done-sound-schema";
 import type { Identity } from "./types";
 import { userRow } from "./user-row";
 

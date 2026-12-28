@@ -13,13 +13,8 @@ import { useDecimalSeparator, useNotANumber } from "./number-text-input";
 import DateInput from "./date-input";
 import { useInlineCell } from "./inline-cell-editor";
 import { cellText } from "@/lib/database";
-import {
-  fileIdOf,
-  fileLabel,
-  fileRefSchema,
-  fileUrls,
-  MAX_CELL_FILES,
-} from "@/lib/file-cells";
+import { fileIdOf, fileLabel, fileUrls, MAX_CELL_FILES } from "@/lib/file-cells";
+import { fileRefSchema } from "@/lib/file-cells-schema";
 import type { Field, Row, User } from "@/lib/types";
 import { useSprints } from "./sprint-context";
 import { aliasList } from "@/lib/aliases";

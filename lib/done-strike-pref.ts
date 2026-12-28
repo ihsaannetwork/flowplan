@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 // "Erledigte Aufgaben durchstreichen" (#458, Settings → Appearance &
 // language → Editor): whether the text of a done task is struck through.
 // On by default, as before #458. When off, a class on <html> takes the line
@@ -12,7 +10,6 @@ import { z } from "zod";
 // lib/public-appearance.ts). Stored per person on the server (users.strike_done_tasks:
 // NULL = the default, 0 = off, 1 = on), delivered with the bootstrap.
 export const DEFAULT_STRIKE_DONE_TASKS = true;
-export const strikeDoneTasksSchema = z.boolean();
 export const DONE_TASKS_PLAIN_CLASS = "done-tasks-plain";
 
 // What a stored value means: only an explicit "off" takes the line away.

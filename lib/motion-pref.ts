@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 // "Animationen" (#260, Settings → Appearance & language): how much the
 // interface moves, independent of the system's "reduce motion".
 //   normal  – the standard (app/globals.css, "Motion"): menus and dialogs
@@ -13,7 +11,6 @@ import { z } from "zod";
 export const MOTION_PREFS = ["normal", "reduced", "off"] as const;
 export type MotionPref = (typeof MOTION_PREFS)[number];
 export const DEFAULT_MOTION: MotionPref = "normal";
-export const motionPrefSchema = z.enum(MOTION_PREFS);
 
 // What a stored value means: anything unknown is the default.
 export function motionPrefOf(value: unknown): MotionPref {
