@@ -35,6 +35,7 @@ import { CompletionKept, dropNote, hashOf, movedReminders, readNote, remindersOf
 import { cleanTaskText, editTaskLine } from "./task-line-edit";
 import { parseTaskAssignees, taskAssigneesValue, TASK_ASSIGNEES_MAX, type TaskAssignee } from "./task-assignee";
 import { taskRecordContexts, type TaskRecordContext } from "./task-record-context";
+import { userRow } from "./user-row";
 
 // The state as doc_tasks keeps it: NULL for open and done (`checked` says which).
 const storedStatus = (status: TaskStatus) => (isStoredStatus(status) ? status : null);
@@ -368,7 +369,7 @@ async function taskRows(user: Identity, workspaceId: string | readonly string[] 
     ...(includeDone && options.doneSince !== undefined ? [options.doneSince] : []),
   );
   // Given to the person by someone else since they last opened My tasks (#208).
-  const seen = Number((await one<{ tasks_seen_at: number | null }>("SELECT tasks_seen_at FROM users WHERE id=?", user.id))?.tasks_seen_at || 0);
+  const seen = Number((await userRow<{ tasks_seen_at: number | null }>(user.id))?.tasks_seen_at || 0);
   const pages = new Map<string, Page | null>();
   const allowed = new Map<string, boolean>(),
     hidden = new Map<string, Set<string>>(),

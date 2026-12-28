@@ -36,6 +36,7 @@ import { withDependents } from "./feature-blocks";
 import { modulesOff, modulesOffChange, moduleOffError } from "./instance-modules";
 import { requireMember } from "./permissions";
 import type { Identity } from "./types";
+import { memoized } from "./read-memo";
 
 // The refusal per block (English in lib/i18n-errors.ts).
 export const WORKSPACE_OFF_TEXT: Record<FeatureModule, string> = {
@@ -71,6 +72,9 @@ export const workspaceModuleOffError = (module: FeatureModule) => new HttpError(
 // The features of OPT_IN_MODULES (#951 chat, #952 calls) count as off until the owners
 // switched them on (workspaces.modules_on): the list says them off then.
 export async function storedWorkspaceModules(workspaceId: string): Promise<{ off: FeatureModule[]; by: string | null }> {
+  return await memoized(`workspace-modules:${workspaceId}`, async () => await readWorkspaceModules(workspaceId));
+}
+async function readWorkspaceModules(workspaceId: string): Promise<{ off: FeatureModule[]; by: string | null }> {
   const row = await one<{ modules_off: string | null; modules_on: string | null; name: string | null }>(
     "SELECT w.modules_off,w.modules_on,u.name FROM workspaces w LEFT JOIN users u ON u.id=w.modules_off_by WHERE w.id=?",
     workspaceId,

@@ -1,12 +1,13 @@
 // The person's "Erledigte Aufgaben durchstreichen" (#458,
 // lib/done-strike-pref.ts), kept in users.strike_done_tasks (NULL: never
 // chosen, the default – struck through – applies).
-import { one, run } from "./db";
+import { run } from "./db";
 import { strikeDoneTasksOf, strikeDoneTasksSchema } from "./done-strike-pref";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function userStrikeDoneTasks(userId: string) {
-  return strikeDoneTasksOf((await one<{ strike_done_tasks: number | null }>("SELECT strike_done_tasks FROM users WHERE id=?", userId))?.strike_done_tasks);
+  return strikeDoneTasksOf((await userRow<{ strike_done_tasks: number | null }>(userId))?.strike_done_tasks);
 }
 export async function setUserStrikeDoneTasks(user: Identity, input: unknown) {
   const strikeDoneTasks = strikeDoneTasksSchema.parse(input);

@@ -2,13 +2,14 @@
 // kept in users.sidebar_tabs (NULL: never chosen, the default – tabs –
 // applies), and which tabs show in which order, in
 // users.sidebar_tab_layout (NULL: the default, lib/sidebar-tabs.ts).
-import { one, run } from "./db";
+import { run } from "./db";
 import { sidebarTabLayoutSchema, sidebarTabsOf, sidebarTabsSchema } from "./sidebar-tabs-pref";
 import { formatSidebarTabLayout, sidebarTabLayoutOf } from "./sidebar-tabs";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function userSidebarTabs(userId: string) {
-  return sidebarTabsOf((await one<{ sidebar_tabs: number | null }>("SELECT sidebar_tabs FROM users WHERE id=?", userId))?.sidebar_tabs);
+  return sidebarTabsOf((await userRow<{ sidebar_tabs: number | null }>(userId))?.sidebar_tabs);
 }
 export async function setUserSidebarTabs(user: Identity, input: unknown) {
   const sidebarTabs = sidebarTabsSchema.parse(input);
@@ -16,7 +17,7 @@ export async function setUserSidebarTabs(user: Identity, input: unknown) {
   return { sidebarTabs };
 }
 export async function userSidebarTabLayout(userId: string) {
-  const stored = (await one<{ sidebar_tab_layout: string | null }>("SELECT sidebar_tab_layout FROM users WHERE id=?", userId))?.sidebar_tab_layout;
+  const stored = (await userRow<{ sidebar_tab_layout: string | null }>(userId))?.sidebar_tab_layout;
   return sidebarTabLayoutOf(stored ?? null);
 }
 export async function setUserSidebarTabLayout(user: Identity, input: unknown) {

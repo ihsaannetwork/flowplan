@@ -13,12 +13,13 @@ import { americanEnglish } from "./american-english.mjs";
 import { HttpError } from "./auth";
 import { buildInfo } from "./build-info";
 import { contentLocale } from "./content-locale";
-import { one, run } from "./db";
+import { run } from "./db";
 import { instanceSettings } from "./instance-settings";
 import { CHANGELOG_URL, isVersion, loadReleaseNotes, notesBetween, notesForLevel } from "./release-notes";
 import { compareVersions } from "./update-check";
 import { RELEASE_NOTE_SECTIONS, updateNotesLevelOf, updateNotesLevelSchema, type ReleaseNotes, type UpdateNotesBoot, type UpdateNotesLevel } from "./update-notes-pref";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 type Row = { seen_version: string | null; update_notes: string | null; onboarded_at: number | null; last_open_at: number | null };
 // The notes are written in British English; "English (US)" reads them in
@@ -50,7 +51,7 @@ async function effectiveLevel(stored: string | null | undefined): Promise<Update
 // API tokens and demo accounts only read.
 export async function userUpdateNotes(user: Identity, options: Options = {}): Promise<UpdateNotesBoot> {
   const current = options.current ?? buildInfo().version;
-  const row = await one<Row>("SELECT seen_version,update_notes,onboarded_at,last_open_at FROM users WHERE id=?", user.id);
+  const row = await userRow<Row>(user.id);
   const level = await effectiveLevel(row?.update_notes);
   if (!row || !isVersion(current) || user.apiScope || user.demo) return { level };
   const all = options.notes ?? loadReleaseNotes();
@@ -73,7 +74,7 @@ export async function userUpdateNotes(user: Identity, options: Options = {}): Pr
 
 // Only ever forward: after a downgrade the newer version stays seen.
 async function markSeen(userId: string, current: string) {
-  const row = await one<{ seen_version: string | null }>("SELECT seen_version FROM users WHERE id=?", userId);
+  const row = await userRow<{ seen_version: string | null }>(userId);
   if (row && (row.seen_version === null || !isVersion(row.seen_version) || compareVersions(current, row.seen_version) > 0))
     await run("UPDATE users SET seen_version=? WHERE id=?", current, userId);
 }
@@ -88,7 +89,7 @@ export async function setUserUpdateNotes(user: Identity, input: unknown, options
   if (b.level) await run("UPDATE users SET update_notes=? WHERE id=?", b.level, user.id);
   const current = options.current ?? buildInfo().version;
   if (b.seen && isVersion(current)) await markSeen(user.id, current);
-  const row = await one<{ seen_version: string | null; update_notes: string | null }>("SELECT seen_version,update_notes FROM users WHERE id=?", user.id);
+  const row = await userRow<{ seen_version: string | null; update_notes: string | null }>(user.id);
   if (!row) throw new HttpError(404, "Benutzer nicht gefunden.");
   return { level: await effectiveLevel(row.update_notes), seenVersion: row.seen_version };
 }

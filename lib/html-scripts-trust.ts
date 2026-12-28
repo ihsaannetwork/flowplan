@@ -13,7 +13,7 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { z } from "zod";
-import { all, one, run } from "./db";
+import { all, run } from "./db";
 import { HttpError } from "./auth";
 import { readableFile, type StoredFile } from "./file-access";
 import { uploadSource } from "./storage";
@@ -21,6 +21,7 @@ import { isHtmlName } from "./html-files";
 import { htmlPreviewLimit, htmlPreviewScriptsAllowed } from "./html-preview";
 import { ct } from "./content-locale";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export const HTML_SCRIPTS_MAX = 500;
 type Entry = { id: string; hash: string; at: number };
@@ -42,7 +43,7 @@ export function htmlScriptsEntries(raw: string | null | undefined): Entry[] {
   });
 }
 async function entriesOf(userId: string) {
-  return htmlScriptsEntries((await one<{ html_scripts: string | null }>("SELECT html_scripts FROM users WHERE id=?", userId))?.html_scripts);
+  return htmlScriptsEntries((await userRow<{ html_scripts: string | null }>(userId))?.html_scripts);
 }
 async function save(userId: string, entries: Entry[]) {
   await run("UPDATE users SET html_scripts=? WHERE id=?", entries.length ? JSON.stringify(entries.slice(-HTML_SCRIPTS_MAX)) : null, userId);

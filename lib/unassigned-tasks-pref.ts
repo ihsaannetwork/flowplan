@@ -7,13 +7,14 @@
 // Everything built on My tasks follows it: the list, the other workspaces,
 // the start page's and the phone's task widgets, the weekly digest and MCP.
 import { z } from "zod";
-import { one, run } from "./db";
+import { run } from "./db";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export const unassignedTasksSchema = z.boolean();
 
 export async function userUnassignedTasks(userId: string) {
-  return Number((await one<{ my_tasks_unassigned: number | null }>("SELECT my_tasks_unassigned FROM users WHERE id=?", userId))?.my_tasks_unassigned || 0) === 1;
+  return Number((await userRow<{ my_tasks_unassigned: number | null }>(userId))?.my_tasks_unassigned || 0) === 1;
 }
 // The command `tasks.unassigned`.
 export async function setUserUnassignedTasks(user: Identity, input: unknown) {

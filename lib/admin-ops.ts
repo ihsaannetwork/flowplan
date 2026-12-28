@@ -63,8 +63,6 @@ const localDay = (ms: number) => {
 
 export async function opsEventSummary(now = Date.now(), days = 14) {
   await flushOpsEvents();
-  const count = async (kind: OpsEventKind, since: number) =>
-    Number((await one<{ n: number }>("SELECT COUNT(*) n FROM ops_events WHERE kind=? AND at>=?", kind, since))?.n || 0);
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
   start.setDate(start.getDate() - (days - 1));
@@ -74,13 +72,17 @@ export async function opsEventSummary(now = Date.now(), days = 14) {
     d.setDate(d.getDate() + i);
     series.set(localDay(d.getTime()), { login_failure: 0, rate_limited: 0, anonymous_refused: 0, login_success: 0 });
   }
-  for (const e of await all<{ kind: OpsEventKind; at: number }>("SELECT kind,at FROM ops_events WHERE at>=?", start.getTime())) {
-    const day = series.get(localDay(e.at));
+  // One read for the days and the totals (#8): the totals are counted here
+  // instead of with a query per kind and period.
+  const events = await all<{ kind: OpsEventKind; at: number }>("SELECT kind,at FROM ops_events WHERE at>=?", Math.min(start.getTime(), now - 7 * DAY));
+  for (const e of events) {
+    const day = Number(e.at) >= start.getTime() ? series.get(localDay(Number(e.at))) : undefined;
     if (day && e.kind in day) day[e.kind]++;
   }
+  const count = (kind: OpsEventKind, since: number) => events.filter((e) => e.kind === kind && Number(e.at) >= since).length;
   return {
     totals: Object.fromEntries(
-      await mapAsync(opsEventKinds, async (kind) => [kind, { hour: await count(kind, now - 3600_000), day: await count(kind, now - DAY), week: await count(kind, now - 7 * DAY) }]),
+      opsEventKinds.map((kind) => [kind, { hour: count(kind, now - 3600_000), day: count(kind, now - DAY), week: count(kind, now - 7 * DAY) }]),
     ) as Record<OpsEventKind, { hour: number; day: number; week: number }>,
     days: [...series].map(([day, counts]) => ({ day, ...counts })),
     anonymousBytesToday: await anonymousBytesToday("*", now),
@@ -364,6 +366,8 @@ export async function saveAlertSettings(actorId: string, input: unknown) {
 export async function activeAlerts(
   now = Date.now(),
   storage?: { id: string; name: string; bytes: number; quotaMb: number }[],
+  // The workers' states when the caller already asked for them (#8).
+  workers?: WorkerStatus[],
 ): Promise<{ event: AlertEvent; detail: string }[]> {
   const result: { event: AlertEvent; detail: string }[] = [];
   const backup = await scheduledBackupStatus();
@@ -374,7 +378,7 @@ export async function activeAlerts(
       event: "storage_high",
       detail: full.map((w) => `${w.name || w.id}: ${Math.round((w.bytes / (w.quotaMb * 1024 * 1024)) * 100)} %`).join(", "),
     });
-  const failing = (await workerStatuses(now)).filter((w) => w.active && w.error && (w.errorAt ?? 0) >= now - DAY);
+  const failing = (workers ?? (await workerStatuses(now))).filter((w) => w.active && w.error && (w.errorAt ?? 0) >= now - DAY);
   if (failing.length) result.push({ event: "worker_error", detail: failing.map((w) => `${w.key}: ${w.error}`).join("; ").slice(0, 500) });
   await flushOpsEvents();
   const logins = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM ops_events WHERE kind='login_failure' AND at>=?", now - 3600_000))?.n || 0);

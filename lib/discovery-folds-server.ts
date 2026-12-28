@@ -2,12 +2,13 @@
 // lib/discovery-folds.ts) on the server: users.discovery_folds, changed by
 // profile.discoveryFold one panel at a time, read with the bootstrap.
 import { z } from "zod";
-import { one, run } from "./db";
+import { run } from "./db";
 import { discoveryFoldSchema, discoveryFoldsOf, NOTHING_FOLDED, sameFolds, type DiscoveryFolds } from "./discovery-folds";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function userDiscoveryFolds(userId: string): Promise<DiscoveryFolds> {
-  return discoveryFoldsOf((await one<{ discovery_folds: string | null }>("SELECT discovery_folds FROM users WHERE id=?", userId))?.discovery_folds);
+  return discoveryFoldsOf((await userRow<{ discovery_folds: string | null }>(userId))?.discovery_folds);
 }
 
 const input = z.object({ panel: discoveryFoldSchema, collapsed: z.boolean() });

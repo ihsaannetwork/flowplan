@@ -22,6 +22,7 @@ import { sanitizeFileName } from "./upload-safety";
 import { CUSTOM_PREFIX, FONT_SLOTS } from "./theme-fonts";
 import { lookChoiceOf, lookChoiceValue, normalizeTheme, parsePersonalLook, parseTheme, personalLookPatchSchema, personalLookSchema, themeCustomFonts, workspaceThemeSchema, type ThemeFont, type WorkspaceLook, type WorkspaceTheme } from "./workspace-theme";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export const FONT_LIMITS = { bytes: 5 * 1024 * 1024, perWorkspace: 20, nameLength: 60 };
 export type FontFormat = ThemeFont["format"];
@@ -132,7 +133,7 @@ export async function saveWorkspaceTheme(user: Identity, workspaceId: string, in
 // shownLook): users.plain_look 0 the workspace's, 1 Flowplan's own, 2 their
 // own colours (users.personal_look, kept while another choice is active).
 export async function userLook(userId: string) {
-  const row = await one<{ plain_look: number | null; personal_look: string | null }>("SELECT plain_look,personal_look FROM users WHERE id=?", userId);
+  const row = await userRow<{ plain_look: number | null; personal_look: string | null }>(userId);
   const personalLook = parsePersonalLook(row?.personal_look);
   let lookChoice = lookChoiceOf(row?.plain_look);
   // Own colours chosen but unreadable: Flowplan's own look, not the workspace's.

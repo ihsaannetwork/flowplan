@@ -14,6 +14,7 @@ import { BUILTIN_THEMES, BUILTIN_THEME_IDS, DEFAULT_THEME_ID, THEME_LIMITS, Them
 import { workspaceFonts } from "./workspace-fonts";
 import type { ThemeFont } from "./workspace-theme";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 type Row = { id: string; scope: Exclude<ThemeScope, "builtin">; workspace_id: string | null; user_id: string | null; data: string; updated_at: number };
 
@@ -53,7 +54,7 @@ async function chosenThemes(userId: string, workspaceId: string, ids: (string | 
 
 export async function themeChoices(userId: string, workspaceId: string | null) {
   const [user, ws] = await Promise.all([
-    one<{ ui_theme: string | null }>("SELECT ui_theme FROM users WHERE id=?", userId),
+    userRow<{ ui_theme: string | null }>(userId),
     workspaceId ? one<{ ui_theme: string | null }>("SELECT ui_theme FROM workspaces WHERE id=?", workspaceId) : Promise.resolve(undefined),
   ]);
   return { choice: user?.ui_theme ?? null, workspaceDefault: ws?.ui_theme ?? null };

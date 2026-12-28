@@ -16,6 +16,8 @@ import { liveStreamCount } from "./cluster/runtime";
 import { multiProcess, processIndex, processTable } from "./cluster/processes";
 import { poolStats } from "./db-driver";
 import { workerPoolState } from "./worker-pool";
+import { counts } from "./counts";
+import { inParallel } from "./in-parallel";
 
 // Storage quota in MB: per-workspace override or FLOWPLAN_WORKSPACE_QUOTA_MB;
 // 0 or unset means unlimited.
@@ -129,35 +131,49 @@ export async function uploadBytes() {
 export async function instanceMetrics(options: { shared?: boolean } = {}) {
   const dir = resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data");
   const shared = options.shared ?? true;
-  const count = async (sql: string, ...args: (string | number)[]) =>
-    shared ? Number((await one<{ n: number }>(sql, ...args))?.n || 0) : 0;
-  const demos = await demoCounts();
+  // The counts as one statement, the rest side by side (#8).
+  const read = await inParallel({
+    demos: () => demoCounts(),
+    databaseBytes: async () => (shared ? await databaseBytes() : 0),
+    uploadBytes: async () => (shared ? await uploadBytes() : 0),
+    n: async () =>
+      shared
+        ? await counts({
+            files: ["SELECT COUNT(*) FROM files"],
+            pages: ["SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL"],
+            journal_days: ["SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL AND journal_date IS NOT NULL"],
+            trashed_pages: ["SELECT COUNT(*) FROM pages WHERE deleted_at IS NOT NULL"],
+            db_rows: ["SELECT COUNT(*) FROM rows"],
+            page_snapshots: ["SELECT COUNT(*) FROM snapshots"],
+            record_snapshots: ["SELECT COUNT(*) FROM row_snapshots"],
+            push_pending: ["SELECT COUNT(*) FROM push_deliveries WHERE delivered_at IS NULL AND attempts<5"],
+            push_failed: ["SELECT COUNT(*) FROM push_deliveries WHERE delivered_at IS NULL AND attempts>=5"],
+            search_backlog: ["SELECT COUNT(*) FROM search_dirty"],
+            reminders: ["SELECT COUNT(*) FROM date_reminders"],
+          })
+        : null,
+    retentionDays: () => retentionDays(),
+    defaultQuotaMb: () => defaultQuotaMb(),
+  });
+  const n = read.n;
   return {
-    databaseBytes: shared ? await databaseBytes() : 0,
-    uploadBytes: shared ? await uploadBytes() : 0,
-    files: await count("SELECT COUNT(*) n FROM files"),
-    pages: await count("SELECT COUNT(*) n FROM pages WHERE deleted_at IS NULL"),
+    databaseBytes: read.databaseBytes,
+    uploadBytes: read.uploadBytes,
+    files: n?.files ?? 0,
+    pages: n?.pages ?? 0,
     // Of those, days of journals (shown apart: "120 Seiten · 340 Journaltage").
-    journalDays: await count("SELECT COUNT(*) n FROM pages WHERE deleted_at IS NULL AND journal_date IS NOT NULL"),
-    trashedPages: await count(
-      "SELECT COUNT(*) n FROM pages WHERE deleted_at IS NOT NULL",
-    ),
-    rows: await count("SELECT COUNT(*) n FROM rows"),
-    snapshots:
-      (await count("SELECT COUNT(*) n FROM snapshots")) +
-      (await count("SELECT COUNT(*) n FROM row_snapshots")),
-    pushPending: await count(
-      "SELECT COUNT(*) n FROM push_deliveries WHERE delivered_at IS NULL AND attempts<5",
-    ),
-    pushFailed: await count(
-      "SELECT COUNT(*) n FROM push_deliveries WHERE delivered_at IS NULL AND attempts>=5",
-    ),
-    searchBacklog: await count("SELECT COUNT(*) n FROM search_dirty"),
-    reminders: await count("SELECT COUNT(*) n FROM date_reminders"),
-    demosActive: demos.active,
-    demosStarted: demos.started,
-    retentionDays: await retentionDays(),
-    defaultQuotaMb: await defaultQuotaMb(),
+    journalDays: n?.journal_days ?? 0,
+    trashedPages: n?.trashed_pages ?? 0,
+    rows: n?.db_rows ?? 0,
+    snapshots: (n?.page_snapshots ?? 0) + (n?.record_snapshots ?? 0),
+    pushPending: n?.push_pending ?? 0,
+    pushFailed: n?.push_failed ?? 0,
+    searchBacklog: n?.search_backlog ?? 0,
+    reminders: n?.reminders ?? 0,
+    demosActive: read.demos.active,
+    demosStarted: read.demos.started,
+    retentionDays: read.retentionDays,
+    defaultQuotaMb: read.defaultQuotaMb,
     uptimeSeconds: Math.round(process.uptime()),
     node: process.version,
   };
@@ -169,16 +185,20 @@ export async function instanceMetrics(options: { shared?: boolean } = {}) {
 export async function workspaceUsage() {
   const workspaces = await all<{ id: string; quota_mb: number | null }>("SELECT id,quota_mb FROM workspaces");
   const bytes = new Map<string, number>();
-  const add = async (sql: string) => {
-    for (const r of await all<{ w: string | null; n: number | null }>(sql)) if (r.w) bytes.set(r.w, (bytes.get(r.w) || 0) + Number(r.n || 0));
-  };
-  await add("SELECT p.workspace_id AS w,SUM(f.size) AS n FROM files f JOIN pages p ON p.id=f.page_id GROUP BY p.workspace_id");
-  await add("SELECT p.workspace_id AS w,SUM(v.size) AS n FROM file_versions v JOIN files f ON f.id=v.file_id JOIN pages p ON p.id=f.page_id GROUP BY p.workspace_id");
-  await add("SELECT t.workspace_id AS w,SUM(length(tf.data)) AS n FROM template_files tf JOIN templates t ON t.id=tf.template_id GROUP BY t.workspace_id");
-  await add("SELECT workspace_id AS w,SUM(COALESCE(length(data),0)) AS n FROM notebook_stickers GROUP BY workspace_id");
-  await add("SELECT workspace_id AS w,SUM(length(data)) AS n FROM notebook_templates GROUP BY workspace_id");
-  await add("SELECT workspace_id AS w,SUM(length(data)) AS n FROM workspace_fonts GROUP BY workspace_id");
-  await add("SELECT c.workspace_id AS w,SUM(f.size) AS n FROM files f JOIN chat_channels c ON c.id=f.chat_channel_id WHERE f.page_id IS NULL GROUP BY c.workspace_id");
+  const grouped = await inParallel(
+    Object.fromEntries(
+      [
+        "SELECT p.workspace_id AS w,SUM(f.size) AS n FROM files f JOIN pages p ON p.id=f.page_id GROUP BY p.workspace_id",
+        "SELECT p.workspace_id AS w,SUM(v.size) AS n FROM file_versions v JOIN files f ON f.id=v.file_id JOIN pages p ON p.id=f.page_id GROUP BY p.workspace_id",
+        "SELECT t.workspace_id AS w,SUM(length(tf.data)) AS n FROM template_files tf JOIN templates t ON t.id=tf.template_id GROUP BY t.workspace_id",
+        "SELECT workspace_id AS w,SUM(COALESCE(length(data),0)) AS n FROM notebook_stickers GROUP BY workspace_id",
+        "SELECT workspace_id AS w,SUM(length(data)) AS n FROM notebook_templates GROUP BY workspace_id",
+        "SELECT workspace_id AS w,SUM(length(data)) AS n FROM workspace_fonts GROUP BY workspace_id",
+        "SELECT c.workspace_id AS w,SUM(f.size) AS n FROM files f JOIN chat_channels c ON c.id=f.chat_channel_id WHERE f.page_id IS NULL GROUP BY c.workspace_id",
+      ].map((query, i) => [i, () => all<{ w: string | null; n: number | null }>(query)]),
+    ),
+  );
+  for (const result of Object.values(grouped)) for (const r of result) if (r.w) bytes.set(r.w, (bytes.get(r.w) || 0) + Number(r.n || 0));
   const fallback = await defaultQuotaMb();
   return workspaces.map((w) => ({ id: w.id, bytes: bytes.get(w.id) || 0, quotaMb: w.quota_mb, effectiveQuotaMb: w.quota_mb ?? fallback }));
 }

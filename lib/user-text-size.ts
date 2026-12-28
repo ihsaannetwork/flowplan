@@ -1,11 +1,12 @@
 // The person's "Textgröße" (#857, lib/text-size-pref.ts), kept in
 // users.text_size (NULL: never chosen, the default – normal – applies).
-import { one, run } from "./db";
+import { run } from "./db";
 import { DEFAULT_TEXT_SIZE, textSizeOf, textSizeSchema } from "./text-size-pref";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function userTextSize(userId: string) {
-  return textSizeOf((await one<{ text_size: string | null }>("SELECT text_size FROM users WHERE id=?", userId))?.text_size);
+  return textSizeOf((await userRow<{ text_size: string | null }>(userId))?.text_size);
 }
 export async function setUserTextSize(user: Identity, input: unknown) {
   const textSize = textSizeSchema.parse(input);

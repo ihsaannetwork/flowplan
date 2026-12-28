@@ -12,6 +12,7 @@ import { instanceSettings } from "./instance-settings";
 import { withDependents } from "./feature-blocks";
 import { storedWorkspaceModules } from "./workspace-modules";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function instanceModules(): Promise<FeatureModule[]> {
   return hiddenModulesOf((await instanceSettings()).modulesDefault);
@@ -32,7 +33,7 @@ export function modulesState(stored: string | null | undefined, standard: Featur
 // With a workspace (the bootstrap's): what its owners switched off there
 // (#836, lib/workspace-modules.ts) and who did, only when there is any.
 export async function userFeatureModules(userId: string, workspaceId?: string): Promise<FeatureModulesBoot> {
-  const stored = (await one<{ modules: string | null }>("SELECT modules FROM users WHERE id=?", userId))?.modules;
+  const stored = (await userRow<{ modules: string | null }>(userId))?.modules;
   const { standard, off } = await instanceState();
   const state = modulesState(stored, standard, off);
   if (!workspaceId) return state;
@@ -45,7 +46,7 @@ export async function userFeatureModules(userId: string, workspaceId?: string): 
 // are the one feature this changes anything on the server for: who hides
 // them is told nothing about comments (lib/comment-recipients.ts).
 export async function hidesModule(userId: string, module: FeatureModule): Promise<boolean> {
-  const stored = (await one<{ modules: string | null }>("SELECT modules FROM users WHERE id=?", userId))?.modules;
+  const stored = (await userRow<{ modules: string | null }>(userId))?.modules;
   const { standard, off } = await instanceState();
   return off.includes(module) || (stored === null || stored === undefined ? standard : hiddenModulesOf(stored)).includes(module);
 }

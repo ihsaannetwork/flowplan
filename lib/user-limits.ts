@@ -54,6 +54,7 @@ import { MAX_DIRECTORY_NAME } from "./group-keys";
 import { MAX_UPLOAD_MB } from "./upload-limit";
 import { MAX_RECORDING_MINUTES } from "./transcription-quota-text";
 import { mediaServerConfigured } from "./calls/media-config";
+import { userRow } from "./user-row";
 export { MAX_RECORDING_MINUTES };
 
 export const userLimitsSchema = z.object({
@@ -76,7 +77,7 @@ export const groupLimitsSchema = userLimitsSchema.extend({ storageMode: z.enum(S
 export type GroupLimits = z.infer<typeof groupLimitsSchema>;
 
 export async function storedUserLimits(userId: string): Promise<UserLimits> {
-  const raw = (await one<{ limits: string | null }>("SELECT limits FROM users WHERE id=?", userId))?.limits;
+  const raw = (await userRow<{ limits: string | null }>(userId))?.limits;
   try {
     const parsed = userLimitsSchema.safeParse(JSON.parse(raw || "{}"));
     return parsed.success ? parsed.data : {};

@@ -34,6 +34,7 @@ import type { Identity } from "../types";
 import { AI_DEFAULTS, AI_FEATURE_IDS, AI_INSTRUCTIONS_MAX, AI_PROVIDER_KINDS, DEVICE_AI_MODES, FEATURE_DEFAULTS, REASONING_EFFORT_MAX, reasoningEffortValue, withFeatureDefaults, withoutDerivedFeatures, type AiFeature, type AiProviderKind } from "./features";
 import { keyHint, openSecret, sealSecret, secretsKeySource } from "./secrets";
 import { checkAiUrl } from "./transport";
+import { memoized } from "../read-memo";
 
 export const aiProviderSchema = z.object({
   kind: z.enum(AI_PROVIDER_KINDS),
@@ -198,7 +199,7 @@ function envDefaults(): AiInstanceSettings {
 // ---- Instance ----
 
 type Row = { config: string; key_cipher: string | null; key_hint: string };
-const instanceRow = async () => await one<Row>("SELECT config,key_cipher,key_hint FROM ai_instance WHERE id=1");
+const instanceRow = async () => await memoized("ai-instance", async () => await one<Row>("SELECT config,key_cipher,key_hint FROM ai_instance WHERE id=1"));
 // Read on every use (route handlers run as separate module instances).
 export async function instanceAiSettings(): Promise<AiInstanceSettings> {
   const defaults = envDefaults();
@@ -336,7 +337,7 @@ const defaultUser = (): AiUserSettings => ({
   instructions: "",
 });
 type UserRow = Row & { user_id: string };
-const userRow = async (userId: string) => await one<UserRow>("SELECT user_id,config,key_cipher,key_hint FROM ai_user_settings WHERE user_id=?", userId);
+const userRow = async (userId: string) => await memoized(`ai-user:${userId}`, async () => await one<UserRow>("SELECT user_id,config,key_cipher,key_hint FROM ai_user_settings WHERE user_id=?", userId));
 export async function userAiSettings(userId: string): Promise<AiUserSettings> {
   let stored: Record<string, unknown> = {};
   try {

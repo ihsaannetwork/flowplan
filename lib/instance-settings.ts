@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { all, run } from "./db";
+import { memoized } from "./read-memo";
 import { HttpError } from "./auth";
 import { updateNotesLevelSchema } from "./update-notes-pref";
 import { settingsLevelSchema } from "./settings-level";
@@ -349,6 +350,10 @@ const defaults: InstanceSettings = {
 // Read on every use: route handlers and pages run as separate module
 // instances, so an in-memory cache would go stale.
 export async function instanceSettings(): Promise<InstanceSettings> {
+  // Asked dozens of times while one bootstrap is built (#2): once per request.
+  return await memoized("instance-settings", readInstanceSettings);
+}
+async function readInstanceSettings(): Promise<InstanceSettings> {
   let stored: Record<string, unknown> = {};
   try {
     stored = Object.fromEntries(

@@ -1,14 +1,15 @@
 // The person's "Uhrzeit" (#986, lib/clock-pref.ts), kept in users.clock (NULL:
 // never chosen – automatic), and the clock their devices last reported
 // (#1276, users.device_hours24: 1 – 24 hours, 0 – 12 hours, NULL – none).
-import { one, run } from "./db";
+import { run } from "./db";
 import { clockHours, clockPrefOf, clockPrefSchema, languageHours, regionalHours24, type ClockHours, type ClockPref } from "./clock-pref";
 import { localeTag, type Locale } from "./i18n";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 type ClockRow = { clock: string | null; device_hours24: number | null };
 async function clockRow(userId: string) {
-  return one<ClockRow>("SELECT clock,device_hours24 FROM users WHERE id=?", userId);
+  return userRow<ClockRow>(userId);
 }
 const deviceOf = (row: ClockRow | undefined): boolean | null =>
   row?.device_hours24 === 1 ? true : row?.device_hours24 === 0 ? false : null;

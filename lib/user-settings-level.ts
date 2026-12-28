@@ -5,10 +5,11 @@
 // instance's default (admin.settingsLevel, Administration → Benutzer).
 import { z } from "zod";
 import { HttpError } from "./auth";
-import { one, run } from "./db";
+import { run } from "./db";
 import { instanceSettings } from "./instance-settings";
 import { isSettingsLevel, settingsLevelSchema, type SettingsLevel, type SettingsLevelBoot } from "./settings-level";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 // The level that applies: the own one, without one the instance's default.
 async function effectiveLevel(stored: string | null | undefined): Promise<SettingsLevel> {
@@ -16,7 +17,7 @@ async function effectiveLevel(stored: string | null | undefined): Promise<Settin
 }
 
 export async function userSettingsLevel(userId: string): Promise<SettingsLevelBoot> {
-  const stored = (await one<{ settings_level: string | null }>("SELECT settings_level FROM users WHERE id=?", userId))?.settings_level;
+  const stored = (await userRow<{ settings_level: string | null }>(userId))?.settings_level;
   return { level: await effectiveLevel(stored), own: isSettingsLevel(stored) };
 }
 

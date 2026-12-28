@@ -1,11 +1,12 @@
 // The person's "App installieren" hint (#1374, lib/install-hint.ts), kept in
 // users.install_hint: how often it was closed (NULL = never).
-import { one, run } from "./db";
+import { run } from "./db";
 import { installHintCount, installHintStepSchema, nextInstallHintCount } from "./install-hint";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function userInstallHint(userId: string) {
-  return installHintCount((await one<{ install_hint: number | null }>("SELECT install_hint FROM users WHERE id=?", userId))?.install_hint);
+  return installHintCount((await userRow<{ install_hint: number | null }>(userId))?.install_hint);
 }
 export async function setUserInstallHint(user: Identity, input: unknown) {
   const step = installHintStepSchema.parse(input);

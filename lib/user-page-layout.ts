@@ -1,7 +1,7 @@
 // The person's "Unterseiten-Liste" (#1283) and "Seitenkommentare" (#1282,
 // lib/page-layout-prefs.ts), kept in users.subpage_list and
 // users.page_comments (NULL: never chosen, the default applies).
-import { one, run } from "./db";
+import { run } from "./db";
 import {
   DEFAULT_PAGE_COMMENTS,
   DEFAULT_SUBPAGE_LIST,
@@ -11,12 +11,10 @@ import {
   subpageListSchema,
 } from "./page-layout-prefs";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function userPageLayout(userId: string) {
-  const row = await one<{ subpage_list: string | null; page_comments: string | null }>(
-    "SELECT subpage_list,page_comments FROM users WHERE id=?",
-    userId,
-  );
+  const row = await userRow<{ subpage_list: string | null; page_comments: string | null }>(userId);
   return { subpageList: subpageListOf(row?.subpage_list), pageComments: pageCommentsOf(row?.page_comments) };
 }
 // The default is stored as NULL: a later change of the default reaches

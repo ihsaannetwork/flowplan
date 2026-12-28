@@ -1,11 +1,12 @@
 // The person's "Ecken" (#1374, lib/corners-pref.ts), kept in users.corners
 // (NULL: never chosen or the default – medium – applies).
-import { one, run } from "./db";
+import { run } from "./db";
 import { cornersOf, cornersSchema, DEFAULT_CORNERS } from "./corners-pref";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function userCorners(userId: string) {
-  return cornersOf((await one<{ corners: string | null }>("SELECT corners FROM users WHERE id=?", userId))?.corners);
+  return cornersOf((await userRow<{ corners: string | null }>(userId))?.corners);
 }
 export async function setUserCorners(user: Identity, input: unknown) {
   const corners = cornersSchema.parse(input);

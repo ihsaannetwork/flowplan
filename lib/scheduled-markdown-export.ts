@@ -23,13 +23,14 @@ import { gitConfig, syncGit, type GitRun } from "./git-export";
 import { encryptionEnabled, seal } from "./encryption";
 import type { Identity, Page, User } from "./types";
 import { filterAsync, mapAsync } from "./each-async";
+import { memoized } from "./read-memo";
 
 const dataDir = () => resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data");
 type Config = { userId: string; pageIds: string[] };
 export type ExportRun = { pageId: string; name: string; at: number; bytes: number; error: string | null };
 
 async function state<T>(key: string): Promise<T | null> {
-  const row = await one<{ value: string }>("SELECT value FROM instance_state WHERE key=?", key);
+  const row = await memoized(`instance-state:${key}`, async () => await one<{ value: string }>("SELECT value FROM instance_state WHERE key=?", key));
   return row ? (JSON.parse(row.value) as T) : null;
 }
 async function store(key: string, value: unknown) {

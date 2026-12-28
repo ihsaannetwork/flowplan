@@ -17,7 +17,7 @@ import { writeGeneration } from "./db";
 // `tables`: while set, the tables the SQLite helpers read are collected
 // there (withTrackedReads, lib/kept-answers.ts).
 // `until`: the time (ms) the answer being tracked stays valid (keepUntil()).
-type Memo = { generation: number; since: number; values: Map<string, unknown>; tables?: Set<string>; until?: { at: number } };
+type Memo = { generation: number; since: number; values: Map<string, unknown>; pending: Map<string, Promise<unknown>>; tables?: Set<string>; until?: { at: number } };
 const MAX_AGE = 1000;
 // On globalThis: bundles may hold this module more than once.
 const store = ((globalThis as { flowplanReadMemo?: AsyncLocalStorage<Memo> }).flowplanReadMemo ??= new AsyncLocalStorage<Memo>());
@@ -25,7 +25,7 @@ const store = ((globalThis as { flowplanReadMemo?: AsyncLocalStorage<Memo> }).fl
 // Runs fn with a memo of its own, or within the one already in place.
 export async function withReadMemo<T>(fn: () => T): Promise<T> {
   if (store.getStore()) return await fn();
-  return store.run({ generation: -1, since: 0, values: new Map() }, fn);
+  return store.run({ generation: -1, since: 0, values: new Map(), pending: new Map() }, fn);
 }
 
 // Runs fn in a memo of its own that also collects the tables it reads
@@ -35,7 +35,7 @@ export async function withReadMemo<T>(fn: () => T): Promise<T> {
 export async function withTrackedReads<T>(fn: () => Promise<T>): Promise<{ value: T; tables: Set<string>; until: number }> {
   const tables = new Set<string>();
   const until = { at: Infinity };
-  return await store.run({ generation: -1, since: 0, values: new Map(), tables, until }, async () => {
+  return await store.run({ generation: -1, since: 0, values: new Map(), pending: new Map(), tables, until }, async () => {
     const value = await fn();
     return { value, tables, until: until.at };
   });
@@ -57,6 +57,7 @@ function current(): Memo | null {
   const now = performance.now();
   if (memo.generation !== generation || now - memo.since > MAX_AGE) {
     memo.values.clear();
+    memo.pending.clear();
     memo.generation = generation;
     memo.since = now;
   }
@@ -66,9 +67,19 @@ export async function memoized<T>(key: string, compute: () => T): Promise<T> {
   const memo = current();
   if (!memo) return await compute();
   if (memo.values.has(key)) return memo.values.get(key) as T;
-  const value = await compute();
-  memo.values.set(key, value);
-  return value;
+  // Lookups that run side by side (#2) share the one under way.
+  const under = memo.pending.get(key);
+  if (under) return (await under) as T;
+  const work = (async () => await compute())();
+  memo.pending.set(key, work);
+  try {
+    const value = await work;
+    // Not into a memo a write emptied meanwhile.
+    if (memo.pending.get(key) === work) memo.values.set(key, value);
+    return value;
+  } finally {
+    if (memo.pending.get(key) === work) memo.pending.delete(key);
+  }
 }
 
 // Whether a memo is in place (a request or command).

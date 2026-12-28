@@ -5,6 +5,7 @@ import { fillPagePlaceholders } from "./page-placeholders";
 import { replacedState } from "./document-lineage";
 import { rescuePageDocument, rescueRowDocument } from "./document-rescue";
 import { withReadMemo } from "./read-memo";
+import { inParallel } from "./in-parallel";
 import { withRowActivity } from "./row-activity-context";
 import { applyImportUpdates, importMatchInput, planImportMatch, previewImportMatch } from "./import-update";
 import { applyRelationMatch, previewRelationMatch, relationMatchInput } from "./import-relations";
@@ -513,6 +514,10 @@ async function bytesPerWorkspace(userId: string, memberOf: { id: string; name: s
 // `zone`: the browser's time zone (lib/person-day.ts, the cookie
 // `flowplan-zone`), for the person's "today" of the task count.
 export async function bootstrap(user: Identity, wid?: string, agent?: string | null, zone?: string | null) {
+  // Settings and permissions are asked once for the whole answer (#2).
+  return await withReadMemo(async () => await buildBootstrap(user, wid, agent, zone));
+}
+async function buildBootstrap(user: Identity, wid?: string, agent?: string | null, zone?: string | null) {
   if (!user.demo && !user.apiScope) await acceptPendingInvites(user.id);
   // In the person's own order (#991, lib/user-workspace-order.ts): the
   // workspace menu, its shortcuts and the apps list them so.
@@ -543,137 +548,265 @@ export async function bootstrap(user: Identity, wid?: string, agent?: string | n
   await workspaceRoles(user, workspace.id);
   const { pages, stored: storedPages, tag: pagesTag } = await sidebarPages(user, workspace.id, guestHere);
   const visibleSpaceIds = new Set(pages.map((p) => p.space_id));
-  // Guests only see themselves; members see who is a guest.
-  const { members, tag: membersTag } = await workspaceMembers(user, workspace.id, guestHere);
-  // The workspace as a library and its hidden places (#564).
-  const navigation = await workspaceNavigation(workspace.id);
-  const shownTheme = await bootTheme(user.id, workspace.id);
+  const {
+    // Guests only see themselves; members see who is a guest.
+    membership: { members, tag: membersTag },
+    // The workspace as a library and its hidden places (#564).
+    navigation,
+    shownTheme,
+  } = await inParallel({
+    membership: () => workspaceMembers(user, workspace.id, guestHere),
+    navigation: () => workspaceNavigation(workspace.id),
+    shownTheme: () => bootTheme(user.id, workspace.id),
+  });
+  // Everything below is independent of each other: read side by side (#2).
+  const part = await inParallel({
+    localAccount: () => isLocalAccount(user.id),
+    hasPassword: async () => !!(await one("SELECT 1 FROM local_accounts WHERE user_id=? AND password_hash<>''", user.id)),
+    ssoLinked: async () => !!(await one("SELECT 1 FROM user_identities WHERE user_id=?", user.id)),
+    ldapAccount: () => isLdapAccount(user.id),
+    look: () => workspaceLook(workspace.id),
+    branding: () => workspaceBrand(workspace.id),
+    userLook: () => userLook(user.id),
+    uiFont: () => userFont(user.id),
+    textSize: () => userTextSize(user.id),
+    hiddenSidebarTools: () => userHiddenSidebarTools(user.id),
+    linkRules: () => workspaceLinkRules(workspace.id),
+    textMenu: () => userTextMenu(user.id),
+    print: () => userPrintSettings(user.id),
+    printPresets: () => workspacePrintPresets(workspace.id),
+    pageIcon: () => userPageIcon(user.id),
+    externalLinkIcon: () => userExternalLinkIcon(user.id),
+    vocabulary: () => hasVocabulary(user, workspace.id),
+    vocabularyMarks: () => userVocabularyMarks(user.id),
+    discoveryPanels: () => discoveryPanelsBoot(user.id, workspace.id),
+    discoveryFolds: () => userDiscoveryFolds(user.id),
+    quoteShortcut: () => userQuoteShortcut(user.id),
+    googleEmbedsAuto: () => userGoogleEmbedsAuto(user.id),
+    nextcloudEmbedsAuto: () => userNextcloudEmbedsAuto(user.id),
+    formattingToolbar: () => userFormattingToolbar(user.id, themeToolbarDefault(shownTheme)),
+    toolbarLayout: () => userToolbarLayoutState(user.id),
+    motion: () => userMotion(user.id),
+    corners: () => userCorners(user.id),
+    installHint: () => userInstallHint(user.id),
+    fullWidthPages: () => userFullWidthPages(user.id),
+    commentMargin: () => userCommentMargin(user.id),
+    pageLayout: () => userPageLayout(user.id),
+    strikeDoneTasks: () => userStrikeDoneTasks(user.id),
+    whiteboardCanvas: () => userWhiteboardCanvas(user.id),
+    pageOpen: () => userPageOpen(user.id),
+    sidebarTabs: () => userSidebarTabs(user.id),
+    sidebarTabLayout: () => userSidebarTabLayout(user.id),
+    pageMode: () => userPageMode(user.id),
+    notificationSound: () => userNotificationSound(user.id),
+    taskDoneSound: () => userTaskDoneSound(user.id),
+    clock: () => userClock(user.id),
+    deviceHours24: () => deviceClock(user.id),
+    myTasksFolded: () => userFoldedGroups(user.id),
+    postponeOptions: () => userPostponeOptions(user.id),
+    startScreen: () => userStartScreen(user.id),
+    updateNotes: () => userUpdateNotes(user),
+    settingsLevel: () => userSettingsLevel(user.id),
+    modules: () => userFeatureModules(user.id, workspace.id),
+    recordParents: () => recordParents(user, pages),
+    pageCounts: () => pageCounts(user, workspace.id, pages),
+    captureInbox: () => captureInboxBadge(user, workspace.id),
+    journalSidebar: () => journalSidebarModes(workspace.id),
+    journalDayTitles: () => journalDayTitleFormats(workspace.id),
+    spaces: () => visibleSpaces(user, workspace.id, visibleSpaceIds),
+    trashedSpaces: async () =>
+      await filterAsync(await all<Space>(
+        `SELECT * FROM spaces WHERE workspace_id=? AND deleted_at IS NOT NULL ORDER BY ${SPACE_ORDER}`,
+        workspace.id,
+      ), async (s) => await canManageSpace(user, s)),
+    trashDays: () => trashDays(),
+    managedSpaces: async () =>
+      await filterAsync(await all<Space>(
+        `SELECT * FROM spaces WHERE workspace_id=? AND deleted_at IS NULL ORDER BY ${SPACE_ORDER}`,
+        workspace.id,
+      ), async (s) => await canManageSpace(user, s)),
+    writableSpaces: async () =>
+      await writableSpaceIds(user, workspace.id, await all<Space>(
+        "SELECT * FROM spaces WHERE workspace_id=? AND deleted_at IS NULL",
+        workspace.id,
+      )),
+    favorites: async () =>
+      (await all<{ page_id: string }>(
+        "SELECT page_id FROM favorites WHERE user_id=?",
+        user.id,
+      )).map((f) => f.page_id),
+    todayFavorites: () => todayFavoriteIds(user.id, pages),
+    collections: () => listCollections(user, workspace.id),
+    taxonomy: () => workspaceTaxonomy(user, workspace.id, pages),
+    recentVisits: () => recentVisits(user, workspace.id, 8),
+    taskBadges: () => taskBadges(user, workspace.id, personDay, parseZone(zone)),
+    notificationPrefs: () => notificationPrefs(user),
+    incidentThreshold: async () => (user.isAdmin ? await incidentThreshold(user.id) : undefined),
+    weeklyDigest: () => weeklyDigestPrefs(user),
+    shortcuts: () => userShortcuts(user),
+    sidebar: () => sidebarState(user, workspace.id),
+    home: () => homeLayout(user, workspace.id),
+    settings: () => instanceSettings(),
+    banners: () => bannersFor(user),
+    drawioOff: () => moduleOffIn("drawio", workspace.id),
+    mailClient: () => mailClientBoot(user),
+    inviteLinks: () => inviteLinksEnabled(),
+    presentDisplays: () => presentDisplays(user, workspace.id),
+    ownDisplays: () => ownDisplays(user),
+    office: () => officeOffer(),
+    marketplace: async () => ((await moduleOffIn("marketplace", workspace.id)) ? null : await marketplaceConfig()),
+    diagnostics: () => backendDiagnostics(user),
+    update: async () => (user.isAdmin ? await knownUpdate().catch(() => null) : undefined),
+    feedback: () => feedbackFor(user),
+    myLimits: () => myLimits(user, workspaces),
+    language: () => fixedLanguage(user.id),
+    pendingDeletion: async () => (user.demo || user.apiScope ? null : await pendingDeletionOf(user.id)),
+    onboarded: async () => (await userRow<{ onboarded_at: number | null }>(user.id))?.onboarded_at,
+    gettingStarted: () => gettingStarted(user, workspace.id),
+    sampleSpace: async () => (user.demo ? null : await sampleSpaceOf(user, workspace.id)),
+    favoriteRows: async () =>
+      await filterAsync(await all<Page & { row_id: string; row_icon: string | null; cells: string; fields: string }>(
+        `SELECT p.*,r.id row_id,r.icon row_icon,r.cells,d.fields FROM row_favorites f
+       JOIN rows r ON r.id=f.row_id JOIN pages p ON p.id=f.page_id
+       JOIN databases d ON d.page_id=p.id
+       WHERE f.user_id=? AND p.workspace_id=? AND p.deleted_at IS NULL`,
+        user.id,
+        workspace.id,
+      ), async (p) => await pageRole(user, p)),
+    inbox: () => inboxNotifications(user),
+    unread: () => unreadNotifications(user.id),
+    ai: () => aiStatus(user, workspace.id, pages, { workspaceId: workspace.id, pages: storedPages }),
+  });
+  const { settings, taskBadges: badges, journalDayTitles, toolbarLayout: toolbar } = part;
   return withKeptParts({
     // The session's unlock key stays on the server (#950).
     user: { ...user, unlockKey: undefined },
     // Signs in with e-mail and password (and passkeys) rather than SSO.
-    localAccount: await isLocalAccount(user.id),
+    localAccount: part.localAccount,
     // Sign-in methods (#101): a local account may have removed its
     // password; whether an SSO identity is connected.
-    hasPassword: !!(await one("SELECT 1 FROM local_accounts WHERE user_id=? AND password_hash<>''", user.id)),
-    ssoLinked: !!(await one("SELECT 1 FROM user_identities WHERE user_id=?", user.id)),
-    ldapAccount: await isLdapAccount(user.id),
+    hasPassword: part.hasPassword,
+    ssoLinked: part.ssoLinked,
+    ldapAccount: part.ldapAccount,
     workspaces,
     workspace,
     // The workspace's look (#196, lib/workspace-theme.ts) and whether this
     // person chose Flowplan's own look or their own colours instead (#796:
     // lookChoice, plainLook, personalLook).
-    look: await workspaceLook(workspace.id),
+    look: part.look,
     // The theme that applies here (docs/specs/themes.md, lib/ui-theme.ts):
     // this person's choice over the workspace's default over Flowplan's.
     uiTheme: shownTheme,
     // The workspace's own logo and icon (#1127, lib/branding.ts): the
     // sidebar's mark and the browser tab while it is open.
-    branding: await workspaceBrand(workspace.id),
-    ...(await userLook(user.id)),
+    branding: part.branding,
+    ...part.userLook,
     // "Schriftart" (#512, lib/personal-font.ts): this person's typeface,
     // over the workspace's interface font.
-    uiFont: await userFont(user.id),
+    uiFont: part.uiFont,
     // "Textgröße" (#857, lib/text-size-pref.ts): how large this person
     // reads the text of pages, records and comments.
-    textSize: await userTextSize(user.id),
+    textSize: part.textSize,
     // "Symbole unten in der Seitenleiste" (#589, lib/sidebar-tools-pref.ts):
     // the symbols this person hid from the sidebar's bottom row.
-    hiddenSidebarTools: await userHiddenSidebarTools(user.id),
+    hiddenSidebarTools: part.hiddenSidebarTools,
     // Automatic links (#202, lib/auto-link.ts) for the editors.
-    linkRules: await workspaceLinkRules(workspace.id),
+    linkRules: part.linkRules,
     // "Menü bei Textauswahl" (#200, lib/text-menu-pref.ts).
-    textMenu: await userTextMenu(user.id),
+    textMenu: part.textMenu,
     // Print options (#215, lib/print-options.ts): the person's last choice
     // and own presets, the workspace's presets.
-    print: await userPrintSettings(user.id),
-    printPresets: await workspacePrintPresets(workspace.id),
+    print: part.print,
+    printPresets: part.printPresets,
     // "Seitensymbol" (#214, lib/page-icon-pref.ts).
-    pageIcon: await userPageIcon(user.id),
+    pageIcon: part.pageIcon,
     // "Symbol bei externen Links" (#217, lib/external-link-icon-pref.ts).
-    externalLinkIcon: await userExternalLinkIcon(user.id),
+    externalLinkIcon: part.externalLinkIcon,
     // Vocabularies (#1799, lib/vocabulary.ts): whether there is one this
     // person may read (else the app loads nothing), and their switch.
-    vocabulary: await hasVocabulary(user, workspace.id),
-    vocabularyMarks: await userVocabularyMarks(user.id),
+    vocabulary: part.vocabulary,
+    vocabularyMarks: part.vocabularyMarks,
     // The panels below pages and records (#1015, lib/discovery-panels.ts):
     // what applies, the person's own choice and the workspace's default.
-    discoveryPanels: await discoveryPanelsBoot(user.id, workspace.id),
+    discoveryPanels: part.discoveryPanels,
     // "Verwandte Seiten" / "Verlinkt von" folded below pages (#1201, lib/discovery-folds.ts).
-    discoveryFolds: await userDiscoveryFolds(user.id),
+    discoveryFolds: part.discoveryFolds,
     // "`>` erzeugt" (#230, lib/quote-shortcut-pref.ts).
-    quoteShortcut: await userQuoteShortcut(user.id),
+    quoteShortcut: part.quoteShortcut,
     // "Google-Einbettungen immer laden" (#1095, lib/google-embeds-pref.ts).
-    googleEmbedsAuto: await userGoogleEmbedsAuto(user.id),
+    googleEmbedsAuto: part.googleEmbedsAuto,
     // "Nextcloud-Einbettungen immer laden" (#1274, lib/nextcloud-embeds-pref.ts).
-    nextcloudEmbedsAuto: await userNextcloudEmbedsAuto(user.id),
+    nextcloudEmbedsAuto: part.nextcloudEmbedsAuto,
     // "Formatierungsleiste" (#235, lib/toolbar-pref.ts).
     // Never chosen: the theme's switch formattingToolbar, else the account's
     // default (hidden for accounts created since 0.17.0).
-    formattingToolbar: await userFormattingToolbar(user.id, themeToolbarDefault(shownTheme)),
+    formattingToolbar: part.formattingToolbar,
     // "Formatierungsleiste anpassen" (#292, lib/toolbar-layout.ts).
     // The layout, the default it falls back to (the instance's, else the
     // built-in one) and whether it is the person's own.
-    ...(await userToolbarLayoutState(user.id).then(({ layout, standard, custom }) => ({ toolbarLayout: layout, toolbarLayoutDefault: standard, toolbarLayoutCustom: custom }))),
+    toolbarLayout: toolbar.layout,
+    toolbarLayoutDefault: toolbar.standard,
+    toolbarLayoutCustom: toolbar.custom,
     // "Animationen" (#260, lib/motion-pref.ts).
-    motion: await userMotion(user.id),
+    motion: part.motion,
     // "Ecken" (#1374, lib/corners-pref.ts).
-    corners: await userCorners(user.id),
+    corners: part.corners,
     // "App installieren" in the sidebar: how often it was closed (#1374, lib/install-hint.ts).
-    installHint: await userInstallHint(user.id),
+    installHint: part.installHint,
     // "Seiten in voller Breite anzeigen" (#257, lib/page-width-pref.ts).
-    fullWidthPages: await userFullWidthPages(user.id),
+    fullWidthPages: part.fullWidthPages,
     // "Textkommentare: am Rand / unter dem Dokument" (#387, lib/comment-margin-pref.ts).
-    commentMargin: await userCommentMargin(user.id),
+    commentMargin: part.commentMargin,
     // "Unterseiten-Liste" (#1283) and "Seitenkommentare" (#1282, lib/page-layout-prefs.ts).
-    ...(await userPageLayout(user.id)),
+    ...part.pageLayout,
     // "Erledigte Aufgaben durchstreichen" (#458, lib/done-strike-pref.ts).
-    strikeDoneTasks: await userStrikeDoneTasks(user.id),
+    strikeDoneTasks: part.strikeDoneTasks,
     // "Whiteboard-Fläche: folgt dem Farbschema / immer hell" (#399, lib/whiteboard-canvas-pref.ts).
-    whiteboardCanvas: await userWhiteboardCanvas(user.id),
+    whiteboardCanvas: part.whiteboardCanvas,
     // "Seiten öffnen: ganz / in der Mitte / daneben" (#859, lib/page-open-pref.ts).
-    pageOpen: await userPageOpen(user.id),
+    pageOpen: part.pageOpen,
     // "Seitenleiste mit Tabs" (#1082, lib/sidebar-tabs-pref.ts).
-    sidebarTabs: await userSidebarTabs(user.id),
+    sidebarTabs: part.sidebarTabs,
     // Which of those tabs show, in which order (#1082, lib/sidebar-tabs.ts).
-    sidebarTabLayout: await userSidebarTabLayout(user.id),
+    sidebarTabLayout: part.sidebarTabLayout,
     // "Seiten öffnen zum: Bearbeiten / Lesen" (#938, lib/page-mode.ts).
-    pageMode: await userPageMode(user.id),
+    pageMode: part.pageMode,
     // "Ton bei neuen Benachrichtigungen" (#401, lib/notification-sound.ts).
-    notificationSound: await userNotificationSound(user.id),
+    notificationSound: part.notificationSound,
     // "Ton beim Abhaken von Aufgaben" (#960, lib/task-done-sound.ts).
-    taskDoneSound: await userTaskDoneSound(user.id),
+    taskDoneSound: part.taskDoneSound,
     // "Uhrzeit": automatic, 24 or 12 hours (#986, lib/clock-pref.ts).
-    clock: await userClock(user.id),
+    clock: part.clock,
     // The device clock the server knows for the person (#1276): the page
     // reports its own once per session when it differs (PUT /api/me/device-clock).
-    deviceHours24: await deviceClock(user.id),
+    deviceHours24: part.deviceHours24,
     // The due groups folded in My tasks (#961, lib/my-tasks-folded.ts).
-    myTasksFolded: await userFoldedGroups(user.id),
+    myTasksFolded: part.myTasksFolded,
     // The postpone options of My tasks (#1031, lib/postpone-options.ts).
-    postponeOptions: await userPostponeOptions(user.id),
+    postponeOptions: part.postponeOptions,
     // "Beim Öffnen auf dem Handy" (lib/start-screen.ts).
-    startScreen: await userStartScreen(user.id),
+    startScreen: part.startScreen,
     // "Neuigkeiten nach Updates" (#223, lib/user-update-notes.ts): the level
     // and, once after an update, the release notes to show.
-    updateNotes: await userUpdateNotes(user),
+    updateNotes: part.updateNotes,
     // The settings level (#294, lib/settings-level.ts).
-    settingsLevel: await userSettingsLevel(user.id),
+    settingsLevel: part.settingsLevel,
     // The features the person switched off (#378, lib/feature-modules.ts).
-    modules: await userFeatureModules(user.id, workspace.id),
+    modules: part.modules,
     pages,
     // The records pages sit under (#231, lib/record-pages.ts): the sidebar
     // shows them in their database, the breadcrumb and the record its pages.
-    recordParents: await recordParents(user, pages),
-    pageCounts: await pageCounts(user, workspace.id, pages),
+    recordParents: part.recordParents,
+    pageCounts: part.pageCounts,
     // The person's capture inbox with its records still to sort (#940,
     // lib/inbox-sort.ts): "N ungeordnet" in the sidebar; null without one.
-    captureInbox: await captureInboxBadge(user, workspace.id),
+    captureInbox: part.captureInbox,
     // "Tage in der Seitenleiste" of journals that differ from the default.
-    journalSidebar: await journalSidebarModes(workspace.id),
+    journalSidebar: part.journalSidebar,
     // "Titel des Tages" of journals whose new days get another form than
     // the long one, and their custom patterns (#560, #571).
-    ...(await journalDayTitleFormats(workspace.id).then(({ formats, patterns }) => ({ journalDayTitle: formats, journalDayTitleCustom: patterns }))),
+    journalDayTitle: journalDayTitles.formats,
+    journalDayTitleCustom: journalDayTitles.patterns,
     // Pages owned by me whose review date has passed (lib/page-review.ts).
     reviewsDue: reviewsDue(user, pages),
     // The workspace as a library (#564, lib/workspace-navigation.ts): every
@@ -681,114 +814,97 @@ export async function bootstrap(user: Identity, wid?: string, agent?: string | n
     // places the workspace hides.
     navigation,
     // In the workspace's order (lib/space-order.ts).
-    spaces: spacesAsShown(await visibleSpaces(user, workspace.id, visibleSpaceIds), navigation),
-    trashedSpaces: await filterAsync(await all<Space>(
-      `SELECT * FROM spaces WHERE workspace_id=? AND deleted_at IS NOT NULL ORDER BY ${SPACE_ORDER}`,
-      workspace.id,
-    ), async (s) => await canManageSpace(user, s)),
+    spaces: spacesAsShown(part.spaces, navigation),
+    trashedSpaces: part.trashedSpaces,
     // Days pages stay in the trash (0 = until emptied; lib/trash.ts).
-    trashDays: await trashDays(),
-    managedSpaces: await filterAsync(await all<Space>(
-      `SELECT * FROM spaces WHERE workspace_id=? AND deleted_at IS NULL ORDER BY ${SPACE_ORDER}`,
-      workspace.id,
-    ), async (s) => await canManageSpace(user, s)),
+    trashDays: part.trashDays,
+    managedSpaces: part.managedSpaces,
     // The spaces the person may write in (lib/permissions.ts spaceRole):
     // a sub-space's menu and dragging offer only what is allowed (#909).
-    writableSpaces: await writableSpaceIds(user, workspace.id, await all<Space>(
-      "SELECT * FROM spaces WHERE workspace_id=? AND deleted_at IS NULL",
-      workspace.id,
-    )),
-    favorites: (await all<{ page_id: string }>(
-      "SELECT page_id FROM favorites WHERE user_id=?",
-      user.id,
-    )).map((f) => f.page_id),
+    writableSpaces: part.writableSpaces,
+    favorites: part.favorites,
     // Journals with a "Heute" favourite (#537, lib/today-favorites.ts).
-    todayFavorites: await todayFavoriteIds(user.id, pages),
+    todayFavorites: part.todayFavorites,
     // Own and shared collections, in the person's order (lib/collections.ts).
-    collections: await listCollections(user, workspace.id),
+    collections: part.collections,
     // Tags and property definitions, and the tags of the pages shown
     // (lib/page-properties-server.ts).
-    taxonomy: await workspaceTaxonomy(user, workspace.id, pages),
-    recentVisits: await recentVisits(user, workspace.id, 8),
+    taxonomy: part.taxonomy,
+    recentVisits: part.recentVisits,
     // "Meine Aufgaben": due today or overdue (`dueTasks`, the number shown),
     // of them overdue (`overdueTasks`), counted on `taskDay` – the person's
     // day (#1112, lib/person-day.ts) – and new (#208).
     taskDay: personDay,
-    ...(await taskBadges(user, workspace.id, personDay, parseZone(zone)).then((b) => ({ dueTasks: b.due, overdueTasks: b.overdue, newTasks: b.fresh }))),
-    notificationPrefs: await notificationPrefs(user),
-    ...(user.isAdmin ? { incidentThreshold: await incidentThreshold(user.id) } : {}),
-    weeklyDigest: await weeklyDigestPrefs(user),
+    dueTasks: badges.due,
+    overdueTasks: badges.overdue,
+    newTasks: badges.fresh,
+    notificationPrefs: part.notificationPrefs,
+    ...(user.isAdmin ? { incidentThreshold: part.incidentThreshold } : {}),
+    weeklyDigest: part.weeklyDigest,
     // Own keyboard shortcuts (lib/keymap.ts), only those that differ.
-    shortcuts: await userShortcuts(user),
+    shortcuts: part.shortcuts,
     // What this person folded and unfolded in the sidebar (#97,
     // lib/sidebar-state.ts); null: nothing yet.
-    sidebar: await sidebarState(user, workspace.id),
+    sidebar: part.sidebar,
     // The start page of this workspace (lib/home-layout.ts).
-    home: await homeLayout(user, workspace.id),
+    home: part.home,
     instance: {
-      name: (await instanceSettings()).name,
-      announcement: (await instanceSettings()).announcement,
+      name: settings.name,
+      announcement: settings.announcement,
       // Banners to click away once (lib/instance-banners.ts).
-      banners: await bannersFor(user),
+      banners: part.banners,
       allowWorkspaceCreation:
-        (await instanceSettings()).allowWorkspaceCreation || user.isAdmin,
+        settings.allowWorkspaceCreation || user.isAdmin,
       transcription: transcriptionEnabled() && !user.demo,
       // The draw.io editor (DRAWIO_URL or the shipped copy, lib/drawio.ts); null when the
       // address set is not usable, or while draw.io is switched off for the
       // instance (#386): diagrams stay as pictures, the editor does not open.
-      drawio: (await moduleOffIn("drawio", workspace.id)) ? null : drawioServerConfig(),
+      drawio: part.drawioOff ? null : drawioServerConfig(),
       mail: !!mailConfig(),
       // The mail client (docs/specs/mail.md, lib/mail-client-config.ts):
       // the relay's address, "KI für Mail", the public OAuth client ids and
       // the limits; left out while it is off or not for this account.
-      ...(await mailClientBoot(user).then((mailClient) => (mailClient ? { mailClient } : {}))),
+      ...(part.mailClient ? { mailClient: part.mailClient } : {}),
       // Invitation links (#320): for the configurator of a new workspace.
-      inviteLinks: await inviteLinksEnabled(),
+      inviteLinks: part.inviteLinks,
       // Google Drive and Docs as click-to-load embeds (#1095, lib/embed-providers.ts).
-      googleEmbeds: (await instanceSettings()).googleEmbeds,
+      googleEmbeds: settings.googleEmbeds,
       // "Show on a display" (#1479): only for members, in the browser.
-      ...((await presentDisplays(user, workspace.id)) ? { presentDisplays: true } : {}),
+      ...(part.presentDisplays ? { presentDisplays: true } : {}),
       // Settings → Offline & devices: displays of one's own (#1516).
-      ...((await ownDisplays(user)) ? { ownDisplays: true } : {}),
+      ...(part.ownDisplays ? { ownDisplays: true } : {}),
       // The Nextcloud servers whose share links become embeds (#1274, lib/nextcloud.ts).
-      nextcloudServers: (await instanceSettings()).nextcloudServers,
+      nextcloudServers: settings.nextcloudServers,
       // Which office files the instance's office server opens (#1664,
       // lib/office-server.ts); left out without one.
-      ...(await officeOffer().then((office) => (office ? { office } : {}))),
+      ...(part.office ? { office: part.office } : {}),
       // Folders over WebDAV (#1663): without it its settings are not there.
-      ...((await instanceSettings()).webdav && !user.demo ? { webdav: true } : {}),
+      ...(settings.webdav && !user.demo ? { webdav: true } : {}),
       legal: legalLinks(),
       // The marketplace's origin and this version (lib/marketplace-config.ts); null: off.
-      marketplace: (await moduleOffIn("marketplace", workspace.id)) ? null : await marketplaceConfig(),
+      marketplace: part.marketplace,
       // Settings → Über Flowplan; a newer release for administrators.
       // `diagnostics`: the backend part of "Für Bug-Report kopieren" (#630,
       // lib/diagnostics.ts), with the instance details for administrators.
-      about: { ...aboutInfo(agent), diagnostics: await backendDiagnostics(user), ...(user.isAdmin ? { update: await knownUpdate().catch(() => null) } : {}) },
+      about: { ...aboutInfo(agent), diagnostics: part.diagnostics, ...(user.isAdmin ? { update: part.update } : {}) },
       // Where the Feedback entries lead (#846, lib/feedback-target.ts).
-      feedback: await feedbackFor(user),
+      feedback: part.feedback,
     },
     // What applies to me: limits with my usage, and my fixed language.
-    myLimits: await myLimits(user, workspaces),
-    language: await fixedLanguage(user.id),
+    myLimits: part.myLimits,
+    language: part.language,
     // Marked for deletion because the address is unconfirmed (#436): the
     // notice after signing in, with the day.
-    pendingDeletion: user.demo || user.apiScope ? null : await pendingDeletionOf(user.id),
+    pendingDeletion: part.pendingDeletion,
     // New accounts see the introduction once (components/onboarding.tsx).
-    onboarding: !user.demo && !(await one<{ onboarded_at: number | null }>("SELECT onboarded_at FROM users WHERE id=?", user.id))?.onboarded_at,
+    onboarding: !user.demo && !part.onboarded,
     // The checklist "Erste Schritte" after the introduction (null: none)
     // and the person's "Beispielbereich" (lib/getting-started.ts,
     // lib/sample-space.ts).
-    gettingStarted: await gettingStarted(user, workspace.id),
-    sampleSpace: user.demo ? null : await sampleSpaceOf(user, workspace.id),
+    gettingStarted: part.gettingStarted,
+    sampleSpace: part.sampleSpace,
     // Favourite records of readable databases in this workspace.
-    favoriteRows: (await filterAsync(await all<Page & { row_id: string; row_icon: string | null; cells: string; fields: string }>(
-      `SELECT p.*,r.id row_id,r.icon row_icon,r.cells,d.fields FROM row_favorites f
-       JOIN rows r ON r.id=f.row_id JOIN pages p ON p.id=f.page_id
-       JOIN databases d ON d.page_id=p.id
-       WHERE f.user_id=? AND p.workspace_id=? AND p.deleted_at IS NULL`,
-      user.id,
-      workspace.id,
-    ), async (p) => await pageRole(user, p)))
+    favoriteRows: part.favoriteRows
       .map((p) => ({
         pageId: p.id,
         rowId: p.row_id,
@@ -805,13 +921,12 @@ export async function bootstrap(user: Identity, wid?: string, agent?: string | n
     // Behind a journal PIN not entered: only that the journal is locked.
     // The newest 100 (older ones: GET /api/notifications/inbox) and
     // how many are unread in all, for the badges.
-    ...(await (async () => {
-      const { notifications, more } = await inboxNotifications(user);
-      return { notifications, notificationsMore: more, notificationsUnread: await unreadNotifications(user.id) };
-    })()),
+    notifications: part.inbox.notifications,
+    notificationsMore: part.inbox.more,
+    notificationsUnread: part.unread,
     // Which AI features work here, with which provider, and which pages the
     // AI may not read (lib/ai). Never keys or addresses beyond the host.
-    ai: await aiStatus(user, workspace.id, pages, { workspaceId: workspace.id, pages: storedPages }),
+    ai: part.ai,
   }, { pages: pagesTag, members: membersTag });
 }
 // What a page's template holds (template.save, template.content #461):
@@ -6566,3 +6681,4 @@ import { filterAsync, forEachAsync, mapAsync } from "./each-async";
 import { trashPageTree } from "./page-trash";
 import { archivePageTree, restoreArchivedPage } from "./page-archive";
 import { recordParents, requireRecordParent } from "./record-pages";
+import { userRow } from "./user-row";

@@ -1,11 +1,12 @@
 // The person's "Seiten öffnen" (#859, lib/page-open-pref.ts), kept in
 // users.page_open (NULL: never chosen or the default – "full").
-import { one, run } from "./db";
+import { run } from "./db";
 import { DEFAULT_PAGE_OPEN, pageOpenOf, pageOpenSchema } from "./page-open-pref";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function userPageOpen(userId: string) {
-  return pageOpenOf((await one<{ page_open: string | null }>("SELECT page_open FROM users WHERE id=?", userId))?.page_open);
+  return pageOpenOf((await userRow<{ page_open: string | null }>(userId))?.page_open);
 }
 export async function setUserPageOpen(user: Identity, input: unknown) {
   const pageOpen = pageOpenSchema.parse(input);

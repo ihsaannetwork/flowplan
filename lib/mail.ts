@@ -24,6 +24,7 @@ import { mapAsync } from "./each-async";
 import { leaderDuty } from "./cluster/leader";
 import { workersPaused } from "./instance-read-only";
 import { DEFAULT_APP_NAME } from "./web-manifest";
+import { counts } from "./counts";
 
 export type MailConfig = {
   host: string;
@@ -610,7 +611,14 @@ export function startMailWorker() {
 // For the administration: configuration (without secrets) and queue state.
 export async function mailStatus() {
   const config = mailConfig();
-  const count = async (sql: string) => Number((await one<{ n: number }>(sql))?.n || 0);
+  const queued = await counts({
+    pending: [`SELECT COUNT(*) FROM mail_queue WHERE sent_at IS NULL AND attempts<${MAIL_ATTEMPTS}`],
+    // Given up and not yet acknowledged (#1208): what counts as an incident.
+    failed: [`SELECT COUNT(*) FROM mail_queue WHERE sent_at IS NULL AND attempts>=${MAIL_ATTEMPTS} AND acked_at IS NULL`],
+    // Given up and acknowledged: history only.
+    resolved: [`SELECT COUNT(*) FROM mail_queue WHERE sent_at IS NULL AND attempts>=${MAIL_ATTEMPTS} AND acked_at IS NOT NULL`],
+    sentweek: ["SELECT COUNT(*) FROM mail_queue WHERE sent_at IS NOT NULL"],
+  });
   return {
     configured: !!config,
     host: config ? `${config.host}:${config.port}${config.secure ? " (TLS)" : ""}` : null,
@@ -619,12 +627,10 @@ export async function mailStatus() {
     tlsServername: config?.tlsServername || null,
     tlsUnverified: !!config && !config.tlsRejectUnauthorized,
     from: config?.from || null,
-    pending: await count(`SELECT COUNT(*) n FROM mail_queue WHERE sent_at IS NULL AND attempts<${MAIL_ATTEMPTS}`),
-    // Given up and not yet acknowledged (#1208): what counts as an incident.
-    failed: await count(`SELECT COUNT(*) n FROM mail_queue WHERE sent_at IS NULL AND attempts>=${MAIL_ATTEMPTS} AND acked_at IS NULL`),
-    // Given up and acknowledged: history only.
-    resolved: await count(`SELECT COUNT(*) n FROM mail_queue WHERE sent_at IS NULL AND attempts>=${MAIL_ATTEMPTS} AND acked_at IS NOT NULL`),
-    sentWeek: await count("SELECT COUNT(*) n FROM mail_queue WHERE sent_at IS NOT NULL"),
+    pending: queued.pending,
+    failed: queued.failed,
+    resolved: queued.resolved,
+    sentWeek: queued.sentweek,
     lastError:
       (await one<{ error: string }>(
         "SELECT error FROM mail_queue WHERE error IS NOT NULL AND acked_at IS NULL ORDER BY next_at DESC LIMIT 1",

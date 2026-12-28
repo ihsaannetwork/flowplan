@@ -8,9 +8,10 @@ import { audit, one, run } from "./db";
 import { allPanelsOn, discoveryPanelsBootOf, discoveryPanelsSchema, DISCOVERY_PANELS, panelChoiceOf, resolveDiscoveryPanels, type DiscoveryPanelsBoot } from "./discovery-panels";
 import { requireMember } from "./permissions";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function discoveryPanelsBoot(userId: string, workspaceId: string): Promise<DiscoveryPanelsBoot> {
-  const own = (await one<{ discovery_panels: string | null }>("SELECT discovery_panels FROM users WHERE id=?", userId))?.discovery_panels;
+  const own = (await userRow<{ discovery_panels: string | null }>(userId))?.discovery_panels;
   const workspace = (await one<{ discovery_panels: string | null }>("SELECT discovery_panels FROM workspaces WHERE id=?", workspaceId))?.discovery_panels;
   return discoveryPanelsBootOf(own, workspace);
 }

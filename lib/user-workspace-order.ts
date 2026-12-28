@@ -1,12 +1,13 @@
 // The person's own order of their workspaces (#991, lib/workspace-order.ts),
 // kept in users.workspace_order (NULL: never arranged – oldest first) and
 // changed with the command `profile.workspaceOrder`.
-import { all, one, run } from "./db";
+import { all, run } from "./db";
 import { orderWorkspaces, workspaceOrderInput, workspaceOrderOf } from "./workspace-order";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function userWorkspaceOrder(userId: string): Promise<string[]> {
-  return workspaceOrderOf((await one<{ workspace_order: string | null }>("SELECT workspace_order FROM users WHERE id=?", userId))?.workspace_order);
+  return workspaceOrderOf((await userRow<{ workspace_order: string | null }>(userId))?.workspace_order);
 }
 
 // A list of the person's workspaces (as they come, oldest first) in their order.

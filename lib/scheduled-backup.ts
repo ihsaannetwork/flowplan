@@ -27,6 +27,7 @@ import { firstAccount } from "./local-auth";
 import { leaderDuty } from "./cluster/leader";
 import { workersPaused } from "./instance-read-only";
 import { acquireRun, isStale, type RunBase, RunBusyError } from "./run-lock";
+import { memoized } from "./read-memo";
 
 const dataDir = () => resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data");
 const DAY_MS = 86400_000;
@@ -39,7 +40,7 @@ const BACKUP_NAME = /flowplan-[\d-]+\.(sqlite|dump)(\.enc)?$/;
 export type BackupRun = { at: number; target: "s3" | "local"; name: string; bytes: number; error: string | null; ms?: number };
 
 async function lastRun(): Promise<BackupRun | null> {
-  const row = await one<{ value: string }>("SELECT value FROM instance_state WHERE key='scheduledBackup'");
+  const row = await memoized("scheduled-backup-run", async () => await one<{ value: string }>("SELECT value FROM instance_state WHERE key='scheduledBackup'"));
   return row ? (JSON.parse(row.value) as BackupRun) : null;
 }
 // The last runs, newest last (the start page's backup chart): the outcome

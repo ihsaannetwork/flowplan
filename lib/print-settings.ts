@@ -19,6 +19,7 @@ import {
   type WorkspacePrintPresets,
 } from "./print-options";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 const parse = (raw: string | null | undefined) => {
   if (!raw) return null;
@@ -30,7 +31,7 @@ const parse = (raw: string | null | undefined) => {
 };
 
 export async function userPrintSettings(userId: string): Promise<UserPrintSettings> {
-  const stored = parse((await one<{ print_settings: string | null }>("SELECT print_settings FROM users WHERE id=?", userId))?.print_settings);
+  const stored = parse((await userRow<{ print_settings: string | null }>(userId))?.print_settings);
   return { last: stored?.last ? printOptionsOf(stored.last) : null, presets: presetsOf(stored?.presets) };
 }
 

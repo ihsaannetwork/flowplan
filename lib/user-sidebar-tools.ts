@@ -6,9 +6,10 @@ import { one, run, sql } from "./db";
 import { applyListDelta } from "./list-delta";
 import { hiddenSidebarToolsOf, hiddenSidebarToolsSchema, SIDEBAR_TOOL_IDS } from "./sidebar-tools-pref";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 export async function userHiddenSidebarTools(userId: string) {
-  return hiddenSidebarToolsOf((await one<{ sidebar_tools: string | null }>("SELECT sidebar_tools FROM users WHERE id=?", userId))?.sidebar_tools);
+  return hiddenSidebarToolsOf((await userRow<{ sidebar_tools: string | null }>(userId))?.sidebar_tools);
 }
 // `hidden`: the whole list (older clients); `hide` / `show`: only what
 // changed (#945), merged into the list as it is stored now – a tab no

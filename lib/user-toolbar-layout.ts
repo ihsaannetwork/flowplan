@@ -8,6 +8,7 @@ import { one, run, sql } from "./db";
 import { instanceSettings } from "./instance-settings";
 import { defaultToolbarLayout, parsedToolbarLayout, sameToolbarLayout, toolbarLayoutOf, toolbarLayoutSchema, type ToolbarLayout } from "./toolbar-layout";
 import type { Identity } from "./types";
+import { userRow } from "./user-row";
 
 // The instance's default: what applies to everyone without a layout of
 // their own.
@@ -18,7 +19,7 @@ export async function instanceToolbarLayout(): Promise<ToolbarLayout> {
 // layout, and whether they have one (the settings say "Angepasst").
 export async function userToolbarLayoutState(userId: string): Promise<{ layout: ToolbarLayout; standard: ToolbarLayout; custom: boolean }> {
   const standard = await instanceToolbarLayout();
-  const stored = (await one<{ toolbar_layout: string | null }>("SELECT toolbar_layout FROM users WHERE id=?", userId))?.toolbar_layout;
+  const stored = (await userRow<{ toolbar_layout: string | null }>(userId))?.toolbar_layout;
   // A broken value reads as none.
   const own = stored ? parsedToolbarLayout(stored) : null;
   return own ? { layout: own, standard, custom: true } : { layout: standard, standard, custom: false };
