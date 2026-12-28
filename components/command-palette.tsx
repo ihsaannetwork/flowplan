@@ -35,6 +35,7 @@ import type { RecentVisit, SearchKind, SearchResult, SearchSort } from "@/lib/se
 import type { WorkspaceTaxonomy } from "@/lib/page-properties";
 import { contextOf, parseSearchTokens, tagToken } from "@/lib/page-properties";
 import { groupByDay, hitPath } from "@/lib/search-palette";
+import { titleHits } from "@/lib/palette-titles";
 import { indexById, type PathRecordParent } from "@/lib/page-path";
 import { openModeOf, type OpenMode } from "@/lib/open-place";
 import { shownPageIcon } from "@/lib/page-link-icons";
@@ -352,7 +353,7 @@ function PaletteBody({
   // For the query answered last: how many hits the filters hide while there
   // are none, and whether the search failed (then nothing is said to be
   // missing, and no page is offered).
-  const [answered, setAnswered] = useState<{ query: string; hidden: number; failed: boolean } | null>(null);
+  const [answered, setAnswered] = useState<{ key: string; query: string; hidden: number; failed: boolean } | null>(null);
   const [options, setOptions] = useState(false);
   const [chatHits, setChatHits] = useState<ChatHit[]>([]);
   useEffect(() => {
@@ -390,6 +391,10 @@ function PaletteBody({
     () => parseSearchTokens(query.startsWith(">") ? "" : query, { tags: taxonomy?.tags ?? [], properties: taxonomy?.properties ?? [] }),
     [query, taxonomy],
   );
+  // What an answer belongs to: another workspace or filter needs its own.
+  const searchKey = JSON.stringify([workspaceId, query, kind, space, noDays, sort, commentsHidden]);
+  // Until it arrives, the titles the workspace already knows.
+  const known = useMemo(() => titleHits(query, pages, spaces, { kind, space, sort }), [query, pages, spaces, kind, space, sort]);
   useEffect(() => {
     // Nothing typed: the recently visited list, no search.
     if (!query.trim()) {
@@ -423,15 +428,15 @@ function PaletteBody({
         const hidden = results && !results.length && filtered && !query.startsWith(">") ? ((await search({ kind: "all" })) ?? []).length : 0;
         if (controller.signal.aborted) return;
         setSearchResults(results ?? []);
-        setAnswered({ query, hidden, failed: !results });
+        setAnswered({ key: searchKey, query, hidden, failed: !results });
         setSearching(false);
       } catch {
         if (controller.signal.aborted) return;
         setSearchResults([]);
-        setAnswered({ query, hidden: 0, failed: true });
+        setAnswered({ key: searchKey, query, hidden: 0, failed: true });
         setSearching(false);
       }
-    }, 200);
+    }, 100);
     return () => {
       clearTimeout(timer);
       controller.abort();
@@ -465,7 +470,7 @@ function PaletteBody({
           })
           .slice(0, 20);
   const recentGroups = groupByDay(recentPages);
-  const paletteResults = commandsOnly || !query.trim() ? [] : searchResults;
+  const paletteResults = commandsOnly || !query.trim() ? [] : answered?.key !== searchKey && known.length ? known : searchResults;
   const shownChat = commandsOnly || !query.trim() ? [] : chatHits;
   const resultPath = (hit: { id: string; rowId?: string; space_id: string }) => hitPath(hit, pages, spaces, recordParents, phone ? 3 : 4);
   const edited = (value?: string) => {

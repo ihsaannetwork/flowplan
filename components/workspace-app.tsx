@@ -1668,6 +1668,17 @@ export default function WorkspaceApp({
     paletteWish = useRef<PaletteOpenOptions | null>(null),
     paletteTyping = useRef<(() => void) | null>(null),
     [paletteMounted, setPaletteMounted] = useState(false);
+  // The quick search's code arrives while the workspace idles, so that the
+  // first opening does not wait for it.
+  useEffect(() => {
+    const load = () => void import("./command-palette").catch(() => {});
+    if (!window.requestIdleCallback) {
+      const timer = window.setTimeout(load, 3000);
+      return () => window.clearTimeout(timer);
+    }
+    const idle = window.requestIdleCallback(load, { timeout: 8000 });
+    return () => window.cancelIdleCallback(idle);
+  }, []);
   const paletteHandle = useCallback((handle: PaletteHandle | null) => {
     palette.current = handle;
     if (!handle) return;
