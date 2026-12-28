@@ -540,6 +540,9 @@ async function buildBootstrap(user: Identity, wid?: string, agent?: string | nul
   const workspace = workspaces.find((w) => w.id === wid) || workspaces[0];
   if (!workspace) throw new HttpError(404, "Kein Arbeitsbereich.");
   const personDay = dayIn(zone);
+  // Before anything else is read: a change while building shows in the next
+  // check (#3).
+  const changes = changeChecksOn() ? await changeStamp(user.id, workspace.id) : undefined;
   // Workflow pages are not for guests (#168).
   const guestHere = !!workspace.guest;
   // The roles of all pages at once (#383); pageRole() below and in the
@@ -688,6 +691,7 @@ async function buildBootstrap(user: Identity, wid?: string, agent?: string | nul
     hasPassword: part.hasPassword,
     ssoLinked: part.ssoLinked,
     ldapAccount: part.ldapAccount,
+    ...(changes ? { changes } : {}),
     workspaces,
     workspace,
     // The workspace's look (#196, lib/workspace-theme.ts) and whether this
@@ -6682,3 +6686,4 @@ import { trashPageTree } from "./page-trash";
 import { archivePageTree, restoreArchivedPage } from "./page-archive";
 import { recordParents, requireRecordParent } from "./record-pages";
 import { userRow } from "./user-row";
+import { changeChecksOn, changeStamp } from "./change-check";

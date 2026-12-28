@@ -476,6 +476,7 @@ import { fullWidthPagesOf, showsFullWidth } from "@/lib/page-width-pref";
 import { HIDE_EXTERNAL_LINK_ICON_CLASS } from "@/lib/external-link-icon-pref";
 import { openWhatsNew, setUpdateNotesLevelLocal } from "@/lib/update-notes-client";
 import { visiblePoll } from "@/lib/visible-poll";
+import { CHECKED_REFRESH_MS, useChangeChecks } from "./use-change-checks";
 import { LIVE_REFRESH_MS, POLL_REFRESH_MS, PRESENCE_REFRESH_MS, useWorkspaceSignals } from "./use-workspace-signals";
 import { keepInWindow, pageRequest, withPageRows } from "./page-rows";
 import { preloadLinked } from "./linked-preload";
@@ -3396,6 +3397,11 @@ export default function WorkspaceApp({
   const notificationSoundCheck = useRef<() => void>(() => {});
   const live = useWorkspaceSignals(boot.user.id, boot.workspace.id, currentId, refresh, notificationSoundCheck, !signedOut);
   useNotificationSoundAlerts(boot.user.id, boot.notifications, live, notificationSoundCheck);
+  // Without the live signal an instance may offer cheap change checks (#3,
+  // lib/change-watch.ts, Cloudflare Workers): the bootstrap then loads only
+  // when something changed; the timed refresh is a rare safety net.
+  const checks = !live && !!boot.changes;
+  useChangeChecks(checks && !signedOut, boot, bootRef, navigationPending, refresh);
   useEffect(() => {
     // Paused while the tab is hidden, made up for when it is shown (#383).
     // One background refresh at a time: a slow one (or the day check's
@@ -3408,11 +3414,11 @@ export default function WorkspaceApp({
         .finally(() => {
           backgroundRefresh.current = false;
         });
-    }, live ? LIVE_REFRESH_MS : POLL_REFRESH_MS);
-  }, [refresh, live]);
+    }, live ? LIVE_REFRESH_MS : checks ? CHECKED_REFRESH_MS : POLL_REFRESH_MS);
+  }, [refresh, live, checks]);
   // With the signal, the open page in between: the person stays present on it.
   useEffect(() => {
-    if (!live) return;
+    if (!live && !checks) return;
     let polling = false;
     return visiblePoll(() => {
       if (polling) return;
@@ -3423,7 +3429,7 @@ export default function WorkspaceApp({
           polling = false;
         });
     }, PRESENCE_REFRESH_MS);
-  }, [refresh, live]);
+  }, [refresh, live, checks]);
   // Editing or reading by default (#938, lib/page-mode-client.ts).
   const openMode = useOpenMode();
   // A page whose kind is switched off for the instance (#386,

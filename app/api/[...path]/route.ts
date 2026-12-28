@@ -25,6 +25,8 @@ import { apiRoutes, matchApiRoute, routeMethod, type RouteModule } from "@/lib/a
 import { blockedRequest } from "@/lib/security-events";
 import { isBrandingAssetRead, isPublicApiPath, publicPagesHost, requestHost } from "@/lib/public-pages";
 import * as general from "./handler";
+import { changeChecksOn, noteChange } from "@/lib/change-check";
+import { writeGeneration } from "@/lib/db";
 import * as adminBackups from "../admin/backups/handler";
 import * as adminDirectory from "../admin/directory/handler";
 import * as adminDisplays from "../admin/displays/handler";
@@ -320,8 +322,18 @@ async function dispatch(request: NextRequest, context: Context) {
     if (refused) return refused;
   }
   const hit = matchApiRoute(routes, path);
-  if (!hit) return routeMethod(general as RouteModule, request.method)(request, context);
-  return routeMethod(hit.route.module, request.method)(request, { params: Promise.resolve(hit.params) });
+  const answer = () =>
+    !hit
+      ? routeMethod(general as RouteModule, request.method)(request, context)
+      : routeMethod(hit.route.module, request.method)(request, { params: Promise.resolve(hit.params) });
+  if (!changeChecksOn() || ["GET", "HEAD", "OPTIONS"].includes(request.method)) return answer();
+  // A request that wrote moves the version the open tabs compare (#3).
+  const before = writeGeneration();
+  try {
+    return await answer();
+  } finally {
+    if (writeGeneration() !== before) await noteChange().catch((e) => console.error("Change note failed", e));
+  }
 }
 export const GET = dispatch;
 export const HEAD = dispatch;

@@ -240,6 +240,7 @@ import { studyAnkiExport, studyExport, studyOffline, studyQueue } from "@/lib/st
 import { studyDue, studyStats } from "@/lib/study-stats";
 import { zoneFromCookies } from "@/lib/person-day";
 import { timedRequest } from "@/lib/request-timing";
+import { changeChecksOn, changeStamp } from "@/lib/change-check";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 function error(e: unknown) {
@@ -649,6 +650,14 @@ async function handleUserGET(req: Request, url: URL, path: string[], user: Ident
     // With an ETag: the app's timed refresh gets 304 while nothing changed –
     // right away while nothing its last answer was read from was written
     // since (lib/kept-answers.ts), else after building it.
+    // Whether anything changed since a tab loaded (#3, lib/change-check.ts):
+    // two reads instead of the bootstrap, after the same sign-in checks.
+    if (path.length === 1 && path[0] === "changes") {
+      if (!changeChecksOn()) throw new HttpError(404, "Nicht gefunden.");
+      const wid = z.uuid().parse(url.searchParams.get("workspace"));
+      await requireMember(user, wid);
+      return NextResponse.json({ stamp: await changeStamp(user.id, wid) }, { headers: { "Cache-Control": "no-store" } });
+    }
     if (path[0] === "bootstrap") {
       const wid = url.searchParams.get("workspace") || undefined,
         agent = req.headers.get("user-agent"),

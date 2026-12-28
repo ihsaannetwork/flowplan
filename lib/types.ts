@@ -469,6 +469,8 @@ export type Bootstrap = {
   ssoLinked?: boolean;
   // Signs in with the LDAP password (two-factor settings apply).
   ldapAccount?: boolean;
+  // Only where the instance offers cheap change checks (#3, lib/change-check.ts).
+  changes?: string;
   workspaces: Workspace[];
   workspace: Workspace;
   // The workspace's look (#196, lib/workspace-theme.ts): accent, background
