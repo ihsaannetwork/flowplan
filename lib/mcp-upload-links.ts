@@ -54,6 +54,7 @@ const GONE = "Dieser Upload-Link gilt nicht (mehr). Erstelle mit create_upload_l
 type LinkRow = { token_id: string; page_id: string; name: string; alt: string | null };
 
 export async function createUploadLink(user: Identity, args: z.infer<typeof uploadLinkInput>, now = Date.now()) {
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") throw new HttpError(501, "Diese Funktion ist auf dieser Instanz nicht verfügbar.");
   if (!user.apiTokenId || user.apiScope !== "write") throw new HttpError(403, "Upload-Links gibt es nur mit einem API-Token zum Lesen und Schreiben.");
   const page = await uploadPage(user, args.pageId);
   await db.run("DELETE FROM mcp_upload_links WHERE expires_at<=?", now);

@@ -20,6 +20,7 @@
 // under /api (with the API's headers and proxy rules), for little gain: of
 // them only /.well-known/flowplan-push and /llms.txt load the core.
 import type { NextRequest } from "next/server";
+import { deferredOnCloudflare } from "@/lib/cloudflare/deferred";
 import { apiRoutes, matchApiRoute, routeMethod, type RouteModule } from "@/lib/api-routes";
 import { blockedRequest } from "@/lib/security-events";
 import { isBrandingAssetRead, isPublicApiPath, publicPagesHost, requestHost } from "@/lib/public-pages";
@@ -314,6 +315,10 @@ async function dispatch(request: NextRequest, context: Context) {
   if (publicHost && requestHost(request.headers.get("host")) === publicHost && !isPublicApiPath(request.nextUrl.pathname) && !isBrandingAssetRead(request.nextUrl.pathname, request.method))
     return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   const { path } = await context.params;
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") {
+    const refused = deferredOnCloudflare(request.method, path.join("/"), request.headers.get("accept"), request.nextUrl.searchParams);
+    if (refused) return refused;
+  }
   const hit = matchApiRoute(routes, path);
   if (!hit) return routeMethod(general as RouteModule, request.method)(request, context);
   return routeMethod(hit.route.module, request.method)(request, { params: Promise.resolve(hit.params) });

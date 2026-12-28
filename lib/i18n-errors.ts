@@ -1741,6 +1741,7 @@ const exact: Record<string, string> = {
   "Keine Berechtigung für diesen Arbeitsbereich.": "No permission for this workspace.",
   "Gäste haben nur Zugriff auf die für sie freigegebenen Seiten.": "Guests only have access to the pages shared with them.",
   "Seite nicht gefunden.": "Page not found.",
+  "Diese Funktion ist auf dieser Instanz nicht verfügbar.": "This feature is not available on this instance.",
   "Keine Berechtigung für diese Seite.": "No permission for this page.",
   "Dieser Block hat noch keinen Link. Ihn erstellen kann nur, wer die Seite bearbeiten darf.": "This block has no link yet. Only people who may edit the page can create one.",
   "Vorlage nicht gefunden.": "Template not found.",

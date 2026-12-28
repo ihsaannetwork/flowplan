@@ -95,6 +95,9 @@ export function endScope(root: TxScope) {
 // DATABASE_URL=postgres://… (or postgresql://) selects PostgreSQL; anything
 // else (absent, or a file) keeps SQLite.
 export function postgresUrl(): string | null {
+  // Cloudflare Workers: always PostgreSQL; the address comes from the
+  // request's Hyperdrive binding (lib/cloudflare/context.ts).
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") return "postgres://hyperdrive.invalid/flowplan";
   const url = process.env.DATABASE_URL?.trim();
   return url && /^postgres(ql)?:\/\//i.test(url) ? url : null;
 }

@@ -2865,6 +2865,7 @@ async function handlePOST(
       // file as it arrives, never into memory – uploads of up to 10 GB.
       // Larger files come in parts (/api/uploads, lib/chunked-upload.ts,
       // #862); both end in acceptUpload (lib/upload-request.ts).
+      if (process.env.FLOWPLAN_CLOUDFLARE === "1") return NextResponse.json(await (await import("@/lib/cloudflare/files")).cloudflareUpload(req, user));
       const maxUpload = await maxUploadMbFor(user);
       const tooLarge = () => uploadTooLarge(maxUpload, user);
       // Refused before the body is read (the form's fields add a little);

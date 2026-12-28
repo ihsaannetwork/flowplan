@@ -7,6 +7,7 @@
 // SQLite unless DATABASE_URL=postgres://… is set. The synchronous helpers of
 // lib/db.ts keep working next to it during the transition.
 import { AsyncLocalStorage } from "node:async_hooks";
+import { cloudflarePostgresOptions } from "../cloudflare/context";
 import { currentTx, dbContext, postgresSchema, postgresUrl, readerThread } from "./context";
 import { poolSize } from "./pool-stats";
 import { createPostgresDb, postgresConnectionOptions, postgresPrepare, postgresTimeouts } from "./postgres";
@@ -33,6 +34,7 @@ export function database(): Db {
           ...postgresTimeouts(),
           ...postgresConnectionOptions(),
           applicationName: applicationName(),
+          ...(process.env.FLOWPLAN_CLOUDFLARE === "1" ? cloudflarePostgresOptions() : {}),
         })
       : createSqliteDb(),
   ));
@@ -50,7 +52,7 @@ const applicationName = () => `flowplan${process.env.FLOWPLAN_INSTANCE_ID ? `:${
 // unready with the error (requests are still answered, as before).
 export type OpeningState = { state: "pending" | "running" | "done" | "failed"; error?: string; since?: number };
 const opening = globalThis as unknown as { flowplanOpening?: OpeningState };
-export const openingState = (): OpeningState => opening.flowplanOpening ?? { state: "pending" };
+export const openingState = (): OpeningState => (process.env.FLOWPLAN_CLOUDFLARE === "1" ? { state: "done" } : (opening.flowplanOpening ?? { state: "pending" }));
 // Starts the opening steps if nothing did yet (the readiness probe of a new
 // instance) and returns their promise.
 export function startOpening(): Promise<void> {
@@ -66,6 +68,8 @@ function opened(inner: Db): Db {
   const wait = (): Promise<void> | null => {
     // The main thread opens the database; a worker thread only reads it.
     if (done || store.getStore() || currentTx() || readerThread()) return null;
+    // Cloudflare Workers never migrate: cloudflare/migrate.ts does, before the deploy.
+    if (process.env.FLOWPLAN_CLOUDFLARE === "1") return null;
     return (ready ??= store.run(true, async () => {
       opening.flowplanOpening = { state: "running", since: Date.now() };
       try {

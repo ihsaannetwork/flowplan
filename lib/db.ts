@@ -5026,7 +5026,8 @@ async function cleanDeletedFiles() {
       )
         continue;
       try {
-        unlinkSync(
+        if (process.env.FLOWPLAN_CLOUDFLARE === "1") await (await import("./cloudflare/context")).r2Files().delete(fileId);
+        else unlinkSync(
           resolve(/*turbopackIgnore: true*/ process.env.FLOWPLAN_DATA_DIR || "./data", "uploads", fileId),
         );
       } catch (error) {

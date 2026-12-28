@@ -1088,6 +1088,8 @@ export async function removeMessengerBot(actor: Identity) {
 /* ---------- Worker ---------- */
 
 export function dispatchMessengers() {
+  // Cloudflare Workers: nothing is sent; work must not outlive the request.
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") return Promise.resolve();
   runtime.flowplanMessengerRun ??= flushMessengerQueue()
     .catch((error) => console.error("Chat-App-Versand fehlgeschlagen", error))
     .finally(() => {

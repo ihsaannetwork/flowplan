@@ -12,5 +12,6 @@ export const contentType = "image/png";
 
 export default async function Image() {
   const picture = await readFile(join(process.cwd(), "assets/share/app-light.webp")).catch(() => null);
-  return shareImageResponse(await renderShareImage({ title: "Everything you work on.", text: "Documents, databases, whiteboards and a journal. Open source.", meta: "Open-source workspace", picture }));
+  // The Cloudflare Workers build has no sharp, which frames the picture.
+  return shareImageResponse(await renderShareImage({ title: "Everything you work on.", text: "Documents, databases, whiteboards and a journal. Open source.", meta: "Open-source workspace", picture: process.env.FLOWPLAN_CLOUDFLARE === "1" ? null : picture }));
 }

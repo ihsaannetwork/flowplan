@@ -569,6 +569,8 @@ function threadingOf(mail: { reply_to: string | null; message_id: string | null;
 }
 
 export function dispatchMail() {
+  // Cloudflare Workers: nothing is sent; work must not outlive the request.
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") return Promise.resolve();
   runtime.flowplanMailRun ??= flushMailQueue()
     .catch((error) => console.error("E-Mail-Versand fehlgeschlagen", error))
     .finally(() => {

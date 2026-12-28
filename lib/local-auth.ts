@@ -163,7 +163,9 @@ export async function setupHint() {
 }
 export function setupAllowed(given: unknown) {
   const token = setupToken();
-  if (!token) return true;
+  // Cloudflare Workers are public from the first deploy: without a token
+  // nobody creates the first account.
+  if (!token) return process.env.FLOWPLAN_CLOUDFLARE !== "1";
   if (typeof given !== "string" || !given) return false;
   // A "+" in the token (Render's generated values, base64) arrives as a
   // space when the link's query is read as a form: both count the same.

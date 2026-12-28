@@ -251,6 +251,7 @@ async function storeUpload<T>(user: Identity, fields: UploadFields, args: Pick<U
 
 // `allowPrivate` only for the tests' local server.
 export async function uploadFile(user: Identity, args: UploadFileArgs, options: { allowPrivate?: boolean } = {}) {
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") throw new HttpError(501, "Diese Funktion ist auf dieser Instanz nicht verfügbar.");
   if (!args.content === !args.url) throw new HttpError(400, "Gib entweder den Inhalt (content) oder eine Adresse (url) an.");
   if (args.content && !args.name) throw new HttpError(400, "Mit content braucht die Datei einen Namen mit Endung (name).");
   const fields = await target(user, args);
@@ -260,6 +261,7 @@ export async function uploadFile(user: Identity, args: UploadFileArgs, options: 
 
 // A new version of a file (#1659, lib/file-versions.ts).
 export async function uploadFileVersion(user: Identity, args: z.infer<typeof uploadFileVersionInput>, options: { allowPrivate?: boolean } = {}) {
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") throw new HttpError(501, "Diese Funktion ist auf dieser Instanz nicht verfügbar.");
   if (!args.content === !args.url) throw new HttpError(400, "Gib entweder den Inhalt (content) oder eine Adresse (url) an.");
   // Refused before anything is downloaded.
   await requireVersionChange(user, args.fileId);

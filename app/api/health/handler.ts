@@ -43,12 +43,17 @@ export async function GET(request: Request) {
     checks.database = "error";
   }
   try {
-    const uploads = resolve(
-      process.env.FLOWPLAN_DATA_DIR || "./data",
-      "uploads",
-    );
-    mkdirSync(uploads, { recursive: true });
-    accessSync(uploads, constants.W_OK);
+    if (process.env.FLOWPLAN_CLOUDFLARE === "1") {
+      const { r2Files } = await import("@/lib/cloudflare/context");
+      await r2Files().head("flowplan-health");
+    } else {
+      const uploads = resolve(
+        process.env.FLOWPLAN_DATA_DIR || "./data",
+        "uploads",
+      );
+      mkdirSync(uploads, { recursive: true });
+      accessSync(uploads, constants.W_OK);
+    }
     checks.storage = "ok";
   } catch {
     checks.storage = "error";

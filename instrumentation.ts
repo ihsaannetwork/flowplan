@@ -1,5 +1,7 @@
 export async function register() {
-  if (process.env.NEXT_RUNTIME === "nodejs") {
+  // Cloudflare Workers have no HTTP server to hook, no lasting process for
+  // timed jobs and no disk (docs/cloudflare-workers.md).
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.FLOWPLAN_CLOUDFLARE !== "1") {
     // The mail client's relay (lib/mail-relay.ts, docs/specs/mail.md): a
     // WebSocket at /api/mail/relay, taken from the HTTP server's `upgrade`
     // events before Next.js sees them. Installed before the peer stamp
@@ -29,6 +31,7 @@ export async function register() {
   }
   if (
     process.env.NEXT_RUNTIME === "nodejs" &&
+    process.env.FLOWPLAN_CLOUDFLARE !== "1" &&
     process.env.NEXT_PHASE !== "phase-production-build"
   ) {
     // The server log on disk and the heartbeat for the restart history

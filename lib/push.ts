@@ -807,6 +807,8 @@ async function flushPushTests(send: Sender, sendExpo: ExpoSender, sendRelay: Rel
   );
 }
 export function dispatchPush() {
+  // Cloudflare Workers: nothing is sent; work must not outlive the request.
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") return Promise.resolve();
   // Chat apps (lib/messengers.ts) are queued by the same notifications:
   // sent right away too, not only by their worker's next round.
   void import("./messengers").then((m) => m.dispatchMessengers()).catch(() => {});

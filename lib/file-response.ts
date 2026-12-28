@@ -59,6 +59,7 @@ export async function fileResponse(
   req: Request,
   file: { id: string; name: string; mime: string; content_key?: string | null },
 ) {
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") return await (await import("./cloudflare/files")).cloudflareFileResponse(req, file);
   // A picture cropped or turned (#804, "?crop=…&rotate=90&flip=h"): drawn
   // as shown, for the exports and print views; nothing of it is stored.
   // A few at a time (withViewSlot); a picture over MAX_REQUEST_VIEW_PIXELS

@@ -615,6 +615,8 @@ export async function processDigests(now = Date.now()) {
 }
 
 export function dispatchWebhooks() {
+  // Cloudflare Workers: nothing is sent; work must not outlive the request.
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") return Promise.resolve();
   runtime.flowplanHookRun ??= flushWebhooks()
     .catch((error) => console.error("Webhook-Zustellung fehlgeschlagen", error))
     .finally(() => {

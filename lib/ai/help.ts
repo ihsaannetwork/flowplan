@@ -5,7 +5,7 @@
 // section on docs.flowplan.org.
 import type { Locale } from "../i18n";
 import { fold } from "./chunks";
-import docs from "./help-docs.json" with { type: "json" };
+import docs from "./help-docs";
 
 export type HelpSection = {
   slug: string;

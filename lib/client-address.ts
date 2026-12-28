@@ -35,6 +35,9 @@ export function resetClientAddressWarnings() {
   warnedInternal = false;
 }
 export function clientAddress(headers: Headers) {
+  // Cloudflare sets this itself on every request to a Worker; a client's own
+  // value is overwritten.
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") return (headers.get("cf-connecting-ip") || "").trim().slice(0, 100);
   const hops = Math.min(10, Math.max(0, Number.parseInt(process.env.FLOWPLAN_TRUSTED_PROXIES ?? "1", 10)));
   const trusted = Number.isNaN(hops) ? 1 : hops;
   if (trusted === 0) return "";

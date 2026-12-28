@@ -1,4 +1,4 @@
-import { Window } from "happy-dom";
+import { GlobalWindow, Window } from "happy-dom";
 import * as HappyDom from "happy-dom/lib/PropertySymbol.js";
 import { DOMParser as SchemaParser, DOMSerializer, Node as PMNode, type Schema } from "@tiptap/pm/model";
 import { embedHosts, embedOpenUrl, embedProvider } from "./embed-providers";
@@ -451,9 +451,13 @@ function drawioAttributes(result: sanitize.Tag): sanitize.Tag {
 // in one transaction, and every page's window (with its parsed
 // document) stayed in memory until the end – the heap ran out.
 let shared: { window: Window; schema: Schema } | null = null;
+// Cloudflare Workers cannot run a script in a vm context during a request,
+// which a Window does when it is made. A GlobalWindow makes none; scripts
+// stay disabled either way.
+const DomWindow: typeof Window = process.env.FLOWPLAN_CLOUDFLARE === "1" ? GlobalWindow : Window;
 function serverDom() {
   shared ??= {
-    window: new Window({
+    window: new DomWindow({
       settings: {
         disableJavaScriptEvaluation: true,
         disableJavaScriptFileLoading: true,
