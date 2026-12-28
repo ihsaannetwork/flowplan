@@ -28,6 +28,7 @@ import { lockingJournal } from "./journal-extras";
 import { underProtection } from "./protected-pages";
 import { isEncryptedPage } from "./e2ee-server";
 import { contentTag } from "./etag";
+import { inParallel } from "./in-parallel";
 import { offThread } from "./worker-pool";
 import { drainTextLinks } from "./text-links";
 import type { Identity } from "./types";
@@ -61,7 +62,13 @@ export async function openDatabase(user: Identity, pageId: string, presence: boo
   const page = await requirePage(user, pageId);
   // A protected database (#950) is built on the request thread, where its
   // opening keeps the space unlocked (lib/protected-pages.ts).
-  if (page.kind !== "database" || (await lockingJournal(user, page)) || (await isEncryptedPage(page)) || (await underProtection(page.id))) return null;
+  if (page.kind !== "database") return null;
+  const closed = await inParallel({
+    journal: () => lockingJournal(user, page),
+    encrypted: () => isEncryptedPage(page),
+    shielded: () => underProtection(page.id),
+  });
+  if (closed.journal || closed.encrypted || closed.shielded) return null;
   const present = await pagePresence(pageId, Date.now(), user.id);
   if (presence) await notePresence(pageId, user.id);
   const { page: _page, ...activity } = (await withActivity(user, { page }, true)) as Record<string, unknown>;

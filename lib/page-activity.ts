@@ -1,6 +1,7 @@
 // Who looked at a page and when, what changed since one's own last visit,
 // and following pages: followers get one notification per page until they
 // look again (and, with e-mail on, it lands in the e-mail summary).
+import { inParallel } from "./in-parallel";
 import { all, id, one, run, nowText } from "./db";
 import { pageRole } from "./permissions";
 import { hiddenRowIds } from "./row-access";
@@ -211,14 +212,18 @@ export async function withActivity<T extends { page: Page; html?: string; locked
 ) {
   if (data.locked) return data;
   const page = data.page;
+  // Only opening the page counts as a visit (not reloads or embeds). Before
+  // the readers: they include this visit.
+  const sinceVisit = visit
+    ? (await visitPage(user, page, page.kind === "document" ? data.html || "" : null))
+    : null;
   return {
     ...data,
-    // Only opening the page counts as a visit (not reloads or embeds).
-    sinceVisit: visit
-      ? (await visitPage(user, page, page.kind === "document" ? data.html || "" : null))
-      : null,
-    readers: await pageReaders(user, page),
-    following: await isFollowing(user, page.id),
-    followers: await followerCount(page.id),
+    sinceVisit,
+    ...(await inParallel({
+      readers: () => pageReaders(user, page),
+      following: () => isFollowing(user, page.id),
+      followers: () => followerCount(page.id),
+    })),
   };
 }

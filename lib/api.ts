@@ -984,28 +984,37 @@ export async function pageData(user: Identity, pid: string, options: { presence?
   // encrypted pages.
   if ((data as { locked?: unknown }).locked) return data;
   // Open behind its space's protection (#950): opening it keeps the space
-  // unlocked for another 15 minutes; the page shows "Sperren".
+  // unlocked for another 15 minutes; the page shows "Sperren". It writes, so
+  // it comes before the reads below.
   const protection = await openProtection(user, data.page, options.renew === true);
-  // Inside a journal with a PIN: until when it stays unlocked.
-  const pin = await journalUnlock(user, data.page);
-  const shielded = { ...(protection ? { protection } : {}), ...(pin ? { journalUnlock: pin } : {}) };
-  // Whether this person folds the properties of the records (#186), per
-  // kind of device, so a record opens in the right state without a jump.
-  // Likewise "Verwandte Seiten" below them (null: never chosen, folded).
-  const records =
-    "database" in data && data.database
-      ? {
-          recordPropertiesCollapsed: await recordPropertiesCollapsed(user, data.page.id),
-          recordRelatedCollapsed: await recordRelatedCollapsed(user, data.page.id),
-          // The records this person folded in the feed views (#981).
-          feedFolds: await feedFolds(user, data.page.id),
-          // This person's own filters on top of the views' (#1347).
-          personalFilters: await personalFilters(user, data.page.id),
-        }
-      : {};
-  const properties = await pageMetaFor(data.page);
-  // A draft of a saved page template (#461): which one, for its bar.
-  const draft = data.page.template_draft ? { templateDraft: await templateDraftInfo(user, data.page) } : {};
+  const isDatabase = "database" in data && !!data.database;
+  const extra = await inParallel({
+    // Inside a journal with a PIN: until when it stays unlocked.
+    pin: () => journalUnlock(user, data.page),
+    // Whether this person folds the properties of the records (#186), per
+    // kind of device, so a record opens in the right state without a jump.
+    // Likewise "Verwandte Seiten" below them (null: never chosen, folded).
+    recordPropertiesCollapsed: () => (isDatabase ? recordPropertiesCollapsed(user, data.page.id) : undefined),
+    recordRelatedCollapsed: () => (isDatabase ? recordRelatedCollapsed(user, data.page.id) : undefined),
+    // The records this person folded in the feed views (#981).
+    feedFolds: () => (isDatabase ? feedFolds(user, data.page.id) : undefined),
+    // This person's own filters on top of the views' (#1347).
+    personalFilters: () => (isDatabase ? personalFilters(user, data.page.id) : undefined),
+    properties: () => pageMetaFor(data.page),
+    // A draft of a saved page template (#461): which one, for its bar.
+    templateDraft: () => (data.page.template_draft ? templateDraftInfo(user, data.page) : undefined),
+  });
+  const shielded = { ...(protection ? { protection } : {}), ...(extra.pin ? { journalUnlock: extra.pin } : {}) };
+  const records = isDatabase
+    ? {
+        recordPropertiesCollapsed: extra.recordPropertiesCollapsed!,
+        recordRelatedCollapsed: extra.recordRelatedCollapsed!,
+        feedFolds: extra.feedFolds!,
+        personalFilters: extra.personalFilters!,
+      }
+    : {};
+  const properties = extra.properties;
+  const draft = data.page.template_draft ? { templateDraft: extra.templateDraft! } : {};
   // Whether this person collapsed the bar (#83; null: the default applies),
   // so the bar opens in the right state without a jump.
   return properties ? { ...data, ...records, ...draft, ...shielded, properties, propertiesCollapsed: await propertiesCollapsed(user, data.page.id) } : { ...data, ...records, ...draft, ...shielded };
@@ -1024,12 +1033,15 @@ async function journalLockInfo(user: Identity, journal: Page) {
 }
 async function pageContent(user: Identity, pid: string, options: { presence?: boolean } & PageRowsOptions = {}) {
   const p = await requirePage(user, pid);
-  const role = await pageRole(user, p);
   // Behind a journal PIN: only what the lock screen needs.
   // Any page below the journal shows the lock screen of that journal.
   // A protected page (#950) shows the lock screen of its space: the
   // password, or a passkey of the person.
-  const lock = await pageLock(user, p);
+  const { role, lock, encrypted } = await inParallel({
+    role: () => pageRole(user, p),
+    lock: () => pageLock(user, p),
+    encrypted: () => isEncryptedPage(p),
+  });
   const lockedBy = lock?.id;
   if (lock && lockedBy)
     return {
@@ -1052,10 +1064,16 @@ async function pageContent(user: Identity, pid: string, options: { presence?: bo
     };
   // End-to-end encrypted: the content comes as ciphertext through its own
   // log (lib/e2ee-server.ts); here only what the page shell needs.
-  if (await isEncryptedPage(p)) return { ...(await encryptedPageData(user, p)) };
-  // Pages and records whose text links here.
-  const backlinks = await textBacklinks(user, p);
-  const hidden = p.kind === "database" ? (await hiddenRowIds(user, p)) : new Set();
+  if (encrypted) return { ...(await encryptedPageData(user, p)) };
+  // Reads that do not wait for each other run side by side (#7).
+  const before = await inParallel({
+    // Pages and records whose text links here.
+    backlinks: () => textBacklinks(user, p),
+    hidden: () => (p.kind === "database" ? hiddenRowIds(user, p) : new Set<string>()),
+    settings: () => (p.kind === "database" ? databaseSettings(pid) : null),
+    guestReader: () => isGuest(user, p.workspace_id),
+  });
+  const { backlinks, hidden, guestReader } = before;
   // Formatted comments (#450) as this person sees them: page mentions with
   // the titles they may read, missing files marked (lib/comment-extras.ts).
   const presentComment = commentPresenter(user, p.workspace_id);
@@ -1063,14 +1081,13 @@ async function pageContent(user: Identity, pid: string, options: { presence?: bo
   // lib/comment-lock.ts): a record comment of such a database is `locked`,
   // `removable` for the workspace's owners; a removed one shows only who
   // removed it and when.
-  const locking = p.kind === "database" && commentsLockedBy(await databaseSettings(pid));
+  const locking = !!before.settings && commentsLockedBy(before.settings);
   let remover: boolean | undefined;
-  const guestReader = await isGuest(user, p.workspace_id);
   // Replies to requesters and their answers (#1093, lib/requester-mail.ts):
   // `kind`, an answer's sender (`external.from`, null once cleared) and,
   // when quoted history was stripped, the whole mail (`external.original`).
   // Both are always locked. Answers have no author: the name is the sender.
-  const comments = await mapAsync((await all<{ id: string; row_id: string | null; author_id: string | null; body: string; rich_body: string | null; removed_by: string | null; removed_at: string | null; locked_at: string | null; kind: string | null; external_from: string | null; mail_original: string | null; import_author: string | null; internal: number | null; system: number | null }>(
+  const presented = async () => await mapAsync((await all<{ id: string; row_id: string | null; author_id: string | null; body: string; rich_body: string | null; removed_by: string | null; removed_at: string | null; locked_at: string | null; kind: string | null; external_from: string | null; mail_original: string | null; import_author: string | null; internal: number | null; system: number | null }>(
     `SELECT c.id,c.page_id,c.row_id,c.author_id,c.body,c.rich_body,c.resolved,c.created_at,COALESCE(u.name,c.external_from,'') name,c.version,c.edited_at,c.removed_by,c.removed_at,c.locked_at,c.kind,c.external_from,c.mail_original,c.import_author,c.internal,c.system FROM comments c LEFT JOIN users u ON u.id=c.author_id WHERE page_id=? AND (u.id IS NOT NULL OR c.kind='external_answer')
      UNION ALL SELECT id,page_id,row_id,NULL author_id,body,NULL rich_body,resolved,created_at,name || ' (Gast)' name,1 version,NULL edited_at,NULL removed_by,NULL removed_at,NULL locked_at,NULL kind,NULL external_from,NULL mail_original,NULL import_author,NULL internal,NULL system FROM shared_comments WHERE page_id=? ORDER BY created_at`,
     pid,
@@ -1103,62 +1120,84 @@ async function pageContent(user: Identity, pid: string, options: { presence?: bo
         ...(locked ? { locked: true, ...(remover ? { removable: true } : {}) } : {}),
       };
     });
-  const snapshots = await all(
-    "SELECT id,title,created_at,kind FROM snapshots WHERE page_id=? ORDER BY created_at DESC,seq DESC LIMIT 50",
-    pid,
-  );
-  // Who else has the page open (lib/page-presence.ts: in memory, #383).
-  const present = await pagePresence(pid, Date.now(), user.id);
+  const { comments, snapshots, present } = await inParallel({
+    comments: presented,
+    snapshots: () =>
+      all(
+        "SELECT id,title,created_at,kind FROM snapshots WHERE page_id=? ORDER BY created_at DESC,seq DESC LIMIT 50",
+        pid,
+      ),
+    // Who else has the page open (lib/page-presence.ts: in memory, #383).
+    present: () => pagePresence(pid, Date.now(), user.id),
+  });
   if (options.presence !== false) await notePresence(pid, user.id);
   if (p.kind === "database") {
     const data = await database(pid);
-    // This database's own rows are already in rows (the client adds them);
-    // of related databases only what the view needs (#383).
-    const { ownRows, ...relations } = await relatedForView(user, p);
-    // Each record carries the viewer's role; hidden ones are left out.
-    // `content` stays: saving a record document keeps the text there as
-    // well, and API callers (and the browser specs) read it. The app's
-    // records are slim, a delta or a window (lib/row-delta.ts).
-    // (Typed as the API's answer: the app's answer only goes out as JSON.)
-    const records = options.rows
-      ? ((await appRows(user, p, role, { rows: options.rows, rowsSince: options.rowsSince, ownRows, hidden: hidden as Set<string> }, () => rows(pid))) as unknown as { rows: Awaited<ReturnType<typeof presentRows<Row>>> })
-      : { rows: await presentRows(user, p, await rows(pid)) };
+    const part = await inParallel({
+      // This database's own rows are already in rows (the client adds them);
+      // of related databases only what the view needs (#383).
+      related: () => relatedForView(user, p),
+      // Each record carries the viewer's role; hidden ones are left out.
+      // `content` stays: saving a record document keeps the text there as
+      // well, and API callers (and the browser specs) read it. The app's
+      // records are slim, a delta or a window (lib/row-delta.ts).
+      // (Typed as the API's answer: the app's answer only goes out as JSON.)
+      records: async () => {
+        if (!options.rows) return { rows: await presentRows(user, p, await rows(pid)) };
+        const { ownRows } = await relatedForView(user, p);
+        return (await appRows(user, p, role, { rows: options.rows, rowsSince: options.rowsSince, ownRows, hidden: hidden as Set<string> }, () => rows(pid))) as unknown as {
+          rows: Awaited<ReturnType<typeof presentRows<Row>>>;
+        };
+      },
+      images: () => pageImages(pid),
+      files: async () => await pageFiles(pid, await hiddenFileIds(user, p)),
+      publication: () => publicationSettings(pid),
+      shareLinks: async () => (role === "viewer" ? [] : await shareLinksFor(user, pid)),
+      // Properties hidden from this person are left out (lib/field-access.ts).
+      database: () => readableDatabase(user, p, data),
+      // Visible properties this person may not change.
+      readOnlyFields: () => readOnlyFieldIds(user, p, data.fields),
+      relationPairs: () => relationPairs(pid),
+      rowTemplates: () => rowTemplates(pid),
+      // Groups for record permissions.
+      groups: async () =>
+        role === "viewer"
+          ? []
+          : await all<{ id: string; name: string }>("SELECT id,name FROM groups WHERE workspace_id=? ORDER BY name", p.workspace_id),
+      reminders: () => listDateReminders(user, pid),
+      // Related databases in which this person may create a record from the
+      // relation picker (#1517).
+      relatedCreate: async () => await creatableRelations(user, p, await visibleFields(user, p, data.fields)),
+      form: async () => await withBlockedAnswers(await formSettings(pid), role),
+      // Contacts databases: records kept by the LDAP directory (lib/contacts.ts).
+      contacts: () => contactsPageData(pid),
+      // Device calendars: records the phone's or Mac's calendar keeps (lib/device-calendar-records.ts).
+      deviceCalendar: () => deviceCalendarPageData(pid),
+    });
+    const { ownRows: _ownRows, ...relations } = part.related;
     return {
       page: p,
-      images: await pageImages(pid),
-      files: await pageFiles(pid, await hiddenFileIds(user, p)),
-      publication: await publicationSettings(pid),
-      shareLinks: role === "viewer" ? [] : (await shareLinksFor(user, pid)),
+      images: part.images,
+      files: part.files,
+      publication: part.publication,
+      shareLinks: part.shareLinks,
       role,
       comments,
       snapshots,
       present,
       backlinks,
-      // Properties hidden from this person are left out (lib/field-access.ts).
-      database: await readableDatabase(user, p, data),
-      // Visible properties this person may not change.
-      readOnlyFields: await readOnlyFieldIds(user, p, data.fields),
-      relationPairs: await relationPairs(pid),
-      ...records,
-      rowTemplates: await rowTemplates(pid),
-      // Groups for record permissions.
-      groups:
-        role === "viewer"
-          ? []
-          : (await all<{ id: string; name: string }>(
-              "SELECT id,name FROM groups WHERE workspace_id=? ORDER BY name",
-              p.workspace_id,
-            )),
-      reminders: await listDateReminders(user, pid),
+      database: part.database,
+      readOnlyFields: part.readOnlyFields,
+      relationPairs: part.relationPairs,
+      ...part.records,
+      rowTemplates: part.rowTemplates,
+      groups: part.groups,
+      reminders: part.reminders,
       ...relations,
-      // Related databases in which this person may create a record from the
-      // relation picker (#1517).
-      relatedCreate: await creatableRelations(user, p, await visibleFields(user, p, data.fields)),
-      form: await withBlockedAnswers(await formSettings(pid), role),
-      // Contacts databases: records kept by the LDAP directory (lib/contacts.ts).
-      contacts: await contactsPageData(pid),
-      // Device calendars: records the phone's or Mac's calendar keeps (lib/device-calendar-records.ts).
-      deviceCalendar: await deviceCalendarPageData(pid),
+      relatedCreate: part.relatedCreate,
+      form: part.form,
+      contacts: part.contacts,
+      deviceCalendar: part.deviceCalendar,
     };
   }
   if (p.kind === "dashboard")
@@ -1238,6 +1277,11 @@ async function pageContent(user: Identity, pid: string, options: { presence?: bo
         (await one("SELECT html FROM documents WHERE page_id=?", pid))?.html || "",
       ),
     };
+  const shell = await inParallel({
+    images: () => pageImages(pid),
+    publication: () => publicationSettings(pid),
+    shareLinks: async () => (role === "viewer" ? [] : await shareLinksFor(user, pid)),
+  });
   let doc = await one<{ state: Uint8Array | null; html: string; generation: string }>(
     "SELECT * FROM documents WHERE page_id=?",
     pid,
@@ -1259,9 +1303,7 @@ async function pageContent(user: Identity, pid: string, options: { presence?: bo
   }
   return {
     page: p,
-    images: await pageImages(pid),
-    publication: await publicationSettings(pid),
-    shareLinks: role === "viewer" ? [] : (await shareLinksFor(user, pid)),
+    ...shell,
     role,
     comments,
     snapshots,
