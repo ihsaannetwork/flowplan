@@ -29,7 +29,7 @@ export const isDark = (choice: ThemeChoice) => choice === "dark" || (choice === 
 // theme-color without media ahead of it wins (the first one that matches
 // applies). Its colour is the body's background (--bg, also a workspace's
 // look), before the body is there the default backgrounds of globals.css.
-export const THEME_COLORS = { light: "#fcfbf8", dark: "#16151b" } as const;
+export const THEME_COLORS = { light: "#f6f4f0", dark: "#061629" } as const;
 const THEME_COLOR_META = "data-theme-color";
 // After a change of data-theme or of the workspace's look; the same steps
 // as t() in THEME_SCRIPT.
@@ -49,11 +49,38 @@ export function syncThemeColor() {
       : THEME_COLORS[document.documentElement.dataset.theme === "dark" ? "dark" : "light"];
 }
 
+// The browser tab's icon follows the system's colour scheme, not the app's
+// theme: the tab bar does, so a forced theme would put a white mark on a
+// light tab. As the public website and the member portal, which carry the
+// same pair by colour scheme. One icon link without media ahead of that pair
+// wins. An uploaded branding icon (/api/branding/…) always wins over both.
+const THEME_ICON = "data-theme-icon";
+export function syncThemeIcon() {
+  if (typeof document === "undefined" || !document.head) return;
+  const branded = [...document.head.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')].some((l) =>
+    (l.getAttribute("href") || "").includes("/api/branding/"),
+  );
+  let link = document.head.querySelector<HTMLLinkElement>(`link[${THEME_ICON}]`);
+  if (branded) {
+    link?.remove();
+    return;
+  }
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "icon";
+    link.type = "image/svg+xml";
+    link.setAttribute(THEME_ICON, "");
+    document.head.prepend(link);
+  }
+  link.href = typeof matchMedia === "function" && matchMedia(SYSTEM_DARK).matches ? "/icon-dark.svg" : "/icon.svg";
+}
+
 // Sets the page's colours; returns whether they are dark.
 export function applyTheme(choice: ThemeChoice = themeChoice()) {
   const dark = isDark(choice);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   syncThemeColor();
+  syncThemeIcon();
   return dark;
 }
 
@@ -92,6 +119,7 @@ const literal = (value: string) => JSON.stringify(value).replace(/</g, "\\u003c"
 // Before the first paint (app/layout.tsx); the same rule as isDark(). It
 // also follows later changes of the device and of other tabs, so pages
 // without the app (sign-in, shared pages, forms) change along. t() sets the
-// theme-color like syncThemeColor(), once more when the page has been read
-// (the body and a workspace's look are there then).
-export const THEME_SCRIPT = `(function(){var D=document;function t(){try{var m=D.head.querySelector(${literal(`meta[${THEME_COLOR_META}]`)});if(!m){m=D.createElement("meta");m.name="theme-color";m.setAttribute(${literal(THEME_COLOR_META)},"");D.head.prepend(m)}var b=D.body?getComputedStyle(D.body).backgroundColor:"";m.content=b&&b!=="rgba(0, 0, 0, 0)"&&b!=="transparent"?b:D.documentElement.dataset.theme==="dark"?${literal(THEME_COLORS.dark)}:${literal(THEME_COLORS.light)}}catch(e){}}function a(){try{var c=location.pathname.indexOf("/book/")===0&&(${EMBEDDED}.exec(location.search)||[])[1];if(!c)try{c=localStorage.getItem(${literal(THEME_KEY)})}catch(e){}var d=c==="dark"||(c!=="light"&&window.matchMedia&&matchMedia(${literal(SYSTEM_DARK)}).matches);D.documentElement.dataset.theme=d?"dark":"light"}catch(e){}t()}a();try{D.addEventListener("DOMContentLoaded",t);matchMedia(${literal(SYSTEM_DARK)}).addEventListener("change",a);addEventListener("storage",a)}catch(e){}})()`;
+// theme-color and the theme icon like syncThemeColor()/syncThemeIcon(),
+// once more when the page has been read (the body and a workspace's look
+// are there then).
+export const THEME_SCRIPT = `(function(){var D=document;function t(){try{var m=D.head.querySelector(${literal(`meta[${THEME_COLOR_META}]`)});if(!m){m=D.createElement("meta");m.name="theme-color";m.setAttribute(${literal(THEME_COLOR_META)},"");D.head.prepend(m)}var b=D.body?getComputedStyle(D.body).backgroundColor:"";m.content=b&&b!=="rgba(0, 0, 0, 0)"&&b!=="transparent"?b:D.documentElement.dataset.theme==="dark"?${literal(THEME_COLORS.dark)}:${literal(THEME_COLORS.light)}}catch(e){}try{var n=D.head.querySelectorAll('link[rel~="icon"]'),br=false;for(var i=0;i<n.length;i++)if((n[i].getAttribute("href")||"").indexOf("/api/branding/")>=0)br=true;var k=D.head.querySelector("link[data-theme-icon]");if(br){if(k)k.remove()}else{if(!k){k=D.createElement("link");k.rel="icon";k.type="image/svg+xml";k.setAttribute("data-theme-icon","");D.head.prepend(k)}k.href=window.matchMedia&&matchMedia(${literal(SYSTEM_DARK)}).matches?"/icon-dark.svg":"/icon.svg"}}catch(e){}}function a(){try{var c=location.pathname.indexOf("/book/")===0&&(${EMBEDDED}.exec(location.search)||[])[1];if(!c)try{c=localStorage.getItem(${literal(THEME_KEY)})}catch(e){}var d=c==="dark"||(c!=="light"&&window.matchMedia&&matchMedia(${literal(SYSTEM_DARK)}).matches);D.documentElement.dataset.theme=d?"dark":"light"}catch(e){}t()}a();try{D.addEventListener("DOMContentLoaded",t);matchMedia(${literal(SYSTEM_DARK)}).addEventListener("change",a);addEventListener("storage",a)}catch(e){}})()`;

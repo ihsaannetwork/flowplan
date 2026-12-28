@@ -53,7 +53,6 @@ export function colorVariables(c: ModeColors, mode: Mode) {
       "--logo-from": logo.from,
       "--logo-to": logo.to,
       "--logo-ink": logo.ink,
-      "--logo-glow": `${logo.from}59`,
     } as Record<string, string>,
     adjusted: p.adjusted,
     accent: p.blue,

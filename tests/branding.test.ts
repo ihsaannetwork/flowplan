@@ -166,8 +166,8 @@ test("the manifest names and draws the installed app per host", async () => {
   const instance = webManifest(t, await branding.brandFor("evil.example.test"));
   const profile = webManifest(t, await branding.brandFor("team-a.example.test"));
   const flowplan = webManifest(t, null);
-  assert.equal(flowplan.name, "Flowplan");
-  assert.deepEqual(flowplan.icons!.map((i) => i.src), ["/icons/icon-192.png", "/icons/icon-512.png"]);
+  assert.equal(flowplan.name, "IHSAAN Workspace");
+  assert.deepEqual(flowplan.icons!.map((i) => i.src), ["/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png"]);
   assert.equal(instance.name, "Muster Cloud");
   assert.equal(instance.theme_color, "#0a7a50");
   assert.equal(profile.name, "Team A Plan");

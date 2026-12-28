@@ -15,24 +15,21 @@ const render = (animation?: "flow" | "stack") => renderToStaticMarkup(createElem
 // gradient's generated id.
 function shapes(svg: string) {
   return [...svg.matchAll(/<(rect|path|g|stop|linearGradient|svg)\b([^>]*)>/g)].map(([, tag, attributes]) =>
-    `${tag}${attributes.replace(/ class="[^"]*"/g, "").replace(/url\(#[^)]*\)|id="[^"]*"/g, "ID")}`,
+    `${tag}${attributes.replace(/\/$/, "").replace(/ class="[^"]*"/g, "").replace(/url\(#[^)]*\)|id="[^"]*"/g, "ID")}`,
   );
 }
 
 test("the animated mark draws exactly the shapes of the still mark and of public/icon.svg", () => {
   const still = shapes(render());
-  assert.equal(still.length, 9);
+  assert.equal(still.length, 7);
   for (const animation of ["flow", "stack"] as const) assert.deepEqual(shapes(render(animation)), still, animation);
-  // The same geometry as the icon (logoSvg is public/icon.svg byte for byte).
-  const icon = logoSvg();
-  for (const d of ["M16 6.8 25.2 11.4 16 16 6.8 11.4Z", "M6.8 16 16 20.6 25.2 16", "M6.8 20.6 16 25.2 25.2 20.6"]) {
-    assert.ok(icon.includes(`d="${d}"`), d);
-    assert.ok(render("flow").includes(`d="${d}"`), d);
-  }
-  assert.match(render("flow"), /<rect width="32" height="32" rx="9"/);
-  assert.match(render("flow"), /opacity="\.72"/);
-  assert.match(render("flow"), /opacity="\.42"/);
-  assert.match(render("flow"), /stroke-width="2\.3"/);
+  const icon = readFileSync("public/icon.svg", "utf8").trim();
+  assert.equal(logoSvg(), icon);
+  const [iconViewport, ...iconShapes] = shapes(icon);
+  assert.deepEqual(still.filter((shape) => !shape.startsWith("svg ")), iconShapes);
+  assert.match(iconViewport, /viewBox="-170 0 2212 2212"/);
+  assert.match(render("flow"), /<svg x="0" y="0" width="32" height="32" viewBox="-170 0 2212 2212">/);
+  assert.doesNotMatch(render("flow"), /\b(?:fill-|stroke-)?opacity=/);
   assert.match(render("flow"), /viewBox="0 0 32 32"/);
 });
 
@@ -44,21 +41,21 @@ test("the classes follow the prop; the mark stays hidden from screen readers and
     const svg = render(animation);
     assert.match(svg, /aria-hidden="true"/);
     assert.doesNotMatch(svg, /style=/);
-    assert.match(svg, /class="brand-mark-ink brand-mark-plan"/);
-    assert.match(svg, /class="brand-mark-l1"/);
-    assert.match(svg, /class="brand-mark-l2"/);
+    assert.match(svg, /class="brand-mark-ink brand-mark-mountain"/);
+    assert.match(svg, /class="brand-mark-from"/);
+    assert.match(svg, /class="brand-mark-to"/);
   }
 });
 
 test("the stylesheet holds the approved timings and leaves the still mark for reduced motion", () => {
   const css = readFileSync("app/brand-mark.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.match(css, /--brand-mark-dur: 1\.6s/);
-  assert.match(css, /\.brand-mark-flow \.brand-mark-l1 \{\s*animation: brand-mark-pulse var\(--brand-mark-dur\) ease-in-out infinite;/);
-  assert.match(css, /\.brand-mark-flow \.brand-mark-l2 \{[^}]*animation-delay: calc\(var\(--brand-mark-dur\) \* 0\.22\)/);
-  assert.match(css, /@keyframes brand-mark-pulse \{\s*0%,\s*100% \{\s*opacity: 0\.25;\s*\}\s*35% \{\s*opacity: 1;/);
-  assert.match(css, /\.brand-mark-stack \.brand-mark-plan \{\s*animation: brand-mark-drop calc\(var\(--brand-mark-dur\) \* 1\.6\) cubic-bezier\(0\.2, 0\.8, 0\.2, 1\) infinite;/);
-  assert.match(css, /\.brand-mark-stack \.brand-mark-l1 \{[^}]*brand-mark-rise calc\(var\(--brand-mark-dur\) \* 1\.6\) ease-out infinite;[^}]*0\.18\)/);
-  assert.match(css, /\.brand-mark-stack \.brand-mark-l2 \{[^}]*brand-mark-rise[^}]*0\.36\)/);
+  assert.match(css, /\.brand-mark-flow \.brand-mark-mountain \{\s*animation: brand-mark-flow var\(--brand-mark-dur\) ease-in-out infinite;/);
+  assert.match(css, /@keyframes brand-mark-flow \{\s*0%,\s*100% \{\s*transform: translateY\(0\);\s*\}\s*35% \{\s*transform: translateY\(-7%\);/);
+  assert.match(css, /\.brand-mark-stack \.brand-mark-mountain \{\s*animation: brand-mark-stack calc\(var\(--brand-mark-dur\) \* 1\.6\) ease-in-out infinite;/);
+  assert.match(css, /@keyframes brand-mark-stack \{\s*0% \{\s*transform: translateY\(38%\);\s*\}\s*28%,\s*76% \{\s*transform: translateY\(0\);\s*\}\s*100% \{\s*transform: translateY\(38%\);/);
+  assert.match(css, /:is\(\.brand-mark-flow, \.brand-mark-stack\) \.brand-mark-mountain \{\s*will-change: transform;/);
+  assert.doesNotMatch(css, /\bopacity\s*:/);
   assert.match(css, /\[data-motion="reduced"\], \[data-motion="off"\]\) [^{]*\{\s*animation: none;/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\{\s*animation: none;/);
   // Loaded with every page.

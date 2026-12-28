@@ -9,7 +9,7 @@ const one = { workspaceName: "Team", multipleWorkspaces: false, untitled: "Untit
 const many = { ...one, multipleWorkspaces: true };
 
 test("a page's title with Flowplan, or with the workspace when there are several", () => {
-  assert.equal(tabTitle({ kind: "page", title: "Roadmap" }, one), "Roadmap · Flowplan");
+  assert.equal(tabTitle({ kind: "page", title: "Roadmap" }, one), "Roadmap · IHSAAN Workspace");
   assert.equal(tabTitle({ kind: "page", title: "Roadmap" }, many), "Roadmap · Team");
   assert.equal(tabTitle({ kind: "view", name: "Inbox" }, many), "Inbox · Team");
 });
@@ -20,30 +20,30 @@ test("nothing open keeps the default title", () => {
 });
 
 test("untitled pages and records use the localised fallback", () => {
-  assert.equal(tabTitle({ kind: "page", title: "" }, one), "Untitled · Flowplan");
-  assert.equal(tabTitle({ kind: "page", title: "  \n " }, { ...one, untitled: "Ohne Titel" }), "Ohne Titel · Flowplan");
+  assert.equal(tabTitle({ kind: "page", title: "" }, one), "Untitled · IHSAAN Workspace");
+  assert.equal(tabTitle({ kind: "page", title: "  \n " }, { ...one, untitled: "Ohne Titel" }), "Ohne Titel · IHSAAN Workspace");
 });
 
 test("titles become one line", () => {
-  assert.equal(tabTitle({ kind: "page", title: " Call\nnotes  today " }, one), "Call notes today · Flowplan");
+  assert.equal(tabTitle({ kind: "page", title: " Call\nnotes  today " }, one), "Call notes today · IHSAAN Workspace");
 });
 
 test("encrypted spaces show only the space's name, never the page's title", () => {
   const title = tabTitle({ kind: "page", encrypted: true, spaceName: "Diary" }, many);
   assert.equal(title, "Diary · Team");
-  assert.equal(tabTitle({ kind: "page", encrypted: true, spaceName: "" }, one), "Encrypted space · Flowplan");
+  assert.equal(tabTitle({ kind: "page", encrypted: true, spaceName: "" }, one), "Encrypted space · IHSAAN Workspace");
 });
 
 test("long titles are shortened to the limit", () => {
   const title = tabTitle({ kind: "page", title: "x".repeat(200) }, one)!;
   assert.equal([...title].length, TAB_TITLE_MAX);
-  assert.ok(title.endsWith("… · Flowplan"));
+  assert.ok(title.endsWith("… · IHSAAN Workspace"));
   const named = tabTitle({ kind: "page", title: "y".repeat(200) }, { ...many, workspaceName: "w".repeat(100) })!;
   assert.ok([...named].length <= TAB_TITLE_MAX);
   assert.ok(named.includes("…"));
   // A title just within the limit stays whole.
-  const fits = "z".repeat(TAB_TITLE_MAX - " · Flowplan".length);
-  assert.equal(tabTitle({ kind: "page", title: fits }, one), `${fits} · Flowplan`);
+  const fits = "z".repeat(TAB_TITLE_MAX - " · IHSAAN Workspace".length);
+  assert.equal(tabTitle({ kind: "page", title: fits }, one), `${fits} · IHSAAN Workspace`);
 });
 
 test("shortening keeps emoji whole", () => {

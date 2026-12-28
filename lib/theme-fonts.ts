@@ -1,5 +1,6 @@
 // The typefaces a workspace can choose for its look (#196, lib/workspace-theme.ts):
-// Flowplan's own three (public/fonts.css), the system's fonts, and a set
+// Flowplan's own faces (public/fonts.css: Poppins, Instrument Sans and
+// Serif, JetBrains Mono), the system's fonts, and a set
 // served with the app from public/fonts/theme (woff2 from the @fontsource
 // packages, latin and latin-ext, variable where the face has a variable
 // cut; all SIL Open Font License 1.1, see LICENSE-*.txt there). Nothing is
@@ -34,6 +35,7 @@ export const SYSTEM_FONT = "system";
 // serif there; the theme Clear, #1699).
 export const SYSTEM_SANS_FONT = "system-sans";
 export const BUNDLED_FONTS: BundledFont[] = [
+  { id: "poppins", name: "Poppins", category: "sans", faces: [], builtin: true },
   { id: "instrument-sans", name: "Instrument Sans", category: "sans", faces: [], builtin: true },
   { id: "instrument-serif", name: "Instrument Serif", category: "serif", faces: [], builtin: true },
   { id: "jetbrains-mono", name: "JetBrains Mono", category: "mono", faces: [], builtin: true },
@@ -70,7 +72,7 @@ export const BUNDLED_FONT_IDS = BUNDLED_FONTS.map((f) => f.id);
 export const bundledFont = (id: string | null | undefined) => BUNDLED_FONTS.find((f) => f.id === id);
 
 // The look as it is without a choice (app/globals.css).
-export const DEFAULT_FONTS: Record<FontSlot, string> = { ui: "instrument-sans", display: "instrument-serif", mono: "jetbrains-mono" };
+export const DEFAULT_FONTS: Record<FontSlot, string> = { ui: "poppins", display: "poppins", mono: "jetbrains-mono" };
 
 const CJK_SANS = `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC"`;
 const FALLBACK: Record<FontCategory, string> = {

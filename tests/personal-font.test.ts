@@ -47,7 +47,7 @@ test("a choice sets the interface face (UI and body text) on the root, over a wo
   assert.deepEqual(Object.keys(vars).sort(), ["--font-ui", "font-feature-settings"]);
   assert.equal(vars["--font-ui"], fontStack("ui", "lora"));
   assert.equal(vars["font-feature-settings"], "normal");
-  assert.deepEqual(font.personalFontVariables(DEFAULT_FONTS.ui), { "--font-ui": fontStack("ui", DEFAULT_FONTS.ui)!, "font-feature-settings": `"ss01", "cv05"` });
+  assert.deepEqual(font.personalFontVariables(DEFAULT_FONTS.ui), { "--font-ui": fontStack("ui", DEFAULT_FONTS.ui)!, "font-feature-settings": "normal" });
   assert.match(font.personalFontVariables(SYSTEM_FONT)["--font-ui"], /^system-ui/);
 
   const css = font.personalFontCss("lora");

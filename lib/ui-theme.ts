@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Themes (docs/specs/themes.md): a theme sets the design tokens of the whole
 // interface – colours for light and dark, the three typefaces of the
 // workspace look, the type scale, density, corners and spacing – and a
@@ -248,23 +249,28 @@ const file = (name: ThemeFile["name"], description: NonNullable<ThemeFile["descr
   version: THEME_VERSION,
   name,
   description,
-  author: { name: "Flowplan" },
+  author: { name: DEFAULT_APP_NAME },
   tokens,
   switches,
 });
 
-// Flowplan's own colours and sizes (app/globals.css), for "Duplizieren und
-// bearbeiten" – the theme itself has no tokens and changes nothing.
+// The app's own colours and sizes (app/globals.css), for "Duplizieren und
+// bearbeiten", the theme itself has no tokens and changes nothing. Its
+// name is the app's name (lib/web-manifest.ts DEFAULT_APP_NAME); the
+// constant keeps its old identifier.
 export const FLOWPLAN_THEME = file(
-  { de: "Flowplan", en: "Flowplan" },
-  { de: "Warmes Papier, dunkle Tinte und ein Ultramarin-Akzent – Flowplans eigenes Aussehen.", en: "Warm paper, dark ink and an ultramarine accent – Flowplan's own look." },
+  { de: "IHSAAN Workspace", en: "IHSAAN Workspace" },
+  {
+    de: "Helles Warmweiß mit IHSAAN-Blau am Tag, tiefes Nachtblau mit Cremeweiß und Lavendel in der Nacht, das eigene Aussehen von IHSAAN Workspace.",
+    en: "Light warm white with IHSAAN blue by day, deep navy with cream white and lavender by night, IHSAAN Workspace's own look.",
+  },
   {
     colors: {
-      light: { bg: "#fcfbf8", surface: "#f6f4ef", sidebar: "#f3f1eb", hover: "#ebe8e0", border: "#e4e0d6", text: "#1d1c22", secondary: "#5e5a66", muted: "#6f6b78", accent: "#3b3fd8" },
-      dark: { bg: "#16151b", surface: "#1d1c23", sidebar: "#121117", hover: "#29272f", border: "#2e2c35", text: "#ecebf1", secondary: "#b3afbd", muted: "#8e8a98", accent: "#959bff" },
+      light: { bg: "#f6f4f0", surface: "#eeece9", sidebar: "#ece7f2", hover: "#e2dde9", border: "#dddbd9", text: "#0a1a33", secondary: "#455162", muted: "#58616f", accent: "#0a3463" },
+      dark: { bg: "#061629", surface: "#0b2240", sidebar: "#04101f", hover: "#142c52", border: "#1e2d42", text: "#f4f1ea", secondary: "#b8babb", muted: "#a1a4a6", accent: "#e1d7eb" },
     },
-    fonts: { ui: "instrument-sans", display: "instrument-serif", mono: "jetbrains-mono" },
-    type: { base: 14, sidebar: 13, section: 15, doc: 15, docLeading: 1.85, title: 38, titleWeight: 650, titleTracking: -0.028 },
+    fonts: { ui: "poppins", display: "poppins", mono: "jetbrains-mono" },
+    type: { base: 14, sidebar: 13, section: 15, doc: 15, docLeading: 1.85, title: 38, titleWeight: 800, titleTracking: -0.028 },
     density: { sidebarRow: 30, control: 32 },
     radius: { panel: 12, control: 6 },
     spacing: 1,

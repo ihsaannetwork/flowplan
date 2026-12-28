@@ -140,11 +140,11 @@ test("a theme becomes variables on the root, corners only without the person's o
   // Only the bundled faces' files, nothing from elsewhere.
   assert.deepEqual([...css.matchAll(/url\(([^)]*)\)/g)].map((m) => m[1]).filter((u) => !u.startsWith('"/fonts/theme/')), []);
   // Clear's greeting and entrances in its sans display face, set bold; the
-  // Flowplan look keeps its serif at the regular weight (app/globals.css).
+  // default look uses Poppins ExtraBold (app/globals.css).
   assert.match(css, /--font-display:system-ui, -apple-system/);
   assert.match(css, /--font-display-weight:700/);
   assert.doesNotMatch(T.uiThemeCss(T.LAGOON_THEME), /--font-display/);
-  assert.match(readFileSync("app/globals.css", "utf8"), /\n  --font-display-weight: 400;/);
+  assert.match(readFileSync("app/globals.css", "utf8"), /\n  --font-display-weight: 800;/);
   // Flowplan's own look keeps its sizes to the pixel: text the body hands
   // down is 14 px on phones too, the title 31 px in narrower windows; its
   // copy in the editor starts with the same values.
@@ -155,7 +155,7 @@ test("a theme becomes variables on the root, corners only without the person's o
   // Every variable a theme writes is a token of app/globals.css.
   const globals = readFileSync("app/globals.css", "utf8");
   for (const name of new Set([...css.matchAll(/(--[\w-]+):/g)].map((m) => m[1])))
-    if (!["--accent", "--accent-soft", "--accent-ink", "--accent-hover", "--avatar-bg", "--avatar-ink", "--logo-from", "--logo-to", "--logo-ink", "--logo-glow"].includes(name))
+    if (!["--accent", "--accent-soft", "--accent-ink", "--accent-hover", "--avatar-bg", "--avatar-ink", "--logo-from", "--logo-to", "--logo-ink"].includes(name))
       assert.ok(globals.includes(`${name}:`), `${name} is defined in app/globals.css`);
 });
 
@@ -302,8 +302,8 @@ test("export and import: the file round-trips, without uploaded faces", () => {
   }
   assert.match(T.themeFileName(T.CLEAR_THEME), /^Clear\.flowplan-theme\.json$/);
   const copy = T.editableCopy(T.BUILTIN_THEMES[0]);
-  assert.equal(copy.name.en, "Flowplan (copy)");
-  assert.equal(copy.name.de, "Flowplan (Kopie)");
+  assert.equal(copy.name.en, "IHSAAN Workspace (copy)");
+  assert.equal(copy.name.de, "IHSAAN Workspace (Kopie)");
   assert.doesNotThrow(() => T.validateTheme(copy));
 });
 

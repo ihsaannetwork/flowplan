@@ -1,93 +1,77 @@
 /* The mark as a loading animation (#851, components/brand-mark.tsx): only
-   its three parts move – the plan on top, the two layers beneath –, the
-   shapes and the tile stay. Timings, opacities and easing as approved in the
-   issue's preview.
-   flow  – the layers pulse one after the other, the plan stays (1.6 s).
-   stack – the plan drops in, then the layers rise one after the other, a
-           short pause, again (1.6 s × 1.6).
+   the mountain moves, at constant opacity, the brand rules forbid opacity
+   changes on the logo (docs/IHSAAN-DESIGN.md §4). The badge stays put.
+   flow:  the mountain rises and settles, again and again (1.6 s).
+   stack, the mountain rises into place, rests, and sinks back (1.6 s × 1.6).
    The system's "reduce motion" and "Animationen: Reduziert/Aus"
    (data-motion, lib/motion-pref.ts) leave the still mark. */
 .brand-mark {
   --brand-mark-dur: 1.6s;
 }
-.brand-mark .brand-mark-l1 {
-  --brand-mark-o: 0.72;
-}
-.brand-mark .brand-mark-l2 {
-  --brand-mark-o: 0.42;
-}
-.brand-mark-stack .brand-mark-plan {
+.brand-mark .brand-mark-mountain {
   transform-box: fill-box;
   transform-origin: center;
 }
-:is(.brand-mark-flow, .brand-mark-stack) :is(.brand-mark-plan, .brand-mark-l1, .brand-mark-l2) {
-  will-change: opacity, transform;
+:is(.brand-mark-flow, .brand-mark-stack) .brand-mark-mountain {
+  will-change: transform;
 }
-.brand-mark-flow .brand-mark-l1 {
-  animation: brand-mark-pulse var(--brand-mark-dur) ease-in-out infinite;
+.brand-mark-flow .brand-mark-mountain {
+  animation: brand-mark-flow var(--brand-mark-dur) ease-in-out infinite;
 }
-.brand-mark-flow .brand-mark-l2 {
-  animation: brand-mark-pulse var(--brand-mark-dur) ease-in-out infinite;
-  animation-delay: calc(var(--brand-mark-dur) * 0.22);
-}
-@keyframes brand-mark-pulse {
+@keyframes brand-mark-flow {
   0%,
   100% {
-    opacity: 0.25;
+    transform: translateY(0);
   }
   35% {
-    opacity: 1;
+    transform: translateY(-7%);
   }
 }
-.brand-mark-stack .brand-mark-plan {
-  animation: brand-mark-drop calc(var(--brand-mark-dur) * 1.6) cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+.brand-mark-stack .brand-mark-mountain {
+  animation: brand-mark-stack calc(var(--brand-mark-dur) * 1.6) ease-in-out infinite;
 }
-.brand-mark-stack .brand-mark-l1 {
-  animation: brand-mark-rise calc(var(--brand-mark-dur) * 1.6) ease-out infinite;
-  animation-delay: calc(var(--brand-mark-dur) * 0.18);
-}
-.brand-mark-stack .brand-mark-l2 {
-  animation: brand-mark-rise calc(var(--brand-mark-dur) * 1.6) ease-out infinite;
-  animation-delay: calc(var(--brand-mark-dur) * 0.36);
-}
-@keyframes brand-mark-drop {
+@keyframes brand-mark-stack {
   0% {
-    opacity: 0;
-    transform: translateY(-5px);
+    transform: translateY(38%);
   }
-  18%,
-  78% {
-    opacity: 1;
-    transform: none;
+  28%,
+  76% {
+    transform: translateY(0);
   }
   100% {
-    opacity: 0;
-    transform: none;
-  }
-}
-@keyframes brand-mark-rise {
-  0%,
-  8% {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-  26%,
-  78% {
-    opacity: var(--brand-mark-o);
-    transform: none;
-  }
-  100% {
-    opacity: 0;
+    transform: translateY(38%);
   }
 }
 /* Still: the person's "Animationen" and the system's "reduce motion". */
-:is([data-motion="reduced"], [data-motion="off"]) :is(.brand-mark-flow, .brand-mark-stack) :is(.brand-mark-plan, .brand-mark-l1, .brand-mark-l2) {
+:is([data-motion="reduced"], [data-motion="off"]) :is(.brand-mark-flow, .brand-mark-stack) .brand-mark-mountain {
   animation: none;
   will-change: auto;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.brand-mark-flow, .brand-mark-stack) :is(.brand-mark-plan, .brand-mark-l1, .brand-mark-l2) {
+  :is(.brand-mark-flow, .brand-mark-stack) .brand-mark-mountain {
     animation: none;
     will-change: auto;
   }
+}
+
+/* The wordmark (components/brand-mark.tsx): blue in the light theme, white
+   in the dark one, the theme script's data-theme on <html> decides, and
+   the hidden variant leaves the accessibility tree with it. */
+.brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+}
+.brand-wordmark .bw-white {
+  display: none;
+}
+[data-theme="dark"] .brand-wordmark .bw-blue {
+  display: none;
+}
+[data-theme="dark"] .brand-wordmark .bw-white {
+  display: block;
+}
+.brand-wordmark-img {
+  display: block;
+  flex-shrink: 0;
 }

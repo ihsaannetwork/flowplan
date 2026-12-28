@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // The browser tab's title while the workspace app is open (#1083):
 // "<what is open> · <workspace>", or "<what is open> · Flowplan" for someone
 // with only one workspace. The desktop app's window takes the same title
@@ -52,7 +53,7 @@ export function tabTitle(place: TabPlace | null, options: TabTitleOptions): stri
         : oneLine(place.title) || options.untitled;
   if (!main) return null;
   const workspace = options.multipleWorkspaces ? clip(oneLine(options.workspaceName), WORKSPACE_MAX) : "";
-  const suffix = workspace || "Flowplan";
+  const suffix = workspace || DEFAULT_APP_NAME;
   const room = TAB_TITLE_MAX - [...SEPARATOR].length - [...suffix].length;
   return `${clip(main, room)}${SEPARATOR}${suffix}`;
 }

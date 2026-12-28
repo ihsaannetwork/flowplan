@@ -8,7 +8,9 @@ const DATA_CACHE = "flowplan-data-v1",
    removes the caches of older builds. Mirrors lib/offline-assets.ts
    (tests/offline-assets.test.ts compares them). */
 const STATIC_PREFIX = "flowplan-static-",
-  LEGACY_STATIC_CACHE = "flowplan-static-v1",
+  // v2: the IHSAAN icons (public/icon.svg, public/icons/*) replaced the
+  // Flowplan ones; a kept copy under the old name would go on serving them.
+  LEGACY_STATIC_CACHE = "flowplan-static-v2",
   STORAGE_RESERVE = 20 * 1024 * 1024;
 const offlineAssets = {
   staticCacheName(build) {
@@ -92,6 +94,12 @@ function offlineKind(request, url) {
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/i18n/") ||
     url.pathname.startsWith("/icons/") ||
+    // The tab and installed-app icons: network-first like the other
+    // statics, so a replaced icon (#rebrand) is picked up at once instead
+    // of the kept copy going on showing the old mark.
+    url.pathname === "/icon.svg" ||
+    url.pathname === "/icon-dark.svg" ||
+    url.pathname === "/favicon.ico" ||
     url.pathname === "/fonts.css" ||
     url.pathname.startsWith("/fonts/")
   )
@@ -643,7 +651,7 @@ self.addEventListener("push", (event) => {
     payload = event.data?.json() || {};
   } catch {}
   event.waitUntil(
-    self.registration.showNotification("Flowplan", {
+    self.registration.showNotification("IHSAAN Workspace", {
       body:
         typeof payload.body === "string"
           ? payload.body.slice(0, 300)

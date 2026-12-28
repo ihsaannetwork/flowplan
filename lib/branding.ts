@@ -32,9 +32,9 @@ import { instanceSettings } from "./instance-settings";
 import { BRAND_STORED_SLOTS, BRAND_UPLOAD_SLOTS, ICON_SIZES, prepareBrandUpload, type BrandStoredSlot, type BrandUploadSlot } from "./brand-images";
 import { brandableHost, brandableHosts } from "./branding-hosts";
 import { requestHost } from "./public-pages";
-import { DEFAULT_APP_NAME } from "./web-manifest";
+import { DEFAULT_APP_NAME, DEFAULT_SHORT_NAME } from "./web-manifest";
 import type { Identity } from "./types";
-export { DEFAULT_APP_NAME };
+export { DEFAULT_APP_NAME, DEFAULT_SHORT_NAME };
 
 export const INSTANCE_BRANDING = "instance";
 const hex = z
@@ -134,7 +134,7 @@ async function hostRow(host: string) {
 }
 
 // What a request on one host shows (server pages, the manifest, metadata):
-// the host's profile over the instance's branding over Flowplan's own.
+// the host's profile over the instance's branding over IHSAAN Workspace's own.
 export type Brand = {
   // The name shown with the logo ("" = none): the profile's, else the instance's.
   name: string;
@@ -162,10 +162,14 @@ export async function brandFor(rawHost: string | null | undefined): Promise<Bran
     instanceName = (await instanceSettings()).name;
   } catch {}
   const appName = mine.appName || own.appName || DEFAULT_APP_NAME;
+  // The default's short name is "IHSAAN", not its first 15 letters
+  // ("IHSAAN Workspa"); a custom app name keeps the truncation.
+  const shortName =
+    mine.shortName || own.shortName || (appName === DEFAULT_APP_NAME ? DEFAULT_SHORT_NAME : appName.length <= 15 ? appName : appName.slice(0, 15).trim());
   return {
     name: mine.name || instanceName,
     appName,
-    shortName: mine.shortName || own.shortName || (appName.length <= 15 ? appName : appName.slice(0, 15).trim()),
+    shortName,
     accent: mine.accent || own.accent || null,
     logo: profileUrls.logo || instanceUrls.logo || null,
     icons: iconsOf(iconUrls),

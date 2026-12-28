@@ -13,6 +13,7 @@
 // Pure: no React, no DOM, no database (the server part is
 // lib/workspace-fonts.ts and the commands in lib/api.ts).
 import { z } from "zod";
+import { BRAND_BADGE_D, BRAND_MARK_TRANSFORM, BRAND_MARK_VIEWBOX, BRAND_MOUNTAIN_D } from "./brand-mark-path";
 import { BUNDLED_FONT_IDS, CUSTOM_PREFIX, DEFAULT_FONTS, FONT_SLOTS, bundledFontFaces, customFamily, customFontId, fontStack, type FontCategory, type FontSlot } from "./theme-fonts";
 
 // ---- Colour ----
@@ -96,8 +97,8 @@ export type BackgroundPreset = { id: string; light: Surfaces; dark: Surfaces };
 export const BACKGROUND_PRESETS = [
   {
     id: "standard",
-    light: { bg: "#fcfbf8", surface: "#f6f4ef", sidebar: "#f3f1eb", hover: "#ebe8e0", border: "#e4e0d6" },
-    dark: { bg: "#16151b", surface: "#1d1c23", sidebar: "#121117", hover: "#29272f", border: "#2e2c35" },
+    light: { bg: "#f6f4f0", surface: "#eeece9", sidebar: "#ece7f2", hover: "#e2dde9", border: "#dddbd9" },
+    dark: { bg: "#061629", surface: "#0b2240", sidebar: "#04101f", hover: "#142c52", border: "#1e2d42" },
   },
   {
     id: "neutral",
@@ -193,7 +194,7 @@ export function derivePalette(accent: string, mode: Mode, background: Background
 // ---- The accent beyond text: logo, favicon, default avatars (#277) ----
 
 // Flowplan's ink (--text in light mode), the dark alternative to white.
-export const INK = "#1d1c22";
+export const INK = "#0a1a33";
 const WHITE = "#ffffff";
 
 // Text on a colour: white or Flowplan's ink, whichever reads better. Where
@@ -208,11 +209,15 @@ export function readableOn(color: string): { bg: string; ink: string } {
 }
 
 // The mark's tile: a gradient from the accent to a slightly lighter,
-// further-turned version of it – the relation of Flowplan's own two stops
-// to its accent (#3b3fd8 → #4146e6 → #6a3fe0). The glyph is white, or ink
-// on a light accent. The same in light and dark (as Flowplan's own mark).
+// further-turned version of it, Flowplan's own two stops are exactly
+// logoColors() of its accent (#0a3463 → #103b6d → #2c3b71). The glyph is
+// white, or ink on a light accent. The same in light and dark (as
+// Flowplan's own mark).
 export type LogoColors = { from: string; to: string; ink: string };
-export const DEFAULT_LOGO: LogoColors = { from: "#4146e6", to: "#6a3fe0", ink: "#fff" };
+// IHSAAN Blue badge, white mountain (the approved light-ground variant,
+// docs/IHSAAN-DESIGN.md §2/§4); the gradient's two stops are equal, so the
+// badge is the flat colour of the source artwork.
+export const DEFAULT_LOGO: LogoColors = { from: "#0a3463", to: "#0a3463", ink: "#fff" };
 export function logoColors(accent: string): LogoColors {
   const base = hexToOklch(accent);
   const from = oklchToHex({ l: base.l + 0.027, c: base.c * 1.036, h: base.h });
@@ -220,14 +225,15 @@ export function logoColors(accent: string): LogoColors {
   const worst = (ink: string) => Math.min(contrast(from, ink), contrast(to, ink));
   return { from, to, ink: worst(WHITE) >= worst(INK) ? WHITE : INK };
 }
-// The mark as an SVG document; with the default colours it is
-// public/icon.svg byte for byte (tests/workspace-theme.test.ts), and
-// components/brand-mark.tsx draws the same shapes.
-export function logoSvg({ from, to, ink }: LogoColors = DEFAULT_LOGO) {
+// The mark as an SVG document (lib/brand-mark-path.ts); with the default
+// colours it is public/icon.svg byte for byte
+// (tests/workspace-theme.test.ts). One path, as the public website's and the
+// member portal's favicons: the mountain is cut out of the badge.
+// components/brand-mark.tsx draws the same shapes as two paths.
+export function logoSvg({ from, to }: LogoColors = DEFAULT_LOGO) {
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>` +
-    `<rect width="32" height="32" rx="9" fill="url(#g)"/><path d="M16 6.8 25.2 11.4 16 16 6.8 11.4Z" fill="${ink}"/>` +
-    `<g fill="none" stroke="${ink}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 16 16 20.6 25.2 16" opacity=".72"/><path d="M6.8 20.6 16 25.2 25.2 20.6" opacity=".42"/></g></svg>`
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${BRAND_MARK_VIEWBOX}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>` +
+    `<path d="${BRAND_BADGE_D}${BRAND_MOUNTAIN_D}" fill="url(#g)" transform="${BRAND_MARK_TRANSFORM}"/></svg>`
   );
 }
 // The colour the mark is drawn from (#591): its own colour if the look has
@@ -387,7 +393,6 @@ export function themeVariables(theme: WorkspaceTheme | null, mode: Mode, fonts: 
       "--logo-from": logo.from,
       "--logo-to": logo.to,
       "--logo-ink": logo.ink,
-      "--logo-glow": `${logo.from}59`,
     });
   }
   for (const slot of FONT_SLOTS) {
@@ -402,7 +407,9 @@ export function themeVariables(theme: WorkspaceTheme | null, mode: Mode, fonts: 
   // Pages set in "Serif" use the heading face; Instrument Sans' stylistic
   // sets mean other letters in other faces.
   if (vars["--font-display"]) vars["--font-page-serif"] = "var(--font-display)";
-  if (vars["--font-ui"]) vars["font-feature-settings"] = "normal";
+  // Instrument Sans speaks with its stylistic sets (the default look used
+  // to set them on :root); every other face reads them as other letters.
+  if (vars["--font-ui"]) vars["font-feature-settings"] = theme.fonts?.ui === "instrument-sans" ? `"ss01", "cv05"` : "normal";
   return vars;
 }
 

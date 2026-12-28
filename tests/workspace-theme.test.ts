@@ -85,13 +85,13 @@ test("a readable accent stays as picked in light mode; unreadable ones are adjus
 test("dark mode uses a light version of the accent with dark text on it", () => {
   const navy = theme.derivePalette("#000080", "dark");
   assert.ok(theme.hexToOklch(navy.blue).l >= 0.72);
-  assert.equal(navy.onAccent, "#121117");
+  assert.equal(navy.onAccent, "#04101f");
   assert.equal(theme.derivePalette("#ffff00", "dark").blue, "#ffff00", "a light accent stays as it is");
   const white = theme.derivePalette("#ffffff", "dark");
   assert.equal(white.blue, "#ffffff");
   assert.equal(white.adjusted, false);
   const black = theme.derivePalette("#000000", "dark");
-  assert.ok(theme.contrast(black.blue, "#16151b") >= 4.5);
+  assert.ok(theme.contrast(black.blue, "#061629") >= 4.5);
   // Each preset's own darkest background is the text on the accent.
   assert.equal(theme.derivePalette("#3b3fd8", "dark", "sepia").onAccent, theme.backgroundPreset("sepia").dark.sidebar);
 });
@@ -121,10 +121,8 @@ test("the mark and the tab's icon in the accent; Flowplan's own is public/icon.s
   assert.equal(svg, theme.logoSvg(colors));
   assert.ok(svg.includes(`stop-color="${colors.from}"`) && svg.includes(`stop-color="${colors.to}"`));
   assert.ok(!/[<>"]/.test(green.slice(5)), "the data URL is encoded");
-  // Flowplan's accent gives Flowplan's mark (within rounding).
-  const own = theme.logoColors("#3b3fd8");
-  assert.ok(theme.contrast(own.from, theme.DEFAULT_LOGO.from) < 1.05 && theme.contrast(own.to, theme.DEFAULT_LOGO.to) < 1.05, JSON.stringify(own));
-  assert.equal(own.ink, "#ffffff");
+  // The default mark is the solid IHSAAN Blue badge with a white mountain.
+  assert.deepEqual(theme.DEFAULT_LOGO, { from: "#0a3463", to: "#0a3463", ink: "#fff" });
   // A light accent gets the dark glyph; hue turns a little from one stop to the other.
   assert.equal(theme.logoColors("#ffd43b").ink, theme.INK);
   assert.ok(Math.abs(theme.hexToOklch(colors.to).h - theme.hexToOklch(colors.from).h - 15) < 3);
@@ -154,7 +152,7 @@ test("OKLCH round trip and the WCAG contrast formula", () => {
 });
 
 test("the text colours keep their contrast on every background preset", () => {
-  const text = { light: { text: "#1d1c22", muted: "#6f6b78", secondary: "#5e5a66" }, dark: { text: "#ecebf1", muted: "#8e8a98", secondary: "#b3afbd" } };
+  const text = { light: { text: "#0a1a33", muted: "#58616f", secondary: "#455162" }, dark: { text: "#f4f1ea", muted: "#a1a4a6", secondary: "#b8babb" } };
   for (const preset of theme.BACKGROUND_PRESETS)
     for (const mode of ["light", "dark"] as const)
       for (const [name, colour] of Object.entries(text[mode]))
@@ -209,7 +207,7 @@ test("the theme schema takes hex colours, preset ids and known font ids only", (
   ])
     assert.equal(theme.workspaceThemeSchema.safeParse(bad).success, false, JSON.stringify(bad));
   // Defaults fall away; nothing left is no theme at all.
-  assert.equal(theme.normalizeTheme({ accent: null, background: "standard", fonts: { ui: "instrument-sans", display: "instrument-serif", mono: "jetbrains-mono" } }), null);
+  assert.equal(theme.normalizeTheme({ accent: null, background: "standard", fonts: { ui: "poppins", display: "poppins", mono: "jetbrains-mono" } }), null);
   assert.deepEqual(theme.normalizeTheme({ background: "standard", fonts: { ui: "inter" } }), { fonts: { ui: "inter" } });
   assert.equal(theme.parseTheme("{not json"), null);
   assert.equal(theme.parseTheme(JSON.stringify({ accent: "nope" })), null);
@@ -244,11 +242,11 @@ test("the default look writes no CSS; a look sets variables for light and dark a
   assert.ok(!theme.themeCss({ theme: { fonts: { ui: `custom:${id()}` } }, fonts: [] }, theme.appFontUrl).includes("wsf-"));
 });
 
-test("the default look of app/globals.css is unchanged by the new variables", () => {
+test("the default look of app/globals.css defines the colour and font variables", () => {
   const css = readFileSync("app/globals.css", "utf8");
-  for (const declaration of ["--focus-border: #8ab4f4;", "--focus-ring: #3b3fd81a;", "--cell-selection: #3b3fd81f;", "--primary-hover: var(--accent-strong);", "--font-page-serif: Georgia, serif;"])
+  for (const declaration of ["--focus-border: #4c78b8;", "--focus-ring: #0a34631a;", "--cell-selection: #0a34631f;", "--primary-hover: var(--accent-strong);", "--font-page-serif: Georgia, serif;"])
     assert.ok(css.slice(0, 6000).includes(declaration), declaration);
-  assert.ok(!/#8ab4f4|#3b3fd81a|#3b3fd81f|#2468cf/.test(css.slice(6000)), "the old literals are variables now");
+  assert.ok(!/#8ab4f4|#3b3fd81a|#3b3fd81f|#2468cf|#0a34631a|#0a34631f/.test(css.slice(6000)), "the styles use variables for these colours");
 });
 
 test("every bundled face has its files and licence; nothing else lies in public/fonts/theme", () => {

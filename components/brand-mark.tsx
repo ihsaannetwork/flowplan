@@ -1,16 +1,19 @@
 import { useId } from "react";
+import { BRAND_BADGE_D, BRAND_MARK_TRANSFORM, BRAND_MARK_VIEWBOX, BRAND_MOUNTAIN_D } from "@/lib/brand-mark-path";
 
-// Flowplan's mark: a solid plan on top, two layers flowing out beneath it,
-// on an ultramarine tile. Keep in sync with public/icon.svg (logoSvg in
-// lib/workspace-theme.ts). A workspace's accent (#277) recolours the tile and
-// the glyph through --logo-* (app/globals.css .brand-mark); without one the
-// attributes below are what shows.
+// IHSAAN's mountain mark (docs/IHSAAN-DESIGN.md §4, lib/brand-mark-path.ts):
+// the badge in IHSAAN Blue with the mountain in white on a light ground;
+// in the dark theme the white badge with a blue mountain (app/globals.css
+// .brand-mark). A workspace's accent (#277) recolours the badge and the
+// mountain through --logo-* (app/globals.css .brand-mark); without one the
+// attributes below are what shows in the light theme. Keep in sync with
+// public/icon.svg (logoSvg in lib/workspace-theme.ts).
 //
-// As a loading animation (#851, app/brand-mark.css) only the three parts
-// move, the shapes stay as they are:
-//   flow  – the two layers light up one after the other (loading: the
-//           workspace's first load, signing in, the share target)
-//   stack – the plan settles from above, then the layers appear (start-up)
+// As a loading animation (#851, app/brand-mark.css) only the mountain
+// moves, at constant opacity, as the brand rules require (no opacity
+// changes on the logo):
+//   flow:  the mountain rises and settles again and again
+//   stack, the mountain rises into place, rests, and sinks back
 // The system's "reduce motion" and "Animationen: Reduziert/Aus" show the
 // still mark. The mark stays aria-hidden: the loading text around it is
 // the accessible status.
@@ -28,16 +31,39 @@ export function BrandMark({ size = 32, animation }: { size?: number; animation?:
     >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop className="brand-mark-from" offset="0" stopColor="#4146e6" />
-          <stop className="brand-mark-to" offset="1" stopColor="#6a3fe0" />
+          <stop className="brand-mark-from" offset="0" stopColor="#0a3463" />
+          <stop className="brand-mark-to" offset="1" stopColor="#0a3463" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="9" fill={`url(#${id})`} />
-      <path className="brand-mark-ink brand-mark-plan" d="M16 6.8 25.2 11.4 16 16 6.8 11.4Z" fill="#fff" />
-      <g className="brand-mark-ink" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
-        <path className="brand-mark-l1" d="M6.8 16 16 20.6 25.2 16" opacity=".72" />
-        <path className="brand-mark-l2" d="M6.8 20.6 16 25.2 25.2 20.6" opacity=".42" />
-      </g>
+      <svg x="0" y="0" width="32" height="32" viewBox={BRAND_MARK_VIEWBOX}>
+        <path d={BRAND_BADGE_D} fill={`url(#${id})`} transform={BRAND_MARK_TRANSFORM} />
+        <path className="brand-mark-ink brand-mark-mountain" d={BRAND_MOUNTAIN_D} fill="#fff" transform={BRAND_MARK_TRANSFORM} />
+      </svg>
     </svg>
+  );
+}
+
+// The IHSAAN wordmark as artwork (docs/IHSAAN-DESIGN.md §4: custom
+// letterforms, not text in another font): the blue wordmark on a light
+// ground, the white one in the dark theme (app/brand-mark.css switches
+// them). `dark`: always the white wordmark, for the dark sign-in panel
+// (components/auth-layout.tsx), whose ground stays dark in both themes.
+// The mountain is part of the wordmark (the second A); lockups that show
+// the mark beside it keep the mark at the same height as before.
+export function BrandWordmark({ height = 20, dark = false }: { height?: number; dark?: boolean }) {
+  const style = { height, width: "auto" } as const;
+  if (dark) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img className="brand-wordmark-img" style={style} src="/brand/ihsaan-wordmark-white.webp" alt="IHSAAN" />;
+  }
+  // Both carry the name: the theme's CSS shows one and takes the other
+  // out of the accessibility tree with display:none.
+  return (
+    <span className="brand-wordmark">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="brand-wordmark-img bw-blue" style={style} src="/brand/ihsaan-wordmark-blue.webp" alt="IHSAAN" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="brand-wordmark-img bw-white" style={style} src="/brand/ihsaan-wordmark-white.webp" alt="IHSAAN" />
+    </span>
   );
 }

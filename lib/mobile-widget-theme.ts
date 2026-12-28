@@ -19,7 +19,7 @@ import type { Identity } from "./types";
 
 export type ThemeColours = { accent: string; accentDark: string; onAccent: string; onAccentDark: string };
 export type WidgetTheme = { workspaceId: string | null } & ThemeColours & { instance?: ThemeColours | null };
-export const FLOWPLAN_THEME = { accent: "#4146e6", accentDark: "#8f93ff", onAccent: "#ffffff", onAccentDark: "#121117" } as const;
+export const FLOWPLAN_THEME = { accent: "#0a3463", accentDark: "#e1d7eb", onAccent: "#ffffff", onAccentDark: "#061629" } as const;
 
 const HEX = /^#[0-9a-f]{6}$/i;
 // The colours of one accent for light and dark (contrast-checked).

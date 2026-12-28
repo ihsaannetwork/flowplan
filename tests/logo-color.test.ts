@@ -26,7 +26,7 @@ test("without a logo colour the mark follows the accent; with one it takes that 
     assert.equal(follows["--logo-from"], theme.logoColors("#0f766e").from);
     const own = theme.themeVariables({ accent: "#0f766e", logoColor: "#be123c" }, mode);
     const logo = theme.logoColors("#be123c");
-    assert.deepEqual([own["--logo-from"], own["--logo-to"], own["--logo-ink"], own["--logo-glow"]], [logo.from, logo.to, logo.ink, `${logo.from}59`]);
+    assert.deepEqual([own["--logo-from"], own["--logo-to"], own["--logo-ink"], own["--logo-glow"]], [logo.from, logo.to, logo.ink, undefined]);
     // Everything else still comes from the accent.
     for (const name of ["--blue", "--accent", "--avatar-bg", "--avatar-ink"]) assert.equal(own[name], follows[name], name);
     // A logo colour alone recolours only the mark.

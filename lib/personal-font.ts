@@ -42,7 +42,7 @@ export function personalFontVariables(font: PersonalFont): Record<string, string
   if (!id) return {};
   const stack = fontStack("ui", id);
   if (!stack) return {};
-  return { "--font-ui": stack, "font-feature-settings": id === DEFAULT_FONTS.ui ? `"ss01", "cv05"` : "normal" };
+  return { "--font-ui": stack, "font-feature-settings": id === "instrument-sans" ? `"ss01", "cv05"` : "normal" };
 }
 
 // The style sheet of a choice: the variables on the root – more specific

@@ -8,39 +8,39 @@ sie nimmt.
 ## Idee
 
 Flowplan ist ein Werkzeug, in dem man stundenlang arbeitet. Die Oberfläche
-ist deshalb **warmes Papier mit dunkler Tinte**: ruhige, leicht gelbliche
-Neutraltöne statt kaltem Weiß und Grau, ein einziger kräftiger
-**Ultramarin**-Akzent für Handlungen und Auswahl, und ein kleiner
-**Signalton** (Orange) für seltene, persönliche Momente. Ausdruck entsteht an
-den Eingängen (Anmeldung, Startseite) und in präzisen Details – nicht in
-Dekoration, die beim Arbeiten stört.
+ist deshalb **ruhiges Off-White mit tiefem Nachtblau**: warme, leicht
+gebrochene Flächen statt kaltem Weiß und Grau, ein einziger kräftiger
+**IHSAAN-Blau**-Akzent für Handlungen und Auswahl, und ein kleiner
+**Signalton** (IHSAAN-Lila) für seltene, persönliche Momente. Ausdruck
+entsteht an den Eingängen (Anmeldung, Startseite) und in präzisen Details,
+nicht in Dekoration, die beim Arbeiten stört.
 
 ## Farben
 
 | Token | Hell | Dunkel | Verwendung |
 | --- | --- | --- | --- |
-| `--bg` | `#fcfbf8` | `#16151b` | Seitenfläche, Karten, Editor |
-| `--surface` | `#f6f4ef` | `#1d1c23` | abgesetzte Flächen, Tabellenköpfe, Anmeldung |
-| `--sidebar` | `#f3f1eb` | `#121117` | Seitenleiste |
-| `--hover` | `#ebe8e0` | `#29272f` | Hover- und gedrückte Zustände |
-| `--border` | `#e4e0d6` | `#2e2c35` | Linien, Rahmen |
-| `--text` | `#1d1c22` | `#ecebf1` | Fließtext, Titel |
-| `--secondary` | `#5e5a66` | `#b3afbd` | Beschreibungen, sekundäre Beschriftung |
-| `--muted` | `#8a8691` | `#8e8a98` | Metadaten, Platzhalter |
-| `--blue` (Akzent) | `#3b3fd8` | `#959bff` | Hauptknöpfe, Auswahl, Links, Fokus |
-| `--blue-light` | `#ecebfc` | `#2a2a55` | aktive Einträge, Hinweisflächen |
-| `--accent-strong` | `#2c2fb5` | `#b9bcff` | Akzent auf Akzentflächen, Hover des Hauptknopfs |
-| `--on-accent` | `#ffffff` | `#121117` | Schrift/Symbol auf `--blue` |
-| `--signal` | `#f0663a` | `#ff8a5c` | nur Markenmomente (Punkt der Begrüßung) |
+| `--bg` | `#f6f4f0` | `#061629` | Seitenfläche, Karten, Editor |
+| `--surface` | `#eeece9` | `#0b2240` | abgesetzte Flächen, Tabellenköpfe, Anmeldung |
+| `--sidebar` | `#ece7f2` | `#04101f` | Seitenleiste |
+| `--hover` | `#e2dde9` | `#142c52` | Hover- und gedrückte Zustände |
+| `--border` | `#dddbd9` | `#1e2d42` | Linien, Rahmen |
+| `--text` | `#0a1a33` | `#f4f1ea` | Fließtext, Titel |
+| `--secondary` | `#455162` | `#b8babb` | Beschreibungen, sekundäre Beschriftung |
+| `--muted` | `#58616f` | `#a1a4a6` | Metadaten, Platzhalter |
+| `--blue` (Akzent) | `#0a3463` | `#e1d7eb` | Hauptknöpfe, Auswahl, Links, Fokus |
+| `--blue-light` | `#e1d7eb` | `#2b2a55` | aktive Einträge, Hinweisflächen |
+| `--accent-strong` | `#061629` | `#f4f1ea` | Akzent auf Akzentflächen, Hover des Hauptknopfs |
+| `--on-accent` | `#ffffff` | `#061629` | Schrift/Symbol auf `--blue` |
+| `--signal` | `#65408a` | `#b79bd6` | nur Markenmomente (Punkt der Begrüßung) |
 | `--danger` | `#b42318` | `#ff8f96` | Fehlertexte, Pflicht-`*`, rote Schrift destruktiver Aktionen, „voll“ bei Speicher und Kontingent |
 | `--danger-solid` | `#b42318` | `#c62f33` | gefüllte destruktive Knöpfe (`.button.danger-solid`), Schrift `--on-danger` (weiß) |
 | `--danger-soft` / `--danger-border` | `#fdecea` / `#e3b3b4` | `#3a2224` / `#7a3a3c` | getönte Warnflächen und ihre Rahmen |
 | `--ok` | `#3f6d52` | `#a8d8b9` | Erfolg und „in Ordnung“ als Schrift oder kleine Marke: gespeichert, verbunden, Ziel erreicht |
-| `--warn` | `#bf6a17` | `#e8a35a` | „fast voll“ als Fläche: Balken und Ringe von Speicher, Kontingent und KI-Nutzung ab 80 % (mindestens 3:1 auf `--surface` und der `--hover`-Spur); keine Schrift |
+| `--warn` | `#b36212` | `#e8a35a` | „fast voll“ als Fläche: Balken und Ringe von Speicher, Kontingent und KI-Nutzung ab 80 % (mindestens 3:1 auf `--surface` und der `--hover`-Spur; hell 3,37:1 auf `--hover`, darum minimal abgedunkelt); keine Schrift |
 
 Regeln:
 
-- **Ein Akzent.** Ultramarin ist die einzige Handlungsfarbe. Der Tokenname
+- **Ein Akzent.** IHSAAN-Blau ist die einzige Handlungsfarbe. Der Tokenname
   `--blue` bleibt aus Kompatibilitätsgründen.
 - Schrift auf Akzentflächen immer `--on-accent` – nie fest `white`, sonst
   kippt der Kontrast im Dunkelmodus (heller Akzent).
@@ -69,16 +69,16 @@ geladen – keine externen Dienste, offline über den Service Worker verfügbar.
 
 | Token | Schrift | Rolle |
 | --- | --- | --- |
-| `--font-ui` | **Instrument Sans** (400–700, variable Breite) | gesamte Oberfläche und Dokumente |
-| `--font-display` | **Instrument Serif** (400, kursiv) | nur Markenmomente: Anmeldung, Begrüßung der Startseite |
+| `--font-ui` | **Poppins** (400-800, kursiv 400/700) | gesamte Oberfläche und Dokumente |
+| `--font-display` | **Poppins** (800, ExtraBold) | Markenmomente: Anmeldung, Begrüßung der Startseite |
 | `--font-mono` | **JetBrains Mono** (100–800) | Code, Tastenkürzel, Monospace-Seiten |
 
 Regeln:
 
 - Grundgröße 14 px, Überschriften mit leicht negativer Laufweite
-  (`-0.018em`, Seitentitel `-0.028em`, Gewicht 650).
-- Die Serifenschrift erscheint **nur an Eingängen**, nie in Menüs, Tabellen
-  oder Dialogen. Sie ist Stimme, keine Arbeitsschrift.
+  (`-0.018em`, Seitentitel `-0.028em`, Gewicht 800).
+- Poppins in Gewicht 800 ist die Stimme **an den Eingängen** (Anmeldung,
+  Begrüßung) und in Seitentiteln, nie in Menüs, Tabellen oder Dialogen.
 - Zahlen, die verglichen werden (Tabellen, Zähler, Timer, Statistiken),
   nutzen `font-variant-numeric: tabular-nums`.
 - Die Seitenoption „Serif“ im Editor bleibt Georgia (Lesetext des Nutzers,
@@ -109,20 +109,26 @@ Standardwerte in `var(--accent, #…)`.
 
 ## Logo
 
-- **Bildmarke:** eine massive Planfläche oben, darunter zwei Ebenen, die
-  nach unten „auslaufen“ (Deckkraft 100 % → 72 % → 42 %), weiß auf einer
-  abgerundeten Kachel mit Verlauf `#4146e6 → #6a3fe0`. Weiterentwicklung der
-  bisherigen Ebenen-Marke.
-- **Wortmarke:** `flowplan` klein geschrieben, Instrument Sans, Gewicht
-  ~620, Laufweite `-0.035em`.
-- Quelle: `components/brand-mark.tsx` (React) und `public/icon.svg`
-  (Favicon, in `app/layout.tsx` eingetragen; keine `app/icon.*`-Datei, sie
-  würde mit `public/icon.svg` kollidieren). Die PNGs (`public/icons/*`,
-  `desktop/build/icon.png`) werden aus derselben SVG gerendert; das
-  Apple-Touch-Icon ist randlos (iOS rundet selbst), das Desktop-Icon hat
-  100 px Rand auf 1024 px.
-- Mindestgröße 16 px; keine Umfärbung, keine Schatten außer dem
-  eingebauten weichen Kachelschatten (`.brand-mark`).
+- **Bildmarke:** die IHSAAN-Bergmarke (Berg und Fluss in der Badge-Form),
+  IHSAAN-Blau `#0a3463` mit weißem Berg auf hellem Grund, weiß mit blauem
+  Berg im Dunkelmodus. Komplett, unverzerrt und deckend, keine
+  Deckkraftänderung, auch nicht in der Ladeanimation (dort bewegt sich
+  nur der Berg, `app/brand-mark.css`).
+- **Wortmarke:** der IHSAAN-Schriftzug als Bilddatei
+  (`public/brand/ihsaan-wordmark-blue.webp` hell,
+  `ihsaan-wordmark-white.webp` dunkel), nie als Text nachgebaut.
+  Anzeige über `BrandWordmark` in `components/brand-mark.tsx`.
+- Quelle: `lib/brand-mark-path.ts` (Pfaddaten aus `blue-icon.svg` des
+  IHSAAN-Auftritts), `components/brand-mark.tsx` (React) und
+  `public/icon.svg` (Favicon, in `app/layout.tsx` eingetragen; keine
+  `app/icon.*`-Datei, sie würde mit `public/icon.svg` kollidieren); mit
+  den Standardfarben ist `public/icon.svg` bytegleich zu `logoSvg` in
+  `lib/workspace-theme.ts`. Die PNGs in `public/icons/*` (192/512,
+  Apple-Touch auf `#f6f4f0`, maskable weiß auf `#0a3463`) und
+  `public/favicon.ico` werden aus derselben SVG gerendert.
+- Mindestgröße 16 px; keine Umfärbung außer über den Workspace-Akzent
+  (`--logo-*`), keine Schatten außer dem eingebauten weichen Schatten
+  (`.brand-mark`).
 
 ## Form und Tiefe
 
@@ -132,7 +138,7 @@ Standardwerte in `var(--accent, #…)`.
   `--radius-full` (Pillen, runde Knöpfe). Die Anmeldekarte bleibt runder
   (16–17 px).
 - Linien vor Schatten. Schatten (`--shadow`) nur für schwebende Ebenen:
-  Menüs, Dialoge, Popover, gezogene Elemente. Warm getönt, nie grau-blau.
+  Menüs, Dialoge, Popover, gezogene Elemente. In der Tintenfarbe getönt.
 
 ## Zustände
 

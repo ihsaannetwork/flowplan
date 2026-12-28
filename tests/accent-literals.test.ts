@@ -8,13 +8,12 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-// Flowplan's accent, its dark-mode version and its derivatives, the hover
-// literal and the mark's gradient – with or without an alpha byte.
-const BRAND = /#(?:3b3fd8|959bff|2c2fb5|b9bcff|ecebfc|2a2a55|2468cf|4146e6|6a3fe0|2b2fb8|2f33b8|6371de|5561c7)(?:[0-9a-f]{2})?\b/gi;
+// Current and retired brand blues and their derivatives, with or without an alpha byte.
+const BRAND = /#(?:0a3463|e1d7eb|2b2a55|4c78b8|3b3fd8|959bff|2c2fb5|b9bcff|ecebfc|2a2a55|2468cf|4146e6|6a3fe0|2b2fb8|2f33b8|6371de|5561c7)(?:[0-9a-f]{2})?\b/gi;
 
 // Custom properties that define the default palette (lib/workspace-theme.ts
 // overrides them) or are palettes of their own.
-const TOKENS = new Set(["--blue", "--blue-light", "--accent-strong", "--focus-ring", "--cell-selection", "--cell-selection-strong", "--primary-hover", "--chart-1", "--auth-panel"]);
+const TOKENS = new Set(["--blue", "--blue-light", "--accent-strong", "--focus-border", "--focus-ring", "--cell-selection", "--cell-selection-strong", "--avatar-tint-0", "--primary-hover", "--chart-1", "--auth-panel"]);
 // Rules that keep Flowplan's colours on purpose.
 const SELECTORS: [RegExp, string][] = [
   [/\.look-swatch-default/, "the swatch for Flowplan's own accent in the settings"],
@@ -86,6 +85,10 @@ const CODE_ALLOWED: Record<string, string> = {
   "lib/web-manifest.ts": "installed app: Flowplan's colours without a branding accent (#1127)",
   "components/settings/admin/branding.tsx": "Flowplan's own accent as the colour picker's start (#1127)",
   "lib/flowlet-sdk.ts": "fallback tokens of the Flowlet SDK stylesheet, replaced by the app's own :root values at runtime (#1318)",
+  "lib/ai/help-docs.ts": "shows the current brand colours in built-in help",
+  "lib/export-epub.ts": "the standalone ebook's print palette",
+  "lib/export-native-pdf.ts": "the standalone PDF's print palette",
+  "lib/export-pdf.ts": "the browser print palette",
 };
 const CODE_ALLOWED_DIRS = ["components/whiteboard/", "lib/whiteboard", "lib/marketplace-official-extra/"];
 
@@ -109,17 +112,17 @@ test("no hard-coded brand blue in components and libraries outside the listed co
   assert.deepEqual(found, []);
 });
 
-test("Flowplan's own look keeps its exact colours: every fallback equals the old literal", () => {
-  // The defaults the fallbacks stand for (#277 changed no default colour).
-  // The comments' links and mentions and the code and cover pickers' focus
-  // take the themed --blue since #703: their old fallbacks had no dark value.
+test("the accent and logo fallbacks keep the default look's colours", () => {
   const css = stylesheets().map((f) => readFileSync(f, "utf8")).join("\n");
   for (const fallback of [
     "var(--accent-soft, #e9f0fc)",
     "var(--accent, #3f6aa8)",
-    "var(--logo-from, #4146e6)",
-    "var(--logo-to, #6a3fe0)",
-    "var(--logo-glow, #4146e659)",
+    "var(--logo-from, var(--blue))",
+    "var(--logo-to, var(--blue))",
+    "var(--logo-ink, var(--white))",
+    "var(--logo-from, var(--white))",
+    "var(--logo-to, var(--white))",
+    "var(--logo-ink, #0a3463)",
     // The initials of default avatars: a token with a dark value (#679), #5d6478 in light.
     "var(--avatar-ink, var(--avatar-text))",
   ])

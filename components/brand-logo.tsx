@@ -1,6 +1,6 @@
 "use client";
 // The logo a page shows (#1127, lib/branding.ts): the instance's or the
-// host profile's own logo when one is uploaded, else Flowplan's mark
+// host profile's own logo when one is uploaded, else the IHSAAN mark
 // (components/brand-mark.tsx). The root layout hands the branding of the
 // request's host to every client component (BrandProvider); the app passes
 // a workspace's own logo directly.
@@ -13,7 +13,9 @@ export type ClientBrand = {
   logo: string | null;
   appName: string;
 };
-const DEFAULT_BRAND: ClientBrand = { name: "", logo: null, appName: "Flowplan" };
+// The app's own name (lib/web-manifest.ts DEFAULT_APP_NAME) until the
+// layout's BrandProvider replaces it.
+const DEFAULT_BRAND: ClientBrand = { name: "", logo: null, appName: "IHSAAN Workspace" };
 const BrandContext = createContext<ClientBrand>(DEFAULT_BRAND);
 
 export function BrandProvider({ brand, children }: { brand: ClientBrand; children: ReactNode }) {
