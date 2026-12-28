@@ -77,7 +77,7 @@ Every release is published under several tags in the GitHub Container Registry, 
 
 As long as the major version is 0, minor versions (0.11 → 0.12) can contain breaking changes too. That is why `:0.12` is the best choice: bug fixes come with every `pull`, and you make the step to 0.13 deliberately, after reading the release notes.
 
-In the repository's `compose.yaml`, `FLOWPLAN_VERSION` in `.env` chooses the tag (`latest` when unset):
+In your `compose.yaml`, `FLOWPLAN_VERSION` in `.env` chooses the tag (`latest` when unset):
 
 ```dotenv
 FLOWPLAN_VERSION=0.12

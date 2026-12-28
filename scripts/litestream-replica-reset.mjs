@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Deletes the Litestream replica in the bucket – every object under
 // <S3_PREFIX>/db/ and nothing else – so that Litestream starts afresh with a
-// full snapshot. docker/entrypoint.sh runs it with the data folder lock held
+// full snapshot. The published image's entrypoint runs it with the data folder lock held
 // and before `litestream replicate`, when <data>/litestream-reset says
 // "remote" (lib/litestream-health.ts). The uploads (<prefix>/uploads/) and
 // the scheduled backups (<prefix>/backups/) stay.

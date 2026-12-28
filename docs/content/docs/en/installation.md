@@ -90,31 +90,6 @@ The container listens on port `3000` (bound to `127.0.0.1` only in the Compose f
 > [!NOTE]
 > An instance opens with the sign-in page. The website [flowplan.org](https://flowplan.org) and this documentation are separate projects; the hosted instance runs at [app.flowplan.org](https://app.flowplan.org).
 
-## Build the image yourself
-
-From the source code ([github.com/yannicschuller/flowplan](https://github.com/yannicschuller/flowplan)):
-
-```bash
-git clone https://github.com/yannicschuller/flowplan.git && cd flowplan
-cp .env.example .env
-docker compose up -d --build
-```
-
-Or without Compose:
-
-```bash
-docker build -t flowplan:latest .
-docker run -d --name flowplan \
-  -p 127.0.0.1:3000:3000 \
-  -v flowplan-data:/app/data \
-  --env-file .env \
-  flowplan:latest
-```
-
-Build arguments: `PG_CLIENT_MAJOR` (default `18`) chooses the version of `pg_dump`, `pg_restore` and `psql` in the image – at least your PostgreSQL server's major version ([PostgreSQL](/postgresql)). `FLOWPLAN_SKIP_TYPECHECK=1` is meant for development only: it skips the TypeScript check during the build when it already ran, as in our CI. `FLOWPLAN_DEPLOYMENT_ID` sets the deployment id (default `v<version>-<commit>`, `off`: none) that keeps browsers from mixing versions during a rolling update ([High availability](/en/high-availability#updates-without-downtime)). {since=0.10.0} `FLOWPLAN_BUILD_CACHE=off` builds without Next.js's build cache when the machine is short of memory while building. {since=0.16.0}
-
-The image contains Node and Litestream for the S3 backup, on Debian 13. There is no real `curl`; for health checks that call `curl` inside the container (such as Coolify's HTTP check) a small stand-in is there that does exactly that. {since=0.9.7} Flowplan runs in it as UID 1000 (the user `node`), or as the user from `PUID`/`PGID` when started as root {since=0.10.0} – never as root ([Volume permissions](/coolify-and-proxy#volume-permissions)).
-
 ## First start
 
 ::: steps

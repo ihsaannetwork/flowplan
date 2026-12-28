@@ -7,7 +7,7 @@
 //
 // Bounded: a file is rotated to .1 at LOG_LIMITS.lines lines or
 // LOG_LIMITS.bytes bytes, so at most two files (about 2,000 lines, 2 MB)
-// per key. Litestream's lines come from docker/entrypoint.sh into
+// per key. Litestream's lines come from the published image's entrypoint into
 // litestream.log(.1) the same way.
 //
 // One line: "<ISO time> <run> <stream> <text>" – run is a random id per

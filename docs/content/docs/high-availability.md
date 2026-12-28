@@ -73,107 +73,13 @@ Verloren gehen höchstens die Änderungen der letzten Sekunde vor dem Ausfall, d
 
 Im [Cluster-Modus](/cluster) laufen alle Instanzen gleichzeitig. Live-Bearbeitung, Präsenz, Rate-Limits und die gleichzeitigen KI-Antworten teilen sie über Redis, alle Daten liegen in PostgreSQL, alle Dateien im Bucket; Importe und Druckansichten beantwortet jede Instanz. **Sticky Sessions braucht es nicht.** Fällt eine Instanz aus, nimmt der Load Balancer sie nach dem nächsten Health-Check heraus, und eine andere übernimmt binnen Sekunden die geplanten Aufgaben.
 
-Bleiben zwei einzelne Punkte: **PostgreSQL** (siehe [Failover und Replica](/postgresql#failover-und-replica) und [unten](#postgresql)) und **Redis**. Fällt Redis aus, arbeiten alle weiter, nur Live-Änderungen zwischen den Instanzen kommen verzögert an. Setze dafür `FLOWPLAN_READY_REQUIRE=database,objectStorage` – sonst meldet sich jede Instanz „nicht bereit“, und der Load Balancer hat kein Ziel mehr.
+Bleiben zwei einzelne Punkte: **PostgreSQL** (siehe [Failover und Replica](/postgresql#failover-und-replica)) und **Redis**. Fällt Redis aus, arbeiten alle weiter, nur Live-Änderungen zwischen den Instanzen kommen verzögert an. Setze dafür `FLOWPLAN_READY_REQUIRE=database,objectStorage` – sonst meldet sich jede Instanz „nicht bereit“, und der Load Balancer hat kein Ziel mehr.
 
 ### Updates ohne Unterbrechung
 
 Eine Instanz nach der anderen: stoppen, neues Image starten, warten, bis sie bereit ist, dann die nächste. Auf `SIGTERM` meldet eine Instanz sofort `503` auf `/api/health/ready`, beantwortet offene Anfragen und gibt Live-Verbindungen und Leitung ab (`stop_grace_period: 30s`). Die neue Version ergänzt das Schema nur, alte Instanzen arbeiten damit weiter.
 
-Damit Browser die Versionen nicht mischen, trägt jedes Image eine **Deployment-ID** (`v<Version>-<Commit>`, beim Bauen fest). Die App fragt ihre Dateien mit `?dpl=<ID>` an, sodass Caches unterwegs nichts Altes liefern, und erreicht eine Seite der alten Version eine neue Instanz, lädt der Browser beim nächsten Seitenwechsel die ganze Seite neu. Fehlt einer Instanz trotzdem eine Datei der anderen Version, repariert Flowplans eigene Prüfung des Builds die Seite. Baust du das Image selbst, setzt du die ID mit `FLOWPLAN_DEPLOYMENT_ID` (`--build-arg FLOWPLAN_DEPLOYMENT_ID=…`) – gleich für alle Instanzen desselben Images – oder schaltest sie mit `off` ab. {since=0.10.0}
-
-## Beispiel: Hetzner Cloud
-
-Ein Cluster mit zwei Flowplan-Servern hinter dem **Hetzner Load Balancer**, Redis und PostgreSQL in einem privaten Netz und Dateien im **Hetzner Object Storage**. Die Dateien dazu liegen im Repository unter [`deploy/compose/hetzner`](https://github.com/yannicschuller/flowplan/tree/main/deploy/compose/hetzner). Namen, Tarife und Menüs ändern sich – maßgeblich ist die Hetzner Console.
-
-```text
-Internet ── HTTPS ──▶ Load Balancer (öffentliche IP, Zertifikat)
-                          │  privates Netz 10.0.0.0/16
-              ┌───────────┴───────────┐
-          app-1 :3000             app-2 :3000      Flowplan (FLOWPLAN_CLUSTER=1)
-              └─────┬───────────┬─────┘
-               redis :6379   postgres :5432        nur im privaten Netz
-              Object Storage (S3, über HTTPS)
-```
-
-### Server und Netz
-
-Alle Server am selben Standort (etwa Falkenstein, `fsn1`), mit Ubuntu 24.04 und deinem SSH-Schlüssel.
-
-| Server | Größe | Hinweis |
-| --- | --- | --- |
-| `app-1`, `app-2` | je 2 vCPU, 4 GB RAM (der kleinste Typ dieser Größe, Arm oder x86) | trägt je etwa 25–30 aktive Personen; für mehr Personen weitere App-Server |
-| `redis` | der kleinste Typ | speichert nichts dauerhaft |
-| `postgres` | 2 vCPU, 4 GB RAM; ab etwa 60 aktiven Personen 4 vCPU, 8 GB, gern mit dedizierten vCPU | oder eine der Varianten [unten](#postgresql) |
-
-- **Netzwerk:** unter **Networks** ein privates Netz (etwa `10.0.0.0/16`) anlegen und alle Server sowie den Load Balancer anhängen. Flowplan, Redis und PostgreSQL lauschen nur auf ihrer privaten Adresse.
-- **Platzierungsgruppe:** `app-1` und `app-2` in eine **Placement Group** vom Typ *spread*, damit sie nicht auf demselben physischen Host laufen.
-- **Firewall:** eine **Cloud Firewall** für alle Server: eingehend nur TCP 22 von deiner Adresse. Die App-Server brauchen keine öffentlichen Ports – der Load Balancer erreicht sie über das private Netz. Die Cloud Firewall wirkt nur auf die öffentliche Schnittstelle; schütze Redis und PostgreSQL deshalb zusätzlich mit Passwort und binde sie an die private Adresse (Docker umgeht `ufw`).
-
-### Object Storage
-
-Unter **Object Storage** einen privaten Bucket am selben Standort anlegen und unter **S3-Zugangsdaten** einen Schlüssel erzeugen (das Secret steht nur einmal da). Endpoint und Region folgen dem Standort, etwa `S3_ENDPOINT=https://fsn1.your-objectstorage.com` und `S3_REGION=fsn1` – nimm den Endpoint, den die Console bei deinem Bucket zeigt. Mit `FLOWPLAN_ENCRYPTION_KEY` liegen Dateien und Sicherungen dort verschlüsselt.
-
-### PostgreSQL
-
-| Variante | Ausfall des Datenbankservers | Aufwand |
-| --- | --- | --- |
-| **Ein PostgreSQL-Server mit Sicherungen** (`postgres.yaml` im Beispiel) | Flowplan steht, bis der Server wieder läuft oder aus der Sicherung neu aufgesetzt ist | gering: ein Server, Sicherungen wie unten |
-| **Patroni auf drei kleinen Servern** mit etcd, HAProxy lokal auf jedem App-Server | ein anderer Server übernimmt in Sekunden | hoch: Patroni, etcd und HAProxy betreiben und überwachen |
-| **Verwalteter Dienst** eines Anbieters mit Rechenzentrum in der Nähe | der Anbieter schaltet um | gering, aber die Datenbank liegt außerhalb des privaten Netzes: nur mit TLS (`sslmode=require`) und Zugriff nur von den Adressen deiner Server |
-
-Hat Hetzner an deinem Standort keinen verwalteten PostgreSQL-Dienst, nimm einen Anbieter in der Nähe – jede Abfrage geht über diese Strecke. Wie Flowplan mit einem Failover umgeht und welche Adresse in `DATABASE_URL` gehört, steht unter [Failover und Replica](/postgresql#failover-und-replica). Mit Patroni zeigt `DATABASE_URL` auf `127.0.0.1:5000`, wo HAProxy nur den Primärserver anbietet.
-
-### Redis
-
-Ein kleiner Server mit `redis.yaml` aus dem Beispiel: Passwort, keine Speicherung, nur auf der privaten Adresse. Ein verwalteter Redis mit fester Adresse geht auch (`rediss://` mit TLS); Redis Sentinel und Redis Cluster nicht. Mit `FLOWPLAN_READY_REQUIRE=database,objectStorage` (so in der `.env.example`) bleibt Flowplan bereit, wenn Redis kurz fehlt.
-
-### Load Balancer
-
-Unter **Load Balancers** einen Load Balancer am selben Standort anlegen (der kleinste Typ reicht) und an das private Netz hängen:
-
-| Einstellung | Wert |
-| --- | --- |
-| Ziele | `app-1` und `app-2`, über das **private Netz** |
-| Dienst | **HTTPS**, Port 443 → Zielport 3000; Zertifikat von Hetzner verwaltet (Let's Encrypt, dafür muss die DNS-Zone bei Hetzner liegen) oder ein eigenes hochgeladen |
-| HTTP → HTTPS | **Umleitung einschalten** |
-| Health-Check | HTTP, Port 3000, Pfad `/api/health/ready`, alle 5–10 Sekunden, Zeitlimit 5 Sekunden, Antwort `200` |
-| Sticky Sessions | **aus** – nicht nötig |
-| Proxy Protocol | aus |
-| Algorithmus | Round Robin oder Least Connections |
-
-Der Load Balancer setzt `X-Forwarded-For`; deshalb steht in der `.env` `FLOWPLAN_TRUSTED_PROXIES=1`. Die Live-Verbindungen sind Server-Sent Events: Der Load Balancer muss sie ungepuffert durchreichen, Flowplan schickt regelmäßig ein Lebenszeichen, damit sie nicht wegen Stille geschlossen werden. Prüfe nach dem Einrichten, dass Änderungen einer zweiten Person sofort erscheinen und ein großer Import (bis 100 MB) durchgeht. Zum Schluss A- und AAAA-Eintrag deiner Domain auf die Adressen des Load Balancers stellen.
-
-### App-Server einrichten
-
-::: steps
-
-1. Docker nach der [offiziellen Anleitung](https://docs.docker.com/engine/install/ubuntu/) installieren.
-2. Die Beispieldateien holen: `git clone https://github.com/yannicschuller/flowplan.git` und den Inhalt von `deploy/compose/hetzner` nach `/opt/flowplan` kopieren.
-3. Die Schlüssel **einmal** erzeugen – `openssl rand -base64 32` für `FLOWPLAN_ENCRYPTION_KEY`, `npx web-push generate-vapid-keys` für die Push-Schlüssel – und eine Kopie getrennt von den Sicherungen aufbewahren.
-4. `cp .env.example .env` und ausfüllen: Domain, Datenbank, Redis, Bucket, Schlüssel, Setup-Token. Die `.env` ist auf beiden App-Servern gleich, bis auf `PRIVATE_IP` und `FLOWPLAN_INSTANCE_ID`.
-5. `docker compose up -d` erst auf `app-1`, wenn er bereit ist auf `app-2`; dann über `https://<Domain>/register?setup=<Token>` das erste Konto anlegen.
-
-:::
-
-### Sicherungen
-
-- **Geplante Sicherung** unter **Einstellungen → Instanz → Speicher & Sicherung** einschalten: Die leitende Instanz schreibt täglich (oder stündlich) ein `pg_dump`-Archiv in den Bucket unter `<Präfix>/backups/`, mit `FLOWPLAN_ENCRYPTION_KEY` verschlüsselt ([Sicherungen mit pg_dump](/postgresql#sicherungen-mit-pg-dump)).
-- **Eine zweite Kopie außerhalb des Buckets**, etwa per [SFTP](/storage-and-backups#sicherung-per-sftp) auf eine Hetzner Storage Box – ein Fehler im Bucket trifft dann nicht beides.
-- **Den Datenbankserver** zusätzlich mit den Backups von Hetzner (Abbilder der Platte); mit Patroni oder für Wiederherstellung auf jeden Zeitpunkt WAL-Archivierung (etwa pgBackRest) in einen eigenen Bucket.
-- Die App-Server halten nichts, was nicht im Bucket oder in der Datenbank steht – ein neuer Server mit derselben `.env` ersetzt einen alten.
-
-### Updates
-
-::: steps
-
-1. Die Versionshinweise lesen und in der `.env` auf beiden Servern `FLOWPLAN_VERSION` auf die neue Version setzen.
-2. Auf `app-1`: `docker compose pull && docker compose up -d`. Die alte Instanz meldet `503`, der Load Balancer nimmt sie heraus, die neue bringt das Schema auf ihren Stand.
-3. Warten, bis der Load Balancer `app-1` wieder als gesund zeigt (oder `curl http://<private IP>:3000/api/health/ready`).
-4. Dasselbe auf `app-2`.
-
-:::
-
-Wer ganz sicher gehen will, nimmt den Server vor Schritt 2 im Load Balancer als Ziel heraus und danach wieder hinein. Die [Deployment-ID](#updates-ohne-unterbrechung) sorgt dafür, dass Browser in der Zwischenzeit nicht beide Versionen mischen.
+Damit Browser die Versionen nicht mischen, trägt jedes Image eine **Deployment-ID** (`v<Version>-<Commit>`, beim Bauen fest). Die App fragt ihre Dateien mit `?dpl=<ID>` an, sodass Caches unterwegs nichts Altes liefern, und erreicht eine Seite der alten Version eine neue Instanz, lädt der Browser beim nächsten Seitenwechsel die ganze Seite neu. Fehlt einer Instanz trotzdem eine Datei der anderen Version, repariert Flowplans eigene Prüfung des Builds die Seite. {since=0.10.0}
 
 ## Weiter
 

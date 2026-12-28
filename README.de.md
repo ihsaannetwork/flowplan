@@ -11,12 +11,11 @@
 
 🇩🇪 **Deutsch** · 🇬🇧 [English](README.md)
 
-**Open-Source-Alternative zu Notion und Confluence** – Dokumente, Datenbanken, Whiteboards und ein tägliches Journal für Teams, selbst gehostet in einem Container oder gehostet in Deutschland.
+**Open-Source-Alternative zu Notion und Confluence** – Dokumente, Datenbanken, Whiteboards und ein tägliches Journal für Teams, selbst gehostet oder gehostet in Deutschland.
 
 ### [Demo](https://flowplan.org/de/demo) · [Doku](https://docs.flowplan.org/de) · [Installieren](https://docs.flowplan.org/de/installation)
 
 [![CI](https://github.com/yannicschuller/flowplan/actions/workflows/ci.yml/badge.svg)](https://github.com/yannicschuller/flowplan/actions/workflows/ci.yml)
-[![Docker-Image](https://github.com/yannicschuller/flowplan/actions/workflows/docker.yml/badge.svg)](https://github.com/yannicschuller/flowplan/pkgs/container/flowplan)
 [![Release](https://img.shields.io/github/v/release/yannicschuller/flowplan?color=3b3fd8)](https://github.com/yannicschuller/flowplan/releases)
 [![Status](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fyannicschuller%2Fflowplan-status%2Fstatus-data%2Fbadge.json&cacheSeconds=300)](https://status.flowplan.org)
 [![Lizenz: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-3b3fd8.svg)](LICENSE)
@@ -35,6 +34,8 @@
 
 </div>
 
+> **Dieser Fork betreibt Flowplan auf Cloudflare Workers für IHSAAN** – PostgreSQL über Hyperdrive und Anhänge in R2, gebaut mit OpenNext. Stand, Grenzen, aufgeschobene Funktionen und die Bereitstellungsbefehle stehen in [docs/cloudflare-workers.md](docs/cloudflare-workers.md); [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md) beschreibt die Codebasis. Die bereitgestellte IHSAAN-Instanz ist noch ein Testbetrieb (noch keine Sicherungen). Dieser Fork baut kein Docker-Image: Das veröffentlichte Image (`ghcr.io/yannicschuller/flowplan`) kommt von Flowplan upstream und bleibt über das Helm-Chart und die Ein-Klick-Bereitstellungen unten nutzbar.
+
 ## Inhalt
 
 - [Auf einen Blick](#auf-einen-blick)
@@ -51,7 +52,7 @@
 
 - **Alles in einem Seitenbaum** – Dokumente, Datenbanken mit 13 Ansichten, Whiteboards, Notizbücher für Handschrift, ein tägliches Journal, Projekte mit Tickets und Sprints, Umfragen, Workflows, Lernkarten, Chat, Anrufe und Besprechungen.
 - **Komplett Open Source** unter der AGPL-3.0 – keine geschlossene Enterprise-Version, keine Funktionen hinter einem Lizenzschlüssel.
-- **Ein Container mit SQLite** – nichts weiter zu betreiben, kein externer Suchdienst. Für größere Teams optional [PostgreSQL](https://docs.flowplan.org/de/postgresql) und ein [Cluster](https://docs.flowplan.org/de/cluster) aus mehreren Instanzen. Oder gehostet in Deutschland auf [app.flowplan.org](https://app.flowplan.org).
+- **Ein Server mit SQLite** – nichts weiter zu betreiben, kein externer Suchdienst. In diesem Fork stattdessen: Cloudflare Workers mit PostgreSQL (Hyperdrive) und R2 – ganz ohne Container. Für größere Teams optional [PostgreSQL](https://docs.flowplan.org/de/postgresql) und ein [Cluster](https://docs.flowplan.org/de/cluster) aus mehreren Instanzen. Oder gehostet in Deutschland auf [app.flowplan.org](https://app.flowplan.org).
 - **Optionale KI** – standardmäßig aus; Admins schalten sie pro Funktion und Person ein, komplett lokal mit [Ollama](https://ollama.com) oder mit Schlüssel für OpenAI, Anthropic, Gemini oder jeden OpenAI-kompatiblen Dienst. Du bestimmst, welche Seiten sie lesen darf.
 - **Datenschutz von Grund auf** – kein Tracking, Rechte bis auf den einzelnen Eintrag, Zwei-Faktor-Anmeldung, Verschlüsselung von Dateien und Sicherungen mit eigenem Schlüssel.
 - **Deine Daten bleiben mitnehmbar** – Markdown mit Frontmatter, CSV und ZIP, geplante Exporte nach S3 oder Git, Import aus Notion, Confluence, AFFiNE, AppFlowy, Obsidian, Jira und Trello.
@@ -60,13 +61,13 @@ Die Oberfläche gibt es auf Deutsch, Englisch, Spanisch, Französisch, Hindi, Po
 
 ## Schnellstart
 
-Probier Flowplan mit einem einzigen Befehl auf deinem Rechner aus:
+Probier das veröffentlichte Image von Flowplan upstream mit einem einzigen Befehl auf deinem Rechner aus:
 
 ```sh
 docker run -d --name flowplan -p 3000:3000 -v flowplan:/app/data -e APP_URL=http://localhost:3000 ghcr.io/yannicschuller/flowplan:latest
 ```
 
-Öffne <http://localhost:3000> und wähle **Konto erstellen** – das erste Konto verwaltet die Instanz. `APP_URL` muss genau die Adresse sein, die du im Browser eintippst: Soll Flowplan von anderen Geräten oder unter einer Domain erreichbar sein, passt du sie an (zum Beispiel `-e APP_URL=https://flowplan.example.com`) und stellst einen Reverse Proxy mit HTTPS davor. Alle Daten liegen im Volume `flowplan`.
+Öffne <http://localhost:3000> und wähle **Konto erstellen** – das erste Konto verwaltet die Instanz. `APP_URL` muss genau die Adresse sein, die du im Browser eintippst: Soll Flowplan von anderen Geräten oder unter einer Domain erreichbar sein, passt du sie an (zum Beispiel `-e APP_URL=https://flowplan.example.com`) und stellst einen Reverse Proxy mit HTTPS davor. Alle Daten liegen im Volume `flowplan`. Ohne Docker läuft derselbe Standalone-Build mit Node.js (`npm ci`, `npm run build`, `npm start` – siehe [Entwicklung](#entwicklung)); die eigene Bereitstellung dieses Forks ist der oben beschriebene Workers-Build.
 
 <details>
 <summary><b>Docker Compose für einen Server</b> – Volume, <code>APP_URL</code> und optional S3</summary>
@@ -102,11 +103,11 @@ volumes:
 
 </details>
 
-Im Repository liegt außerdem eine fertige [`compose.yaml`](compose.yaml) mit Beispielkonfiguration:
+Es gibt außerdem eine fertige [`compose.yaml`](https://flowplan.org/compose.yaml) mit Beispielkonfiguration:
 
 ```sh
-curl -O https://raw.githubusercontent.com/yannicschuller/flowplan/main/compose.yaml
-curl -o .env https://raw.githubusercontent.com/yannicschuller/flowplan/main/.env.example
+curl -O https://flowplan.org/compose.yaml
+curl -o .env https://flowplan.org/env.example
 # .env anpassen: mindestens APP_URL (optional OIDC_* und SMTP_*)
 docker compose up -d
 ```
@@ -117,9 +118,9 @@ docker compose up -d
 - **Kubernetes:** das Helm-Chart, mit jedem Release (ab 0.15.0) veröffentlicht als `oci://ghcr.io/yannicschuller/charts/flowplan`: `helm upgrade --install flowplan oci://ghcr.io/yannicschuller/charts/flowplan --version <version>`. Quellen und Werte in [`deploy/helm/flowplan`](deploy/helm/flowplan/README.md) (ein Pod mit Volume, wie SQLite es braucht; mehrere Pods im [Cluster-Modus](https://docs.flowplan.org/de/cluster#kubernetes-helm)).
 - **Single Sign-on:** beim OIDC-Anbieter einen vertraulichen Web-Client mit der Weiterleitungsadresse `https://<deine-domain>/api/auth/callback` anlegen ([Anmeldung](https://docs.flowplan.org/de/sign-in)).
 
-- **Größere Teams:** Statt SQLite kann Flowplan [PostgreSQL](https://docs.flowplan.org/de/postgresql) nutzen (mit `pgvector` für die semantische Suche) – und mit PostgreSQL, Redis und S3 mehrere Instanzen hinter einem Load Balancer im [Cluster-Modus](https://docs.flowplan.org/de/cluster). Eine bestehende Instanz [wechselt zwischen SQLite und PostgreSQL](https://docs.flowplan.org/de/database-migration) in beide Richtungen; welcher Aufbau zu wie vielen Personen passt, steht unter [Dimensionierung](https://docs.flowplan.org/de/sizing). Für **Hochverfügbarkeit** laufen zwei Server aktiv/passiv oder mehrere Instanzen im Cluster-Modus hinter einem Load Balancer – [Hochverfügbarkeit](https://docs.flowplan.org/de/high-availability) beschreibt beides, mit einem vollständigen Beispiel für Hetzner in [`deploy/compose/hetzner`](deploy/compose/hetzner).
+- **Größere Teams:** Statt SQLite kann Flowplan [PostgreSQL](https://docs.flowplan.org/de/postgresql) nutzen (mit `pgvector` für die semantische Suche) – und mit PostgreSQL, Redis und S3 mehrere Instanzen hinter einem Load Balancer im [Cluster-Modus](https://docs.flowplan.org/de/cluster). Eine bestehende Instanz [wechselt zwischen SQLite und PostgreSQL](https://docs.flowplan.org/de/database-migration) in beide Richtungen; welcher Aufbau zu wie vielen Personen passt, steht unter [Dimensionierung](https://docs.flowplan.org/de/sizing). Für **Hochverfügbarkeit** laufen zwei Server aktiv/passiv oder mehrere Instanzen im Cluster-Modus hinter einem Load Balancer – [Hochverfügbarkeit](https://docs.flowplan.org/de/high-availability) beschreibt beides.
 
-Alle Daten liegen im Volume unter `/app/data`. Mit SQLite läuft pro Datenverzeichnis **genau ein** Container.
+Mit dem veröffentlichten Image liegen alle Daten im Volume unter `/app/data`; mit SQLite läuft pro Datenverzeichnis **genau ein** Container. Auf Cloudflare Workers in diesem Fork liegen die Daten stattdessen in PostgreSQL und R2.
 
 <details>
 <summary><b>Images und automatisches Ausrollen</b></summary>
@@ -132,7 +133,7 @@ ghcr.io/yannicschuller/flowplan:1.2.3      # ein festes Release (auch :1.2 und :
 ghcr.io/yannicschuller/flowplan:beta       # der aktuelle Entwicklungsstand, nicht für den Betrieb
 ```
 
-Images entstehen bei einem Release, `:beta` außerdem bis zu dreimal am Tag (8, 13 und 21 Uhr Berliner Zeit), wenn sich `main` geändert hat und die Prüfungen grün sind. Von Hand: **Actions → Docker image → Run workflow** baut `:beta` aus dem gewählten Branch (mit einer Version baut es stattdessen dieses Release neu). Zwei Coolify-Ressourcen können den Images automatisch folgen, über die Secrets der Umgebung `production` und `COOLIFY_TOKEN` (API-Token mit Deploy-Recht): eine Beta-Instanz mit dem `:beta`-Image (`COOLIFY_BETA_WEBHOOK`, ihr Deploy-Webhook) wird bei jedem Beta-Build ausgerollt, eine Produktiv-Instanz mit `:latest` (`COOLIFY_WEBHOOK`) bei jedem Release. Ein Release, das neuer als das aktuelle `:beta` ist, wird auch `:beta`; die Beta-Instanz nimmt es beim nächsten Ausrollen. Siehe [Coolify und Reverse Proxys](https://docs.flowplan.org/de/coolify-and-proxy).
+Die Images werden von Flowplan upstream mit jedem Release veröffentlicht; dieser Fork baut kein eigenes Image. Eine Coolify-Ressource kann einem Image automatisch folgen, über die Secrets der Umgebung `production` und `COOLIFY_TOKEN` (API-Token mit Deploy-Recht): eine Produktiv-Instanz mit `:latest` (`COOLIFY_WEBHOOK`) wird bei jedem Release ausgerollt. Siehe [Coolify und Reverse Proxys](https://docs.flowplan.org/de/coolify-and-proxy).
 
 </details>
 
@@ -140,7 +141,7 @@ Mehr in der Dokumentation: [Installation](https://docs.flowplan.org/de/installat
 
 ## Bereitstellen
 
-Mit einem Klick zur laufenden Instanz unter eigener Adresse – oder mit einem Befehl auf jedem Server:
+Mit einem Klick zur laufenden Instanz unter eigener Adresse – mit dem von upstream veröffentlichten Image – oder mit einem Befehl auf jedem Server. Dieser Fork selbst stellt auf Cloudflare Workers bereit (siehe der Hinweis oben):
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/yannicschuller/flowplan)
 [![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/yannicschuller/flowplan/tree/main)
@@ -176,7 +177,7 @@ Schritt für Schritt: [Mit einem Klick bereitstellen](https://docs.flowplan.org/
   <tr>
     <td valign="top">📱 <b><a href="https://docs.flowplan.org/de/offline-and-apps">Apps</a></b><br>Eine installierbare Web-App, die offline funktioniert, Desktop-Apps und Apps für iPhone, iPad und Android.</td>
     <td valign="top">🔐 <b><a href="https://docs.flowplan.org/de/sign-in">Sicherheit</a></b><br>SSO mit OIDC, LDAP und SCIM, Zwei-Faktor-Anmeldung, Passkeys und <a href="https://docs.flowplan.org/de/encrypted-spaces">Ende-zu-Ende-verschlüsselte Bereiche</a>.</td>
-    <td valign="top">💾 <b><a href="https://docs.flowplan.org/de/storage-and-backups">Selbst hosten und sichern</a></b><br>Ein Container mit SQLite oder PostgreSQL und ein Cluster, laufende Sicherung nach S3 mit Litestream, geplante verschlüsselte Sicherungen, ein Helm-Chart.</td>
+    <td valign="top">💾 <b><a href="https://docs.flowplan.org/de/storage-and-backups">Selbst hosten und sichern</a></b><br>Ein Server mit SQLite oder PostgreSQL und ein Cluster, laufende Sicherung nach S3 mit Litestream, geplante verschlüsselte Sicherungen, ein Helm-Chart.</td>
   </tr>
   <tr>
     <td valign="top">🧱 <b><a href="https://docs.flowplan.org/de/flowlets">Flowlets</a></b><br>Eigene Blöcke als kleine, abgeschottete Apps: im eingebauten Editor mit Live-Vorschau schreiben, ihre Rechte freigeben oder signierte aus dem Marketplace übernehmen.</td>
@@ -447,14 +448,14 @@ Gleichzeitig bearbeiten mit Live-Cursorn (Yjs/CRDT), Kommentare und Textkommenta
   <img src=".github/assets/readme/architecture-de-light.png" alt="Architektur: Clients erreichen den Flowplan-Container über einen Reverse Proxy; SQLite und Uploads, optional nach S3 gesichert; optional OIDC/LDAP, SMTP, KI-Anbieter und Push-Relay" width="100%">
 </picture>
 
-Gestrichelte Linien sind optional. Alles, was Flowplan speichert, liegt in einem Datenverzeichnis (`/app/data`): die SQLite-Datenbank, Uploads und Schlüssel. Mit [PostgreSQL](https://docs.flowplan.org/de/postgresql) wandert die Datenbank dorthin; im [Cluster-Modus](https://docs.flowplan.org/de/cluster) teilen sich mehrere Instanzen PostgreSQL, Redis und S3. Das [Push-Relay](https://github.com/yannicschuller/flowplan-push) trägt nur Benachrichtigungen an die mobilen Apps aus und sieht dabei nur Chiffretext.
+Gestrichelte Linien sind optional. Alles, was Flowplan speichert, liegt in einem Datenverzeichnis (`/app/data`): die SQLite-Datenbank, Uploads und Schlüssel. Auf Cloudflare Workers in diesem Fork ist die Datenbank PostgreSQL und die Dateien liegen stattdessen in R2. Mit [PostgreSQL](https://docs.flowplan.org/de/postgresql) wandert die Datenbank dorthin; im [Cluster-Modus](https://docs.flowplan.org/de/cluster) teilen sich mehrere Instanzen PostgreSQL, Redis und S3. Das [Push-Relay](https://github.com/yannicschuller/flowplan-push) trägt nur Benachrichtigungen an die mobilen Apps aus und sieht dabei nur Chiffretext.
 
 ### Systemanforderungen
 
 | | |
 | --- | --- |
 | **Arbeitsspeicher und CPU** | Für ein kleines Team sind die Vorgaben des Helm-Charts ein guter Anhaltspunkt: 256 MB RAM angefordert, bis zu 1 GB, ein Bruchteil einer CPU. Texterkennung für gescannte PDFs und große Importe brauchen kurz mehr CPU. |
-| **Plattformen** | Docker-Images für `linux/amd64` und `linux/arm64`; Kubernetes mit dem [Helm-Chart](deploy/helm/flowplan/README.md) |
+| **Plattformen** | Veröffentlichte Docker-Images für `linux/amd64` und `linux/arm64` (von upstream – dieser Fork baut keine); Cloudflare Workers in diesem Fork ([docs/cloudflare-workers.md](docs/cloudflare-workers.md)); Kubernetes mit dem [Helm-Chart](deploy/helm/flowplan/README.md) |
 | **Speicher** | Ein dauerhaftes Volume (Block- oder lokaler Speicher, kein NFS – SQLite), optional S3-kompatibler Speicher |
 | **Datenbank** | SQLite im Container; optional PostgreSQL 16 oder neuer ([PostgreSQL](https://docs.flowplan.org/de/postgresql)) |
 | **Personen** | Ein Container mit SQLite trägt etwa 20 gleichzeitig arbeitende Personen, mit PostgreSQL etwa 30; darüber kommen Instanzen im Cluster-Modus dazu ([Dimensionierung](https://docs.flowplan.org/de/sizing)) |
@@ -506,7 +507,7 @@ Sicherheitslücken bitte vertraulich melden – wie, was dazugehört und welche 
 - Prometheus-Metriken und Health-Endpunkt; **Einstellungen → Über Flowplan** zeigt laufende Version, Commit und Build-Datum und meldet Admins eine neuere Version
 - Eine ganze Instanz auf einen anderen Server umziehen unter **Einstellungen → Instanz → Speicher & Sicherung**: Der neue Server holt Datenbank, Dateien und Schlüssel direkt vom alten, mit kurzer Schlusssynchronisierung im Nur-Lesen-Modus
 - `FLOWPLAN_SOURCE_URL` lässt die Quellcode-Links auf deinen geänderten Code zeigen (AGPL §13); `FLOWPLAN_HIDE_SPONSOR=true` blendet die Sponsoring-Karte auf der Seite „Über Flowplan“ aus; **Für Bug-Report kopieren** dort fasst Version, Build und Gerät (für Admins auch Node.js, Datenbank, Speicher und die Installationsart, `FLOWPLAN_INSTALL_METHOD`) in einer Zeile zusammen
-- Docker-Image für `amd64` und `arm64`, ein **Helm-Chart** für Kubernetes als OCI-Paket (`oci://ghcr.io/yannicschuller/charts/flowplan`)
+- Veröffentlichtes Docker-Image für `amd64` und `arm64` (von upstream), ein **Helm-Chart** für Kubernetes als OCI-Paket (`oci://ghcr.io/yannicschuller/charts/flowplan`) und ein **Cloudflare-Workers**-Build in diesem Fork
 
 </details>
 
@@ -576,7 +577,7 @@ Ja: OpenID Connect (Keycloak, Authentik, Zitadel, Entra ID …) mit Gruppen, die
 
 ## Entwicklung
 
-Node.js 24 oder neuer (Docker-Image und CI nutzen Node 26).
+Node.js 24 oder neuer (CI und das veröffentlichte Image nutzen Node 26).
 
 ```sh
 npm ci
@@ -594,11 +595,11 @@ Im Entwicklungsmodus gibt es zusätzlich **Lokalen Arbeitsbereich öffnen**, ein
 | `npm test` | Kerntests (Node-Testrunner, temporäre Datenverzeichnisse, die danach entfernt werden) |
 | `npm run test:e2e` | Browsertests (Playwright, Desktop und Handy); einen Server mit eigenem `FLOWPLAN_DATA_DIR` starten und `TEST_BASE_URL` setzen |
 | `npm run build:e2e` | Produktions-Build für die Browsertests in `.next-e2e` (sein Server nimmt die Demo-Anmeldung an; nie in einem Image). Danach startet `TEST_SERVERS=3 FLOWPLAN_DATA_DIR=/tmp/flowplan-inline-e2e.local npm run test:e2e` drei Server davon, einen pro Worker |
-| `npm run check:standalone` | Startet den Standalone-Build wie im Container und prüft Health, Persistenz und Wiederherstellung |
+| `npm run check:standalone` | Startet den Standalone-Build wie im veröffentlichten Image und prüft Health, Persistenz und Wiederherstellung |
 | `npm run quality` | Budgets für Barrierefreiheit und Leistung am Produktions-Build: Anmeldung und ein Arbeitsbereich mit Beispielinhalten bei 1280 und 390 px – keine ernsten axe-Befunde, nichts Fokussierbares in `aria-hidden`, kein waagerechtes Scrollen, JavaScript (gzip) und LCP im Budget |
 | `npm run test:visual` | Bildschirmfotos wichtiger Ansichten gegen die Vorlagen in `tests/visual/__screenshots__` (`npm run test:visual:update` schreibt neue); nicht Teil von `npm test` |
 
-Stack: Next.js 16 (App Router), React 19, TypeScript, SQLite (`node:sqlite`) oder PostgreSQL (`pg`), TipTap/ProseMirror mit Yjs, Zod und Playwright. Der Inhalt der Dokumentation liegt in `docs/` dieses Repositorys und ändert sich zusammen mit dem Code; ihre Website ist [flowplan-docs](https://github.com/yannicschuller/flowplan-docs) (docs.flowplan.org), die Website in [flowplan-website](https://github.com/yannicschuller/flowplan-website) (flowplan.org), die Desktop-Apps in [flowplan-desktop](https://github.com/yannicschuller/flowplan-desktop); dieses Repository enthält die App, das Helm-Chart (`deploy/helm`) und den n8n-Knoten (`integrations/n8n`).
+Stack: Next.js 16 (App Router), React 19, TypeScript, SQLite (`node:sqlite`) oder PostgreSQL (`pg`), TipTap/ProseMirror mit Yjs, Zod und Playwright. Der Inhalt der Dokumentation liegt in `docs/` dieses Repositorys und ändert sich zusammen mit dem Code; ihre Website ist [flowplan-docs](https://github.com/yannicschuller/flowplan-docs) (docs.flowplan.org), die Website in [flowplan-website](https://github.com/yannicschuller/flowplan-website) (flowplan.org), die Desktop-Apps in [flowplan-desktop](https://github.com/yannicschuller/flowplan-desktop); dieses Repository enthält die App, das Helm-Chart (`deploy/helm`) und den n8n-Knoten (`integrations/n8n`). Neu in der Codebasis? [docs/CODEBASE_MAP.md](docs/CODEBASE_MAP.md) beschreibt sie; der Workers-Build, seine Gates und seine Grenzen stehen in [docs/cloudflare-workers.md](docs/cloudflare-workers.md).
 
 ## Community
 

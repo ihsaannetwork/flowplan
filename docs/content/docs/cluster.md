@@ -62,30 +62,9 @@ Jede Instanz bringt das Datenbankschema beim Start selbst auf ihren Stand (unter
 DATABASE_URL=postgres://… node /app/scripts/db-schema.mjs
 ```
 
-Das Docker-Compose-Beispiel und das Helm-Chart machen es so. Die Instanzen prüfen das Schema beim Start trotzdem noch einmal unter derselben Sperre (dann ist nichts zu tun) und sind erst bereit, wenn es aktuell ist; `FLOWPLAN_PG_SCHEMA_AUTO=off` überlässt es allein dem eigenen Schritt. {since=0.10.0} Das Schema wird nur ergänzt, nie verkleinert: Während eines Rolling Updates laufen alte und neue Instanzen nebeneinander.
+Das Helm-Chart macht es so. Die Instanzen prüfen das Schema beim Start trotzdem noch einmal unter derselben Sperre (dann ist nichts zu tun) und sind erst bereit, wenn es aktuell ist; `FLOWPLAN_PG_SCHEMA_AUTO=off` überlässt es allein dem eigenen Schritt. {since=0.10.0} Das Schema wird nur ergänzt, nie verkleinert: Während eines Rolling Updates laufen alte und neue Instanzen nebeneinander.
 
 Damit Browser dabei keine Versionen mischen, trägt jedes Image eine [Deployment-ID](/high-availability#updates-ohne-unterbrechung). {since=0.10.0}
-
-## Docker Compose
-
-Ein vollständiges Beispiel liegt unter [`deploy/compose/cluster`](https://github.com/yannicschuller/flowplan/tree/main/deploy/compose/cluster): PostgreSQL 16, Redis 7 mit Passwort und ohne Speicherung, MinIO als S3 samt Bucket-Anlage, der Schema-Schritt, zwei Flowplan-Instanzen und Caddy als Load Balancer. Es ist zum Ausprobieren auf einem Host gedacht und ein Ausgangspunkt; für den Betrieb gehören Datenbank, Redis und Speicher auf eigene, gesicherte Dienste.
-
-```bash
-git clone https://github.com/yannicschuller/flowplan.git
-cd flowplan/deploy/compose/cluster
-cp .env.example .env    # jeden Wert „change-me“ ersetzen
-docker compose up -d
-```
-
-Darin:
-
-- `.env` enthält `APP_URL` und die Passwörter für PostgreSQL (`POSTGRES_PASSWORD` und `POSTGRES_ADMIN_PASSWORD`), Redis und MinIO – nur Platzhalter, die du ersetzt. Pflicht sind außerdem `FLOWPLAN_SETUP_TOKEN` (`openssl rand -hex 24`) {since=0.16.0}, `FLOWPLAN_ENCRYPTION_KEY`, `WEB_PUSH_PUBLIC_KEY` und `WEB_PUSH_PRIVATE_KEY` – in der `.env.example` leer; ohne sie bricht `docker compose up` mit einem Hinweis ab (siehe [Voraussetzungen](#voraussetzungen)).
-- Der Dienst `schema` läuft einmal vor den Instanzen (`node /app/scripts/db-schema.mjs`); die Instanzen haben `FLOWPLAN_PG_SCHEMA_AUTO=off`.
-- `flowplan-1` und `flowplan-2` haben je ein eigenes Volume als Zwischenspeicher, `FLOWPLAN_PG_POOL=20` und einen Healthcheck auf `/api/health/ready`. Mehr Instanzen: den Dienst `flowplan-2` kopieren und im `Caddyfile` ergänzen.
-- Caddy verteilt reihum auf bereite Instanzen (Health-Check auf `/api/health/ready`) und reicht Live-Verbindungen ungepuffert durch (`flush_interval -1`). Für HTTPS `:8080` im `Caddyfile` durch deinen Hostnamen ersetzen.
-- PostgreSQL läuft mit `max_connections=200`. Flowplan verbindet sich als Rolle `flowplan`, der die Datenbank gehört, die aber kein Superuser ist: `POSTGRES_PASSWORD` ist ihr Passwort, `POSTGRES_ADMIN_PASSWORD` das des Superusers `postgres` aus dem Image, nur für die Verwaltung. Beim ersten Start der Datenbank legt `postgres-init.sh` die Rolle an und installiert `pg_trgm` (und `pgvector`, wenn das Image es hat) in `flowplan_ext`. Ein Volume aus einer älteren Fassung des Beispiels behält seine Rollen – dort ist `flowplan` noch Superuser, bis du ihn [zurückstufst](/postgresql#rolle-ohne-superuser-rechte).
-
-Ein anderer Load Balancer (nginx, Traefik, HAProxy) braucht dasselbe: Health-Check auf `/api/health/ready`, keine Pufferung für Server-Sent Events (`/api/documents/live`, `/api/live` und die Cursor-Kanäle), lange Lese-Timeouts, Uploads bis 110 MB und `FLOWPLAN_TRUSTED_PROXIES` passend zur Zahl der Proxys.
 
 ## Kubernetes (Helm)
 

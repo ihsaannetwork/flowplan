@@ -38,7 +38,7 @@ git push -q origin HEAD:main && git push -q -f origin HEAD:<session-branch>
 
 ## 4. Build
 
-- `flowplan` changed → dispatch `docker.yml` on `main` **without** a version (→ `:beta`, deployed to Coolify by the workflow). One build at the end, not per commit.
+- `flowplan` changed → no image build in this fork (the published image comes from upstream; IHSAAN deploys to Cloudflare Workers, see `docs/cloudflare-workers.md`).
 - `flowplan-website` and `flowplan-docs` build their images on push by themselves.
 - `flowplan-app` / `flowplan-desktop`: no build here – that is `/app-release` or the desktop release (only on request).
 

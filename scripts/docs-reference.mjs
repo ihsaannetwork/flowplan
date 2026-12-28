@@ -7,9 +7,8 @@
 //   shortcuts  the default keyboard shortcuts (lib/keymap.ts, names from
 //              components/shortcut-labels.ts, keyboard-shortcuts.tsx)
 //   nodes      every workflow node type (lib/workflows/catalog.ts)
-//   env        every environment variable the server, its scripts and the
-//              image read (process.env.X, env.X, env: "X", $X in shell,
-//              .env.example, Dockerfile)
+//   env        every environment variable the server and its scripts read
+//              (process.env.X, env.X, env: "X", $X in shell, .env.example)
 //
 // The pages /slash-commands and /environment-variables are written from it
 // by the docs site (flowplan-docs); /keyboard-shortcuts and /workflow-nodes
@@ -260,7 +259,7 @@ function environment() {
     if (statSync(full).isFile()) return [dir];
     return readdirSync(full).flatMap((name) => (name === "node_modules" || name.startsWith(".") ? [] : walk(join(dir, name))));
   };
-  const files = ["lib", "app", "components", "instrumentation.ts", "proxy.ts", "server.ts", "scripts/production-server.mjs", "docker"]
+  const files = ["lib", "app", "components", "instrumentation.ts", "proxy.ts", "server.ts", "scripts/production-server.mjs"]
     .flatMap(walk)
     .filter((f) => /\.(ts|tsx|mjs|js|sh)$/.test(f) && !/\.test\.|\/tests?\//.test(f));
   for (const file of files) {
@@ -268,7 +267,6 @@ function environment() {
     for (const re of file.endsWith(".sh") ? shell : patterns) for (const m of text.matchAll(re)) add(m[1], file);
   }
   for (const m of read(".env.example").matchAll(/^#?\s*([A-Z][A-Z0-9_]+)=/gm)) add(m[1], ".env.example");
-  for (const m of read("Dockerfile").matchAll(/^\s*(?:ENV|ARG)\s+([A-Z][A-Z0-9_]+)/gm)) add(m[1], "Dockerfile");
   // Lowercase shell variables and proxies the system reads are not Flowplan's.
   for (const name of [...found.keys()]) if (!/_/.test(name) && !["PORT", "HOSTNAME", "PUID", "PGID", "INBOX"].includes(name)) found.delete(name);
   const variables = [...found.keys()].sort().map((name) => ({ name, read: [...found.get(name)].sort() }));

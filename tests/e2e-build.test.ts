@@ -1,7 +1,7 @@
-// The browser specs' build takes the demo sign-in (lib/e2e-build.ts); an
-// image must never be that build. The build itself is checked by
+// The browser specs' build takes the demo sign-in (lib/e2e-build.ts); a
+// published image must never be that build. The build itself is checked by
 // check:standalone (403 with both variables set at runtime, the constant
-// compiled in as ""); here the places that keep the switch out of images.
+// compiled in as ""); here the places that keep the switch out of releases.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -9,16 +9,8 @@ import { readFileSync } from "node:fs";
 
 const read = (file: string) => readFileSync(file, "utf8");
 
-test("the Dockerfile builds with FLOWPLAN_E2E_BUILD emptied and never takes it as an argument", () => {
-  const dockerfile = read("Dockerfile");
-  const builds = dockerfile.split("\n").filter((line) => /\bnpm run build\b/.test(line));
-  assert.ok(builds.length > 0);
-  for (const line of builds) assert.match(line, /\sFLOWPLAN_E2E_BUILD= npm run build\b/);
-  assert.doesNotMatch(dockerfile, /^\s*(ARG|ENV)\s+FLOWPLAN_E2E_/m);
-});
-
-test("the image and release workflows never mention the switch", () => {
-  for (const file of [".github/workflows/docker.yml", ".github/workflows/release.yml", "render.yaml", "compose.yaml"]) {
+test("the release workflow and deployment files never mention the switch", () => {
+  for (const file of [".github/workflows/release.yml", "render.yaml"]) {
     let text = "";
     try {
       text = read(file);

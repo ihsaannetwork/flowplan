@@ -1,4 +1,4 @@
-// A stuck Litestream replica (SQLite with S3, docker/entrypoint.sh). A
+// A stuck Litestream replica (SQLite with S3, the published image's entrypoint). A
 // corrupt L0 file in the bucket (<prefix>/db/0000/, typically left by two
 // containers replicating at once) makes every compaction to level 1 fail
 // ("compaction failed … file checksum mismatch", every 30 s). Litestream
@@ -80,7 +80,7 @@ const STATE_KEY = "litestreamReplica";
 
 export const autohealEnabled = (env: Record<string, string | undefined> = process.env) => env.FLOWPLAN_LITESTREAM_AUTOHEAL?.trim().toLowerCase() !== "off";
 
-// Where the replica lies in the bucket: <prefix>/db/ (docker/litestream.yml).
+// Where the replica lies in the bucket: <prefix>/db/.
 export function replicaPrefix(prefix: string) {
   return `${prefix ? `${prefix}/` : ""}db/`;
 }

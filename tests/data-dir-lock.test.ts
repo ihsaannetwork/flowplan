@@ -1,5 +1,5 @@
-// SQLite, two containers on one data folder (docker/entrypoint.sh): the one
-// waiting for the lock writes .flowplan-waiting, and Administration →
+// SQLite, two containers on one data folder: a start that waits for the
+// lock writes .flowplan-waiting, and Administration →
 // Überwachung shows it as a warning on both containers
 // (lib/cluster/data-dir-lock.ts, lib/cluster/system.ts) until the file goes
 // or is no longer rewritten. PostgreSQL has its own guard.
@@ -68,6 +68,4 @@ test("Überwachung shows it with the existing conflict warning and links the doc
   assert.match(warning, /s\.waitingContainer/);
   assert.match(warning, /className="mon-note warn" role="alert"/);
   assert.match(warning, /docs\("coolify-and-proxy", "sqlite-ohne-ueberlappung-ausrollen", "roll-out-sqlite-without-overlap"\)/);
-  // Same marker name in the entrypoint and the app.
-  assert.match(readFileSync("docker/entrypoint.sh", "utf8"), /WAITING="\$DATA\/\.flowplan-waiting"/);
 });

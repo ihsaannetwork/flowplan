@@ -11,7 +11,7 @@ Flowplan braucht vor sich nur einen HTTPS-Proxy. WebSockets sind nicht nötig: Z
 
 ::: steps
 
-1. **Neue Ressource → Docker Image** (oder **Dockerfile** aus dem Git-Repository) wählen.
+1. **Neue Ressource → Docker Image** (`ghcr.io/yannicschuller/flowplan:latest`, das von Flowplan upstream veröffentlichte Image) wählen.
 2. **Ports Exposes**: `3000`.
 3. Domain eintragen, z. B. `https://flowplan.example.com`. Coolify holt das Zertifikat über Traefik.
 4. **Persistent Storage**: Volume, Ziel `/app/data`.
@@ -88,13 +88,12 @@ Coolify beobachtet die Registry nicht selbst. Die Image-Workflows der Repositori
 1. In Coolify unter **Settings** den API-Zugriff einschalten (und ggf. die Adresse des CI-Runners erlauben).
 2. Unter **Keys & Tokens → API tokens** ein Token mit dem Recht *deploy* anlegen.
 3. In der Ressource unter **Webhooks** die *Deploy Webhook*-Adresse kopieren, z. B. `https://coolify.example.com/api/v1/deploy?uuid=…&force=false`.
-4. Im GitHub-Repository unter **Settings → Secrets and variables → Actions** die Secrets `COOLIFY_WEBHOOK` (die Adresse) und `COOLIFY_TOKEN` (das Token) anlegen. Für eine zweite Instanz des flowplan-Repositorys, die `:beta` folgt, deren Adresse als `COOLIFY_BETA_WEBHOOK` hinzufügen; `COOLIFY_WEBHOOK` ist dann die Instanz mit `:latest`.
+4. Im GitHub-Repository unter **Settings → Secrets and variables → Actions** die Secrets `COOLIFY_WEBHOOK` (die Adresse) und `COOLIFY_TOKEN` (das Token) anlegen.
 
 :::
 
 | Repository | Image in Coolify | Ausgerollt bei |
 | --- | --- | --- |
-| flowplan, Beta-Instanz (`COOLIFY_BETA_WEBHOOK`) | `ghcr.io/yannicschuller/flowplan:beta` | jedem Beta-Build (**Actions → Docker image → Run workflow**) |
 | flowplan, Produktiv-Instanz (`COOLIFY_WEBHOOK`) | `ghcr.io/yannicschuller/flowplan:latest` | jedem Release |
 | flowplan-website | `ghcr.io/yannicschuller/flowplan-website:latest` | jedem Push auf `main`, sobald CI grün ist und das neue Image seine Seiten ausliefert |
 | flowplan-docs | `ghcr.io/yannicschuller/flowplan-docs:latest` | jedem Push auf `main`, sobald CI grün ist und das neue Image seine Seiten ausliefert |
@@ -157,7 +156,7 @@ Die **größte Datei beim Hochladen** ([Grenzen & Aufbewahrung](/administration#
 
 - **In Teilen** {since=0.13.2}: Die Web-App (und damit Desktop- und Mobil-App) sendet Dateien und Importe über 64 MB in Teilen von 50 MB und setzt einen abgebrochenen Upload fort. Eine Proxy-Grenze ab 64 MB reicht – die 100 MB von Cloudflare, `ingress.bodySize` im [Helm-Chart](/kubernetes) (110 MB).
 - **Größe:** Eine Datei in einer Anfrage (`POST /api/upload` der API) braucht einen Proxy, der sie durchlässt – nginx `client_max_body_size 10g;`, Caddy ohne `request_body`-Grenze, Traefik ohne `buffering`-Middleware (oder `maxRequestBodyBytes` so groß).
-- **Zeit:** Traefik bricht je nach Version Anfragen ab, die nicht in 60 Sekunden ankommen (`readTimeout`) – auch in **Coolify**. Das gilt je Teil: 50 MB brauchen etwa 7 Mbit/s im Upload. Bricht das Hochladen nach etwa einer Minute ab, unter **Servers → Proxy** in der Konfiguration `--entrypoints.http.transport.respondingTimeouts.readTimeout=0` und `--entrypoints.https.transport.respondingTimeouts.readTimeout=0` (oder z. B. `=6h`) ergänzen und den Proxy neu starten. nginx braucht `proxy_request_buffering off;` (sonst schreibt nginx die ganze Datei erst selbst auf die Platte) und ein großzügiges `client_body_timeout`; Caddy begrenzt die Dauer nicht. Im Container selbst gilt `FLOWPLAN_REQUEST_TIMEOUT` (Standard 6 Stunden, [Konfiguration](/configuration)).
+- **Zeit:** Traefik bricht je nach Version Anfragen ab, die nicht in 60 Sekunden ankommen (`readTimeout`) – auch in **Coolify**. Das gilt je Teil: 50 MB brauchen etwa 7 Mbit/s im Upload. Bricht das Hochladen nach etwa einer Minute ab, unter **Servers → Proxy** in der Konfiguration `--entrypoints.http.transport.respondingTimeouts.readTimeout=0` und `--entrypoints.https.transport.respondingTimeouts.readTimeout=0` (oder z. B. `=6h`) ergänzen und den Proxy neu starten. nginx braucht `proxy_request_buffering off;` (sonst schreibt nginx die ganze Datei erst selbst auf die Platte) und ein großzügiges `client_body_timeout`; Caddy begrenzt die Dauer nicht.
 - **Cloudflare** (Proxy an) lässt im Free- und Pro-Tarif höchstens 100 MB je Anfrage durch – genug für die Teile; eine größere einzelne Anfrage braucht einen Weg ohne Cloudflare-Proxy.
 - **Platz:** Während des Hochladens liegt die Datei in `uploads/.incoming` (Teile in `tmp/uploads`) im Datenverzeichnis; Reste eines abgebrochenen Uploads löscht Flowplan nach einem Tag (Teile nach 6 Stunden).
 

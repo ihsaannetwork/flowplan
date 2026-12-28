@@ -81,9 +81,7 @@ jobs:
 | `visual.yml` (Visual regression) | pull requests, pushes to main, by hand | Screenshots against the baselines; required check **`visual`** (skipped and cancelled like `browser`); "update" makes new baselines |
 | `regen.yml` (Generated files) | pull requests from this repository; main every 30 minutes and by hand | `npm run regen`; commits stale generated files to the branch, or opens an auto-merge pull request from main (batched: one per half hour at most) |
 | `pr-screenshots.yml` | after Browser specs on a pull request | Posts the rendered scenes as one comment (images on the branch `pr-screenshots`) and sets the commit status **`screenshots-posted`** (success once posted or when no interface file changed) |
-| `beta.yml` (Beta image) | 08:00, 13:00, 21:00 Berlin time | Builds `:beta` with docker.yml when main changed since the last beta and its required checks are green |
-| `docker.yml` (Docker image) | releases, by hand | The image (`:beta` without a version) |
-| `release.yml` (Release) | by hand | Version, release notes from `release-notes/unreleased/`, tag, GitHub release, image |
+| `release.yml` (Release) | by hand | Version, release notes from `release-notes/unreleased/`, tag, GitHub release, Helm chart |
 | `docs-deploy.yml` (Docs deploy) | pushes to main that touch `docs/`, by hand | Asks flowplan-docs to build and deploy docs.flowplan.org from this commit |
 | `infra-retry.yml`, `spam-guard.yml` | completed runs; issues and comments | Callers of the shared workflows above |
 | `gallery.yml`, `site-media.yml`, `helm.yml` | nightly / weekly / chart changes | UI gallery site, docs and website screenshots, Helm chart checks |

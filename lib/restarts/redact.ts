@@ -6,7 +6,7 @@
 // SMTP passwords …), bearer tokens, credentials in URLs, key=value pairs
 // that name a secret, the known key shapes (lib/ai/redact.ts), e-mail
 // addresses and IP addresses (v4 and v6; Flowplan never stores addresses).
-// docker/entrypoint.sh masks Litestream's lines the same way in awk.
+// The published image's entrypoint masks Litestream's lines the same way in awk.
 import { redactSecrets } from "../ai/redact";
 
 const SECRET_NAME = /TOKEN|SECRET|PASSWORD|PASSWD|KEY|CREDENTIAL/i;

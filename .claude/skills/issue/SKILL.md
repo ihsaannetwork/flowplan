@@ -13,7 +13,7 @@ All under `yannicschuller`. Clone or add (`add_repo`) any that are missing in th
 
 | Repo | What | Checks | Build / deploy |
 |---|---|---|---|
-| `flowplan` | Next.js 16 server (read `node_modules/next/dist/docs/` before Next APIs, see AGENTS.md) | `npx tsc --noEmit`, `npm test`, relevant `npx playwright test …` | `docker.yml` (dispatch, empty version → `:beta`), `ci.yml`, `visual.yml` |
+| `flowplan` | Next.js 16 server (read `node_modules/next/dist/docs/` before Next APIs, see AGENTS.md) | `npx tsc --noEmit`, `npm test`, relevant `npx playwright test …` | `ci.yml`, `visual.yml` (no image build in this fork) |
 | `flowplan-docs` | The docs **site** only (rendering, search, routes); its content is `docs/` of `flowplan` (DE `docs/content/docs/*.md`, EN `docs/content/docs/en/*.md`), fetched at build time | `ci.yml` | `deploy.yml`, `docker.yml`; a push to `flowplan` main touching `docs/` dispatches its deploy (`docs-deploy.yml`) |
 | `flowplan-app` | Expo app iOS/Android | `npm test` (imports without `.ts`) | `build.yml` (platform both/ios/android, build number, upload) |
 | `flowplan-desktop` | Desktop app | `ci.yml` | `release.yml` |
@@ -95,7 +95,7 @@ Commit messages end with the trailers from CLAUDE.md (`Co-Authored-By: Yannic Sc
 ## Step 5 – Pull request, checks, beta
 
 1. Per repo: put the work on a short branch (`fix/<topic>`, `feat/<topic>`), push it, open a pull request (the repo's template) and turn on auto-merge (`gh api -X PUT repos/<owner>/<repo>/pulls/<n>/ccr/auto_merge -f merge_method=merge`). It merges by itself once the required checks are green (`.claude/rules.md`). Subscribe to the PR's activity and fix whatever turns red. Docs are part of the same PR in `flowplan` (`docs/`).
-2. Server beta: the `:beta` image builds at 08:00, 13:00 and 21:00 (Berlin) when `main` changed and everything is green; when the maintainer wants it sooner, dispatch `docker.yml` without a version after the PR merged.
+2. Server beta: this fork builds no `:beta` image (upstream Flowplan publishes the image; IHSAAN deploys to Cloudflare Workers).
 3. App changes → ask Yannic before building. iOS testers: `build.yml` with upload (TestFlight; raise the build number). **Android users only get fixes through the APK on flowplan.org/download, i.e. a new GitHub release via `release.yml`** (`/app-release`) – Google Play is not used. Desktop changes → mention, release only on request.
 4. Wait until the PR is merged and, for server fixes, the beta is built before answering reporters. Red → root-cause and fix before answering anyone.
 5. Releases only with Yannic's explicit OK (`/release-all` prepares them).

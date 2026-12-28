@@ -27,11 +27,10 @@ test("chart version = app version, and every release publishes the chart to GHCR
   // The release commit raises both fields to the release version.
   assert.match(release, /sed -i "s\/\^appVersion: \.\*\/appVersion: \\"\$version\\"\/" deploy\/helm\/flowplan\/Chart\.yaml/);
   assert.match(release, /sed -i "s\/\^version: \.\*\/version: \$version\/" deploy\/helm\/flowplan\/Chart\.yaml/);
-  // Its own job, from the tag, next to the image (a failed push holds back neither).
+  // Its own job, from the tag (a failed push holds back neither).
   const job = release.slice(release.indexOf("\n  chart:\n"));
   assert.ok(job.length > 1, "the chart job exists");
   assert.match(job, /needs: release\n/);
-  assert.doesNotMatch(release.slice(release.indexOf("\n  image:\n"), release.indexOf("\n  chart:\n")), /needs: \[?.*chart/);
   assert.match(job, /ref: v\$\{\{ needs\.release\.outputs\.version \}\}/);
   assert.match(job, /packages: write/);
   // Pinned helm, checked against its checksum.
@@ -76,7 +75,10 @@ test("cluster mode: connection strings and shared keys only as Secret references
   const job = read("templates/job-migration.yaml");
   assert.match(job, /"helm.sh\/hook": pre-install,pre-upgrade/);
   assert.match(job, /command: \["node", "\/app\/scripts\/db-schema.mjs"\]/);
-  assert.match(readFileSync("Dockerfile", "utf8"), /COPY --chmod=644 scripts\/db-migrate.mjs scripts\/db-search-rebuild.mjs scripts\/db-schema.mjs \/app\/scripts\//);
+});
+
+test("the chart runs as UID 1000 without root (runAsUser is needed: the published image has no USER)", () => {
+  assert.match(values, /runAsNonRoot: true\s*\n\s+runAsUser: 1000\s*\n\s+runAsGroup: 1000/);
 });
 
 test("no secret is a value of the chart: every password, key and token is a reference", () => {

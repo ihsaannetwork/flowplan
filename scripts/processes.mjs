@@ -1,7 +1,7 @@
 // Several Flowplan processes behind one port on one host (#383 wave 5,
 // docs/architecture/multi-process.md). Copied next to server.js in the
-// image and the archives (/app/processes.mjs); docker/entrypoint.sh starts
-// it instead of server.js when FLOWPLAN_PROCESSES is set to more than 1.
+// published image (/app/processes.mjs); a start script runs it instead of
+// server.js when FLOWPLAN_PROCESSES is set to more than 1.
 //
 //   FLOWPLAN_PROCESSES=4 node processes.mjs [server.js]
 //

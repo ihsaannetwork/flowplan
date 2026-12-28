@@ -12,10 +12,10 @@
 //    (scripts/build-e2e.mjs), "" in every other build. In a normal build
 //    `e2eBuild` is the constant `false` – there is no lookup of the variable
 //    left in the server's code, so setting it on a running server (a Docker
-//    image's environment, an .env file) changes nothing. The Dockerfile
-//    builds with the variable emptied (`FLOWPLAN_E2E_BUILD= npm run build`)
-//    and next.config.ts refuses the switch together with FLOWPLAN_CHANNEL
-//    (set by every image build in docker.yml); tests/e2e-build.test.ts
+//    image's environment, an .env file) changes nothing. An image
+//    build empties the variable (`FLOWPLAN_E2E_BUILD= npm run build`) and
+//    next.config.ts refuses the switch together with FLOWPLAN_CHANNEL
+//    (set by every image build); tests/e2e-build.test.ts
 //    holds both in place.
 // 2. A runtime opt-in, FLOWPLAN_E2E_DEMO=1, which only the specs' servers
 //    get (playwright.config.ts). The specs' build is uploaded as a workflow

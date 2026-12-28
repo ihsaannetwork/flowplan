@@ -26,7 +26,7 @@ Auch mit PostgreSQL braucht Flowplan seinen Datenordner (`/app/data`): Dort lieg
 - **Locale mit UTF-8**, etwa `en_US.utf8` oder `de_DE.utf8` – so ist es im offiziellen `postgres`-Image und bei den meisten verwalteten Diensten. Mit der Locale `C` findet die Suche chinesischen und japanischen Text zwar weiterhin richtig, aber deutlich langsamer.
 - **Erweiterung `pg_trgm`** für die Volltextsuche. Sie gehört zu jedem normalen PostgreSQL und ist „trusted“: Flowplan installiert sie selbst in ein eigenes Schema `flowplan_ext`, wenn die Rolle in der Datenbank Objekte anlegen darf (`CREATE`-Recht, als Eigentümerin der Datenbank gegeben). Sonst einmal als Administrator: `CREATE EXTENSION pg_trgm;`. Ohne `pg_trgm` funktioniert die Suche weiter, durchsucht aber jedes Mal alle Einträge (das Log sagt das).
 - **Optional `pgvector`** für die [semantische KI-Suche](/ai). Ab pgvector 0.8 installiert Flowplan sie selbst wie `pg_trgm`. **Vor 0.8** ist die Erweiterung nicht „trusted“ – dann führt ein Administrator in der Datenbank von Flowplan einmal `CREATE EXTENSION vector;` aus, und Flowplan nutzt sie ab dem nächsten Start. Ohne `pgvector` rechnet Flowplan die semantische Suche selbst, wie auf SQLite; abschalten lässt sie sich mit `FLOWPLAN_PGVECTOR=off`.
-- **Für die Sicherungen** `pg_dump` und `pg_restore` mindestens in der Hauptversion des Servers. Das Docker-Image bringt die Werkzeuge von PostgreSQL 18 mit; sie sichern und spielen auf Servern von Version 16 bis 18 ein. Wer das [Image selbst baut](/installation#image-selbst-bauen), wählt die Version mit `--build-arg PG_CLIENT_MAJOR=18`. Ohne Docker das Paket `postgresql-client` passend installieren oder mit `FLOWPLAN_PG_BIN` auf den Ordner mit den Programmen zeigen.
+- **Für die Sicherungen** `pg_dump` und `pg_restore` mindestens in der Hauptversion des Servers. Das Docker-Image bringt die Werkzeuge von PostgreSQL 18 mit; sie sichern und spielen auf Servern von Version 16 bis 18 ein. Ohne Docker das Paket `postgresql-client` passend installieren oder mit `FLOWPLAN_PG_BIN` auf den Ordner mit den Programmen zeigen.
 
 ```sql
 -- als Administrator (Superuser) auf dem PostgreSQL-Server
@@ -112,7 +112,7 @@ volumes:
   postgres-data:
 ```
 
-`POSTGRES_PASSWORD` (das Passwort der Rolle `flowplan`) und `POSTGRES_ADMIN_PASSWORD` (das des Superusers `postgres` aus dem Image, nur für die Verwaltung) stehen in der `.env` neben der `compose.yaml` (je `openssl rand -hex 24`). Das Skript [`postgres-init.sh`](https://github.com/yannicschuller/flowplan/blob/main/deploy/compose/cluster/postgres-init.sh) aus dem Cluster-Beispiel legt beim ersten Start der Datenbank die Rolle `flowplan` ohne Superuser-Rechte an, gibt ihr die Datenbank `flowplan` und installiert die Erweiterungen in `flowplan_ext` – leg es neben die `compose.yaml`. Ein Volume aus einer älteren Fassung dieses Beispiels (`POSTGRES_USER: flowplan`) behält seine Rollen: Dort ist `flowplan` der Superuser, bis du ihn [zurückstufst](#rolle-ohne-superuser-rechte).
+`POSTGRES_PASSWORD` (das Passwort der Rolle `flowplan`) und `POSTGRES_ADMIN_PASSWORD` (das des Superusers `postgres` aus dem Image, nur für die Verwaltung) stehen in der `.env` neben der `compose.yaml` (je `openssl rand -hex 24`). Beim ersten Start der Datenbank legt ein eigenes Init-Skript die Rolle `flowplan` ohne Superuser-Rechte an, gibt ihr die Datenbank `flowplan` und installiert die Erweiterungen in `flowplan_ext` – leg es neben die `compose.yaml`. Ein Volume aus einer älteren Fassung dieses Beispiels (`POSTGRES_USER: flowplan`) behält seine Rollen: Dort ist `flowplan` der Superuser, bis du ihn [zurückstufst](#rolle-ohne-superuser-rechte).
 
 ### Variablen
 
@@ -209,7 +209,7 @@ Flowplan spricht mit genau **einer** Adresse in `DATABASE_URL` (und `DATABASE_SE
 
 Während des Umschaltens scheitern Anfragen, und `/api/health/ready` meldet die Datenbank als nicht erreichbar. Mit asynchroner Replikation können die letzten bestätigten Änderungen fehlen (bei Patroni hilft `synchronous_mode`).
 
-Bewährt sind ein **verwalteter Dienst** (sein Endpunkt), **Patroni** mit HAProxy, der über Patronis REST-API nur zum Primärserver leitet, oder mit einer virtuellen IP, und **PgBouncer** vor einer dieser Adressen ([oben](#pgbouncer)). Ein DNS-Name geht auch, mit kurzer TTL. Die Varianten im Vergleich und ein ganzes Beispiel: [Hochverfügbarkeit](/high-availability#postgresql).
+Bewährt sind ein **verwalteter Dienst** (sein Endpunkt), **Patroni** mit HAProxy, der über Patronis REST-API nur zum Primärserver leitet, oder mit einer virtuellen IP, und **PgBouncer** vor einer dieser Adressen ([oben](#pgbouncer)). Ein DNS-Name geht auch, mit kurzer TTL.
 
 ## Weiter
 

@@ -16,7 +16,7 @@ export async function encryptionOverview() {
     ...key,
     bucket: !!storageConfig(),
     objects: key.enabled ? (await storageEncryption()) : null,
-    // docker/entrypoint.sh sets these when it starts Litestream.
+    // The published image's entrypoint sets these when it starts Litestream.
     litestream: process.env.FLOWPLAN_LITESTREAM_ACTIVE === "1",
     litestreamSseC: process.env.FLOWPLAN_LITESTREAM_SSE_C === "1",
     git,

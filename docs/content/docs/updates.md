@@ -77,7 +77,7 @@ Jedes Release erscheint unter mehreren Tags in der GitHub Container Registry, f�
 
 Solange die Hauptversion 0 ist, können auch Nebenversionen (0.11 → 0.12) Breaking Changes enthalten. Deshalb ist `:0.12` die beste Wahl: Fehlerbehebungen kommen mit jedem `pull`, den Sprung auf 0.13 machst du bewusst, nachdem du die Versionshinweise gelesen hast.
 
-In der `compose.yaml` aus dem Repository wählt `FLOWPLAN_VERSION` in der `.env` das Tag (ohne Angabe `latest`):
+In deiner `compose.yaml` wählt `FLOWPLAN_VERSION` in der `.env` das Tag (ohne Angabe `latest`):
 
 ```dotenv
 FLOWPLAN_VERSION=0.12

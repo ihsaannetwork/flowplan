@@ -17,6 +17,6 @@ test("database tests are chosen through their imports", () => {
 });
 
 test("files without the database stay in the SQLite job only", () => {
-  for (const file of ["tests/docker-user.test.ts", "tests/e2e-build.test.ts", "tests/db-tests.test.ts"]) assert.ok(!chosen.includes(file), file);
+  for (const file of ["tests/drop-root.test.ts", "tests/e2e-build.test.ts", "tests/db-tests.test.ts"]) assert.ok(!chosen.includes(file), file);
   assert.ok(chosen.every((file) => /^tests\/[^/]+\.test\.ts$/.test(file)));
 });

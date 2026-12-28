@@ -11,7 +11,6 @@ const render = readFileSync("render.yaml", "utf8");
 const digitalOcean = readFileSync(".do/deploy.template.yaml", "utf8");
 const cloudInit = readFileSync("deploy/cloud-init.yaml", "utf8");
 const install = readFileSync("deploy/install.sh", "utf8");
-const entrypoint = readFileSync("docker/entrypoint.sh", "utf8");
 
 test("Render: the image on a paid plan with a disk on the data folder, health check and generated setup token", () => {
   assert.match(render, /^\s+runtime: image$/m);
@@ -22,10 +21,8 @@ test("Render: the image on a paid plan with a disk on the data folder, health ch
   assert.match(render, /disk:\s*\n\s+name: flowplan-data\s*\n\s+mountPath: \/app\/data/);
   assert.match(render, /key: PORT\s*\n\s+value: "3000"/);
   assert.match(render, /key: FLOWPLAN_SETUP_TOKEN\s*\n\s+generateValue: true/);
-  // APP_URL comes from Render's own address in the entrypoint.
+  // APP_URL comes from Render's own address in the published image.
   assert.doesNotMatch(render, /key: APP_URL/);
-  assert.match(entrypoint, /APP_URL="\$RENDER_EXTERNAL_URL"/);
-  assert.match(entrypoint, /APP_URL="https:\/\/\$RENDER_EXTERNAL_HOSTNAME"/);
 });
 
 test("DigitalOcean: the image, a PostgreSQL database and the app's own address", () => {

@@ -2836,28 +2836,8 @@
    "paragraphs": [
     "Jede Instanz bringt das Datenbankschema beim Start selbst auf ihren Stand (unter einer Sperre, sie warten aufeinander). Sauberer ist ein eigener Schritt vor dem Start der Instanzen, der bei einem Fehler laut abbricht:",
     "DATABASE_URL=postgres://… node /app/scripts/db-schema.mjs",
-    "Das Docker-Compose-Beispiel und das Helm-Chart machen es so. Die Instanzen prüfen das Schema beim Start trotzdem noch einmal unter derselben Sperre (dann ist nichts zu tun) und sind erst bereit, wenn es aktuell ist; FLOWPLAN_PG_SCHEMA_AUTO=off überlässt es allein dem eigenen Schritt. {since=0.10.0} Das Schema wird nur ergänzt, nie verkleinert: Während eines Rolling Updates laufen alte und neue Instanzen nebeneinander.",
+    "Das Helm-Chart macht es so. Die Instanzen prüfen das Schema beim Start trotzdem noch einmal unter derselben Sperre (dann ist nichts zu tun) und sind erst bereit, wenn es aktuell ist; FLOWPLAN_PG_SCHEMA_AUTO=off überlässt es allein dem eigenen Schritt. {since=0.10.0} Das Schema wird nur ergänzt, nie verkleinert: Während eines Rolling Updates laufen alte und neue Instanzen nebeneinander.",
     "Damit Browser dabei keine Versionen mischen, trägt jedes Image eine Deployment-ID. {since=0.10.0}"
-   ]
-  },
-  {
-   "slug": "cluster",
-   "page": "Cluster-Modus",
-   "heading": "Docker Compose",
-   "anchor": "docker-compose",
-   "paragraphs": [
-    "Ein vollständiges Beispiel liegt unter deploy/compose/cluster: PostgreSQL 16, Redis 7 mit Passwort und ohne Speicherung, MinIO als S3 samt Bucket-Anlage, der Schema-Schritt, zwei Flowplan-Instanzen und Caddy als Load Balancer. Es ist zum Ausprobieren auf einem Host gedacht und ein Ausgangspunkt; für den Betrieb gehören Datenbank, Redis und Speicher auf eigene, gesicherte Dienste.",
-    "git clone https://github.com/yannicschuller/flowplan.git",
-    "cd flowplan/deploy/compose/cluster",
-    "cp .env.example .env    # jeden Wert „change-me“ ersetzen",
-    "docker compose up -d",
-    "Darin:",
-    "– .env enthält APP_URL und die Passwörter für PostgreSQL (POSTGRES_PASSWORD und POSTGRES_ADMIN_PASSWORD), Redis und MinIO – nur Platzhalter, die du ersetzt. Pflicht sind außerdem FLOWPLAN_SETUP_TOKEN (openssl rand -hex 24) {since=0.16.0}, FLOWPLAN_ENCRYPTION_KEY, WEB_PUSH_PUBLIC_KEY und WEB_PUSH_PRIVATE_KEY – in der .env.example leer; ohne sie bricht docker compose up mit einem Hinweis ab (siehe Voraussetzungen).",
-    "– Der Dienst schema läuft einmal vor den Instanzen (node /app/scripts/db-schema.mjs); die Instanzen haben FLOWPLAN_PG_SCHEMA_AUTO=off.",
-    "– flowplan-1 und flowplan-2 haben je ein eigenes Volume als Zwischenspeicher, FLOWPLAN_PG_POOL=20 und einen Healthcheck auf /api/health/ready. Mehr Instanzen: den Dienst flowplan-2 kopieren und im Caddyfile ergänzen.",
-    "– Caddy verteilt reihum auf bereite Instanzen (Health-Check auf /api/health/ready) und reicht Live-Verbindungen ungepuffert durch (flush_interval -1). Für HTTPS :8080 im Caddyfile durch deinen Hostnamen ersetzen.",
-    "– PostgreSQL läuft mit max_connections=200. Flowplan verbindet sich als Rolle flowplan, der die Datenbank gehört, die aber kein Superuser ist: POSTGRES_PASSWORD ist ihr Passwort, POSTGRES_ADMIN_PASSWORD das des Superusers postgres aus dem Image, nur für die Verwaltung. Beim ersten Start der Datenbank legt postgres-init.sh die Rolle an und installiert pg_trgm (und pgvector, wenn das Image es hat) in flowplan_ext. Ein Volume aus einer älteren Fassung des Beispiels behält seine Rollen – dort ist flowplan noch Superuser, bis du ihn zurückstufst.",
-    "Ein anderer Load Balancer (nginx, Traefik, HAProxy) braucht dasselbe: Health-Check auf /api/health/ready, keine Pufferung für Server-Sent Events (/api/documents/live, /api/live und die Cursor-Kanäle), lange Lese-Timeouts, Uploads bis 110 MB und FLOWPLAN_TRUSTED_PROXIES passend zur Zahl der Proxys."
    ]
   },
   {
@@ -3728,7 +3708,6 @@
     "FLOWPLAN_WORKSPACE_QUOTA_MB unbegrenzt Standard-Speicherkontingent je Arbeitsbereich in MB (0 = unbegrenzt).",
     "FLOWPLAN_IMPORT_MAX_MB leer Größte Datei für Importe aus AFFiNE und anderen Werkzeugen in MB, für alle Personen. Ohne die Variable gilt die größte Datei beim Hochladen (Einstellungen → Instanz → Grenzen & Aufbewahrung bzw. die Grenze der Person), mindestens 100 MB und höchstens 1024 MB. Größer als 100 MB dürfen die AFFiNE-Arbeitsbereichsdatei (.affine) und ZIPs von Obsidian und Confluence sein {since=0.12.3} (entpackt höchstens 2 GB oder das Doppelte der ZIP-Datei); andere ZIP-Exporte bleiben bei 100 MB. Ein Proxy davor muss so große Anfragen durchlassen.",
     "FLOWPLAN_SLACK_IMPORT_MAX_MB 500 Größte Datei für den Slack-Import in MB (höchstens 20480). {since=0.14.0}",
-    "FLOWPLAN_REQUEST_TIMEOUT 21600 Sekunden, in denen eine Anfrage vollständig ankommen muss – Uploads von mehreren Gigabyte brauchen länger als die 5 Minuten, die Node.js sonst erlaubt. 0 = keine Grenze. Nur im Image (docker/entrypoint.sh). Langsame Header bleiben auf 60 Sekunden begrenzt. {since=0.11.3}",
     "FLOWPLAN_MAX_DOCUMENT_MB 16 Größe eines gemeinsam bearbeiteten Dokuments (Seite oder Datensatz-Dokument) in MB. Änderungen, die ein Dokument darüber hinaus wachsen lassen, werden abgelehnt („Das Dokument ist zu groß …“); größere Inhalte auf mehrere Seiten verteilen. Schützt den Server davor, dass jede Bearbeitung eines riesigen Dokuments ihn ausbremst.",
     "FLOWPLAN_IMPORT_MAX_DOCS 10000 Höchstzahl der Seiten je Import aus AFFiNE, Confluence, Evernote, Google Docs, Obsidian und Notion/Markdown: Dokumente, Ordner, Datenbanken, Whiteboards und Sammlungen; beim Import als neue Datenbank die Zahl der Einträge. Darüber zeigt die Vorschau die Anzahl und der Import wird abgelehnt (die Meldung nennt die Variable). Dokumente werden einzeln umgewandelt; ein höherer Wert kostet Zeit, kaum Speicher.",
     "FLOWPLAN_IMPORT_MAX_FILES 20000 Höchstzahl der Dateien (Bilder, Anhänge) je Import aus einem AFFiNE-Arbeitsbereich oder -Snapshot; weitere werden ausgelassen, die Vorschau nennt ihre Zahl und die Variable. ZIP-Exporte dürfen so viele Einträge haben wie Seiten und Dateien zusammen (mindestens 12.000).",
@@ -3764,7 +3743,7 @@
    "heading": "Nicht setzen",
    "anchor": "nicht-setzen",
    "paragraphs": [
-    "NODE_ENV, PORT, HOSTNAME und NEXT_TELEMETRY_DISABLED setzt das Image selbst, ebenso FLOWPLAN_DROP_ROOT=1 (Flowplans Werkzeuge im Container geben root ab und laufen als PUID:PGID). FLOWPLAN_LITESTREAM_SSE_C setzt der Start des Containers, wenn LITESTREAM_SSE_C_KEY gesetzt ist; Einstellungen → Instanz → Speicher & Sicherung zeigt daran, ob die Litestream-Kopie verschlüsselt ist. FLOWPLAN_DIST_DIR ist nur für parallele Entwicklungsserver gedacht, OIDC_ALLOW_LOCAL_HTTP nur für Tests mit einem Anbieter auf http://localhost, FLOWPLAN_GIT_ALLOW_HTTP nur für Tests des Git-Exports mit einem http://-Server (in Produktion wirkungslos). FLOWPLAN_E2E_BUILD und FLOWPLAN_E2E_DEMO gelten nur für den eigenen Build der Browser-Tests (Demo-Anmeldung in einem Produktions-Build); ein veröffentlichtes Image enthält diesen Schalter nicht, und die Variablen wirken dort nicht. {since=0.10.0} Ebenso FLOWPLAN_E2E_MAIL_RELAY: Es leitet in diesem Build einen ausgedachten .test-Mailserver der Browser-Tests auf einen lokalen Test-Server. {since=0.16.0} Version und Commit (FLOWPLAN_VERSION, GIT_COMMIT, SOURCE_COMMIT) kommen aus dem Build; FLOWPLAN_VERSION in der .env wählt nur das Image-Tag in compose.yaml."
+    "NODE_ENV, PORT, HOSTNAME und NEXT_TELEMETRY_DISABLED setzt das Image selbst, ebenso FLOWPLAN_DROP_ROOT=1 (Flowplans Werkzeuge im Container geben root ab und laufen als PUID:PGID). FLOWPLAN_LITESTREAM_SSE_C setzt der Start des Containers, wenn LITESTREAM_SSE_C_KEY gesetzt ist; Einstellungen → Instanz → Speicher & Sicherung zeigt daran, ob die Litestream-Kopie verschlüsselt ist. FLOWPLAN_DIST_DIR ist nur für parallele Entwicklungsserver gedacht, OIDC_ALLOW_LOCAL_HTTP nur für Tests mit einem Anbieter auf http://localhost, FLOWPLAN_GIT_ALLOW_HTTP nur für Tests des Git-Exports mit einem http://-Server (in Produktion wirkungslos). FLOWPLAN_E2E_BUILD und FLOWPLAN_E2E_DEMO gelten nur für den eigenen Build der Browser-Tests (Demo-Anmeldung in einem Produktions-Build); ein veröffentlichtes Image enthält diesen Schalter nicht, und die Variablen wirken dort nicht. {since=0.10.0} Ebenso FLOWPLAN_E2E_MAIL_RELAY: Es leitet in diesem Build einen ausgedachten .test-Mailserver der Browser-Tests auf einen lokalen Test-Server. {since=0.16.0} FLOWPLAN_DEPLOYMENT_ID legt die Deployment-ID eines Builds fest (Standard v-, off: keine), gleich für alle Instanzen desselben Images, damit Browser bei einem Rolling Update keine Versionen mischen (Hochverfügbarkeit). Version und Commit (FLOWPLAN_VERSION, GIT_COMMIT, SOURCE_COMMIT) kommen aus dem Build; FLOWPLAN_VERSION in der .env wählt nur das Image-Tag in compose.yaml."
    ]
   },
   {
@@ -4100,7 +4079,7 @@
    "heading": "Coolify",
    "anchor": "coolify",
    "paragraphs": [
-    "– Neue Ressource → Docker Image (oder Dockerfile aus dem Git-Repository) wählen.",
+    "– Neue Ressource → Docker Image (ghcr.io/yannicschuller/flowplan:latest, das von Flowplan upstream veröffentlichte Image) wählen.",
     "– Ports Exposes: 3000.",
     "– Domain eintragen, z. B. https://flowplan.example.com. Coolify holt das Zertifikat über Traefik.",
     "– Persistent Storage: Volume, Ziel /app/data.",
@@ -4178,9 +4157,8 @@
     "– In Coolify unter Settings den API-Zugriff einschalten (und ggf. die Adresse des CI-Runners erlauben).",
     "– Unter Keys & Tokens → API tokens ein Token mit dem Recht deploy anlegen.",
     "– In der Ressource unter Webhooks die Deploy Webhook-Adresse kopieren, z. B. https://coolify.example.com/api/v1/deploy?uuid=…&force=false.",
-    "– Im GitHub-Repository unter Settings → Secrets and variables → Actions die Secrets COOLIFY_WEBHOOK (die Adresse) und COOLIFY_TOKEN (das Token) anlegen. Für eine zweite Instanz des flowplan-Repositorys, die :beta folgt, deren Adresse als COOLIFY_BETA_WEBHOOK hinzufügen; COOLIFY_WEBHOOK ist dann die Instanz mit :latest.",
+    "– Im GitHub-Repository unter Settings → Secrets and variables → Actions die Secrets COOLIFY_WEBHOOK (die Adresse) und COOLIFY_TOKEN (das Token) anlegen.",
     "Repository Image in Coolify Ausgerollt bei",
-    "flowplan, Beta-Instanz (COOLIFY_BETA_WEBHOOK) ghcr.io/yannicschuller/flowplan:beta jedem Beta-Build (Actions → Docker image → Run workflow)",
     "flowplan, Produktiv-Instanz (COOLIFY_WEBHOOK) ghcr.io/yannicschuller/flowplan:latest jedem Release",
     "flowplan-website ghcr.io/yannicschuller/flowplan-website:latest jedem Push auf main, sobald CI grün ist und das neue Image seine Seiten ausliefert",
     "flowplan-docs ghcr.io/yannicschuller/flowplan-docs:latest jedem Push auf main, sobald CI grün ist und das neue Image seine Seiten ausliefert",
@@ -4246,7 +4224,7 @@
     "Die größte Datei beim Hochladen (Grenzen & Aufbewahrung) darf bis 10240 MB (10 GB) groß sein. Flowplan schreibt eine hochgeladene Datei beim Empfang direkt auf die Platte und lädt sie in Teilen in den S3-Bucket; der Arbeitsspeicher wächst dabei nicht mit. Damit eine so große Datei ankommt, muss jede Station davor mitspielen:",
     "– In Teilen {since=0.13.2}: Die Web-App (und damit Desktop- und Mobil-App) sendet Dateien und Importe über 64 MB in Teilen von 50 MB und setzt einen abgebrochenen Upload fort. Eine Proxy-Grenze ab 64 MB reicht – die 100 MB von Cloudflare, ingress.bodySize im Helm-Chart (110 MB).",
     "– Größe: Eine Datei in einer Anfrage (POST /api/upload der API) braucht einen Proxy, der sie durchlässt – nginx client_max_body_size 10g;, Caddy ohne request_body-Grenze, Traefik ohne buffering-Middleware (oder maxRequestBodyBytes so groß).",
-    "– Zeit: Traefik bricht je nach Version Anfragen ab, die nicht in 60 Sekunden ankommen (readTimeout) – auch in Coolify. Das gilt je Teil: 50 MB brauchen etwa 7 Mbit/s im Upload. Bricht das Hochladen nach etwa einer Minute ab, unter Servers → Proxy in der Konfiguration --entrypoints.http.transport.respondingTimeouts.readTimeout=0 und --entrypoints.https.transport.respondingTimeouts.readTimeout=0 (oder z. B. =6h) ergänzen und den Proxy neu starten. nginx braucht proxy_request_buffering off; (sonst schreibt nginx die ganze Datei erst selbst auf die Platte) und ein großzügiges client_body_timeout; Caddy begrenzt die Dauer nicht. Im Container selbst gilt FLOWPLAN_REQUEST_TIMEOUT (Standard 6 Stunden, Konfiguration).",
+    "– Zeit: Traefik bricht je nach Version Anfragen ab, die nicht in 60 Sekunden ankommen (readTimeout) – auch in Coolify. Das gilt je Teil: 50 MB brauchen etwa 7 Mbit/s im Upload. Bricht das Hochladen nach etwa einer Minute ab, unter Servers → Proxy in der Konfiguration --entrypoints.http.transport.respondingTimeouts.readTimeout=0 und --entrypoints.https.transport.respondingTimeouts.readTimeout=0 (oder z. B. =6h) ergänzen und den Proxy neu starten. nginx braucht proxy_request_buffering off; (sonst schreibt nginx die ganze Datei erst selbst auf die Platte) und ein großzügiges client_body_timeout; Caddy begrenzt die Dauer nicht.",
     "– Cloudflare (Proxy an) lässt im Free- und Pro-Tarif höchstens 100 MB je Anfrage durch – genug für die Teile; eine größere einzelne Anfrage braucht einen Weg ohne Cloudflare-Proxy.",
     "– Platz: Während des Hochladens liegt die Datei in uploads/.incoming (Teile in tmp/uploads) im Datenverzeichnis; Reste eines abgebrochenen Uploads löscht Flowplan nach einem Tag (Teile nach 6 Stunden).",
     "Was eine Datei als Ganzes im Speicher liest, behält eine eigene Grenze von 1 GB je Datei: Dateien in einem Flowplan-Archiv, Anki-Pakete, Anhänge aus den Notion- und BookStack-Importen, Bilder in Whiteboard-Importen und die AFFiNE-Arbeitsbereichsdatei. Fotos, Sprachnotizen und PDFs aus den Apps (Teilen, Widgets, Schnellerfassung) gehen höchstens 100 MB je Anfrage."
@@ -8935,7 +8913,7 @@
    "anchor": "aktiv-aktiv-cluster-modus",
    "paragraphs": [
     "Im Cluster-Modus laufen alle Instanzen gleichzeitig. Live-Bearbeitung, Präsenz, Rate-Limits und die gleichzeitigen KI-Antworten teilen sie über Redis, alle Daten liegen in PostgreSQL, alle Dateien im Bucket; Importe und Druckansichten beantwortet jede Instanz. Sticky Sessions braucht es nicht. Fällt eine Instanz aus, nimmt der Load Balancer sie nach dem nächsten Health-Check heraus, und eine andere übernimmt binnen Sekunden die geplanten Aufgaben.",
-    "Bleiben zwei einzelne Punkte: PostgreSQL (siehe Failover und Replica und unten) und Redis. Fällt Redis aus, arbeiten alle weiter, nur Live-Änderungen zwischen den Instanzen kommen verzögert an. Setze dafür FLOWPLAN_READY_REQUIRE=database,objectStorage – sonst meldet sich jede Instanz „nicht bereit“, und der Load Balancer hat kein Ziel mehr."
+    "Bleiben zwei einzelne Punkte: PostgreSQL (siehe Failover und Replica) und Redis. Fällt Redis aus, arbeiten alle weiter, nur Live-Änderungen zwischen den Instanzen kommen verzögert an. Setze dafür FLOWPLAN_READY_REQUIRE=database,objectStorage – sonst meldet sich jede Instanz „nicht bereit“, und der Load Balancer hat kein Ziel mehr."
    ]
   },
   {
@@ -8945,126 +8923,7 @@
    "anchor": "updates-ohne-unterbrechung",
    "paragraphs": [
     "Eine Instanz nach der anderen: stoppen, neues Image starten, warten, bis sie bereit ist, dann die nächste. Auf SIGTERM meldet eine Instanz sofort 503 auf /api/health/ready, beantwortet offene Anfragen und gibt Live-Verbindungen und Leitung ab (stop_grace_period: 30s). Die neue Version ergänzt das Schema nur, alte Instanzen arbeiten damit weiter.",
-    "Damit Browser die Versionen nicht mischen, trägt jedes Image eine Deployment-ID (v-, beim Bauen fest). Die App fragt ihre Dateien mit ?dpl= an, sodass Caches unterwegs nichts Altes liefern, und erreicht eine Seite der alten Version eine neue Instanz, lädt der Browser beim nächsten Seitenwechsel die ganze Seite neu. Fehlt einer Instanz trotzdem eine Datei der anderen Version, repariert Flowplans eigene Prüfung des Builds die Seite. Baust du das Image selbst, setzt du die ID mit FLOWPLAN_DEPLOYMENT_ID (--build-arg FLOWPLAN_DEPLOYMENT_ID=…) – gleich für alle Instanzen desselben Images – oder schaltest sie mit off ab. {since=0.10.0}"
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "Hochverfügbarkeit",
-   "heading": "Beispiel: Hetzner Cloud",
-   "anchor": "beispiel-hetzner-cloud",
-   "paragraphs": [
-    "Ein Cluster mit zwei Flowplan-Servern hinter dem Hetzner Load Balancer, Redis und PostgreSQL in einem privaten Netz und Dateien im Hetzner Object Storage. Die Dateien dazu liegen im Repository unter deploy/compose/hetzner. Namen, Tarife und Menüs ändern sich – maßgeblich ist die Hetzner Console.",
-    "Internet ── HTTPS ──▶ Load Balancer (öffentliche IP, Zertifikat)",
-    "│  privates Netz 10.0.0.0/16",
-    "┌───────────┴───────────┐",
-    "app-1 :3000             app-2 :3000      Flowplan (FLOWPLAN_CLUSTER=1)",
-    "└─────┬───────────┬─────┘",
-    "redis :6379   postgres :5432        nur im privaten Netz",
-    "Object Storage (S3, über HTTPS)"
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "Hochverfügbarkeit",
-   "heading": "Server und Netz",
-   "anchor": "server-und-netz",
-   "paragraphs": [
-    "Alle Server am selben Standort (etwa Falkenstein, fsn1), mit Ubuntu 24.04 und deinem SSH-Schlüssel.",
-    "Server Größe Hinweis",
-    "app-1, app-2 je 2 vCPU, 4 GB RAM (der kleinste Typ dieser Größe, Arm oder x86) trägt je etwa 25–30 aktive Personen; für mehr Personen weitere App-Server",
-    "redis der kleinste Typ speichert nichts dauerhaft",
-    "postgres 2 vCPU, 4 GB RAM; ab etwa 60 aktiven Personen 4 vCPU, 8 GB, gern mit dedizierten vCPU oder eine der Varianten unten",
-    "– Netzwerk: unter Networks ein privates Netz (etwa 10.0.0.0/16) anlegen und alle Server sowie den Load Balancer anhängen. Flowplan, Redis und PostgreSQL lauschen nur auf ihrer privaten Adresse.",
-    "– Platzierungsgruppe: app-1 und app-2 in eine Placement Group vom Typ spread, damit sie nicht auf demselben physischen Host laufen.",
-    "– Firewall: eine Cloud Firewall für alle Server: eingehend nur TCP 22 von deiner Adresse. Die App-Server brauchen keine öffentlichen Ports – der Load Balancer erreicht sie über das private Netz. Die Cloud Firewall wirkt nur auf die öffentliche Schnittstelle; schütze Redis und PostgreSQL deshalb zusätzlich mit Passwort und binde sie an die private Adresse (Docker umgeht ufw)."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "Hochverfügbarkeit",
-   "heading": "Object Storage",
-   "anchor": "object-storage",
-   "paragraphs": [
-    "Unter Object Storage einen privaten Bucket am selben Standort anlegen und unter S3-Zugangsdaten einen Schlüssel erzeugen (das Secret steht nur einmal da). Endpoint und Region folgen dem Standort, etwa S3_ENDPOINT=https://fsn1.your-objectstorage.com und S3_REGION=fsn1 – nimm den Endpoint, den die Console bei deinem Bucket zeigt. Mit FLOWPLAN_ENCRYPTION_KEY liegen Dateien und Sicherungen dort verschlüsselt."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "Hochverfügbarkeit",
-   "heading": "PostgreSQL",
-   "anchor": "postgresql",
-   "paragraphs": [
-    "Variante Ausfall des Datenbankservers Aufwand",
-    "Ein PostgreSQL-Server mit Sicherungen (postgres.yaml im Beispiel) Flowplan steht, bis der Server wieder läuft oder aus der Sicherung neu aufgesetzt ist gering: ein Server, Sicherungen wie unten",
-    "Patroni auf drei kleinen Servern mit etcd, HAProxy lokal auf jedem App-Server ein anderer Server übernimmt in Sekunden hoch: Patroni, etcd und HAProxy betreiben und überwachen",
-    "Verwalteter Dienst eines Anbieters mit Rechenzentrum in der Nähe der Anbieter schaltet um gering, aber die Datenbank liegt außerhalb des privaten Netzes: nur mit TLS (sslmode=require) und Zugriff nur von den Adressen deiner Server",
-    "Hat Hetzner an deinem Standort keinen verwalteten PostgreSQL-Dienst, nimm einen Anbieter in der Nähe – jede Abfrage geht über diese Strecke. Wie Flowplan mit einem Failover umgeht und welche Adresse in DATABASE_URL gehört, steht unter Failover und Replica. Mit Patroni zeigt DATABASE_URL auf 127.0.0.1:5000, wo HAProxy nur den Primärserver anbietet."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "Hochverfügbarkeit",
-   "heading": "Redis",
-   "anchor": "redis",
-   "paragraphs": [
-    "Ein kleiner Server mit redis.yaml aus dem Beispiel: Passwort, keine Speicherung, nur auf der privaten Adresse. Ein verwalteter Redis mit fester Adresse geht auch (rediss:// mit TLS); Redis Sentinel und Redis Cluster nicht. Mit FLOWPLAN_READY_REQUIRE=database,objectStorage (so in der .env.example) bleibt Flowplan bereit, wenn Redis kurz fehlt."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "Hochverfügbarkeit",
-   "heading": "Load Balancer",
-   "anchor": "load-balancer",
-   "paragraphs": [
-    "Unter Load Balancers einen Load Balancer am selben Standort anlegen (der kleinste Typ reicht) und an das private Netz hängen:",
-    "Einstellung Wert",
-    "Ziele app-1 und app-2, über das private Netz",
-    "Dienst HTTPS, Port 443 → Zielport 3000; Zertifikat von Hetzner verwaltet (Let's Encrypt, dafür muss die DNS-Zone bei Hetzner liegen) oder ein eigenes hochgeladen",
-    "HTTP → HTTPS Umleitung einschalten",
-    "Health-Check HTTP, Port 3000, Pfad /api/health/ready, alle 5–10 Sekunden, Zeitlimit 5 Sekunden, Antwort 200",
-    "Sticky Sessions aus – nicht nötig",
-    "Proxy Protocol aus",
-    "Algorithmus Round Robin oder Least Connections",
-    "Der Load Balancer setzt X-Forwarded-For; deshalb steht in der .env FLOWPLAN_TRUSTED_PROXIES=1. Die Live-Verbindungen sind Server-Sent Events: Der Load Balancer muss sie ungepuffert durchreichen, Flowplan schickt regelmäßig ein Lebenszeichen, damit sie nicht wegen Stille geschlossen werden. Prüfe nach dem Einrichten, dass Änderungen einer zweiten Person sofort erscheinen und ein großer Import (bis 100 MB) durchgeht. Zum Schluss A- und AAAA-Eintrag deiner Domain auf die Adressen des Load Balancers stellen."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "Hochverfügbarkeit",
-   "heading": "App-Server einrichten",
-   "anchor": "app-server-einrichten",
-   "paragraphs": [
-    "– Docker nach der offiziellen Anleitung installieren.",
-    "– Die Beispieldateien holen: git clone https://github.com/yannicschuller/flowplan.git und den Inhalt von deploy/compose/hetzner nach /opt/flowplan kopieren.",
-    "– Die Schlüssel einmal erzeugen – openssl rand -base64 32 für FLOWPLAN_ENCRYPTION_KEY, npx web-push generate-vapid-keys für die Push-Schlüssel – und eine Kopie getrennt von den Sicherungen aufbewahren.",
-    "– cp .env.example .env und ausfüllen: Domain, Datenbank, Redis, Bucket, Schlüssel, Setup-Token. Die .env ist auf beiden App-Servern gleich, bis auf PRIVATE_IP und FLOWPLAN_INSTANCE_ID.",
-    "– docker compose up -d erst auf app-1, wenn er bereit ist auf app-2; dann über https:///register?setup= das erste Konto anlegen."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "Hochverfügbarkeit",
-   "heading": "Sicherungen",
-   "anchor": "sicherungen",
-   "paragraphs": [
-    "– Geplante Sicherung unter Einstellungen → Instanz → Speicher & Sicherung einschalten: Die leitende Instanz schreibt täglich (oder stündlich) ein pg_dump-Archiv in den Bucket unter /backups/, mit FLOWPLAN_ENCRYPTION_KEY verschlüsselt (Sicherungen mit pg_dump).",
-    "– Eine zweite Kopie außerhalb des Buckets, etwa per SFTP auf eine Hetzner Storage Box – ein Fehler im Bucket trifft dann nicht beides.",
-    "– Den Datenbankserver zusätzlich mit den Backups von Hetzner (Abbilder der Platte); mit Patroni oder für Wiederherstellung auf jeden Zeitpunkt WAL-Archivierung (etwa pgBackRest) in einen eigenen Bucket.",
-    "– Die App-Server halten nichts, was nicht im Bucket oder in der Datenbank steht – ein neuer Server mit derselben .env ersetzt einen alten."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "Hochverfügbarkeit",
-   "heading": "Updates",
-   "anchor": "updates",
-   "paragraphs": [
-    "– Die Versionshinweise lesen und in der .env auf beiden Servern FLOWPLAN_VERSION auf die neue Version setzen.",
-    "– Auf app-1: docker compose pull && docker compose up -d. Die alte Instanz meldet 503, der Load Balancer nimmt sie heraus, die neue bringt das Schema auf ihren Stand.",
-    "– Warten, bis der Load Balancer app-1 wieder als gesund zeigt (oder curl http://:3000/api/health/ready).",
-    "– Dasselbe auf app-2.",
-    "Wer ganz sicher gehen will, nimmt den Server vor Schritt 2 im Load Balancer als Ziel heraus und danach wieder hinein. Die Deployment-ID sorgt dafür, dass Browser in der Zwischenzeit nicht beide Versionen mischen."
+    "Damit Browser die Versionen nicht mischen, trägt jedes Image eine Deployment-ID (v-, beim Bauen fest). Die App fragt ihre Dateien mit ?dpl= an, sodass Caches unterwegs nichts Altes liefern, und erreicht eine Seite der alten Version eine neue Instanz, lädt der Browser beim nächsten Seitenwechsel die ganze Seite neu. Fehlt einer Instanz trotzdem eine Datei der anderen Version, repariert Flowplans eigene Prüfung des Builds die Seite. {since=0.10.0}"
    ]
   },
   {
@@ -9620,27 +9479,6 @@
     "``bash docker compose up -d ``",
     "Der Container lauscht auf Port 3000 (in der Compose-Datei nur an 127.0.0.1 gebunden, damit der Proxy davor sitzt). Das Volume flowplan-data auf /app/data hält alle Inhalte unabhängig vom Container. Eine feste Version wählst du mit FLOWPLAN_VERSION=0.7.0 in der .env.",
     "> Eine Instanz öffnet direkt mit der Anmeldung. Die Webseite flowplan.org und diese Dokumentation sind eigene Projekte; die gehostete Instanz läuft unter app.flowplan.org."
-   ]
-  },
-  {
-   "slug": "installation",
-   "page": "Installation mit Docker",
-   "heading": "Image selbst bauen",
-   "anchor": "image-selbst-bauen",
-   "paragraphs": [
-    "Aus dem Quellcode (github.com/yannicschuller/flowplan):",
-    "git clone https://github.com/yannicschuller/flowplan.git && cd flowplan",
-    "cp .env.example .env",
-    "docker compose up -d --build",
-    "Oder ohne Compose:",
-    "docker build -t flowplan:latest .",
-    "docker run -d --name flowplan \\",
-    "-p 127.0.0.1:3000:3000 \\",
-    "-v flowplan-data:/app/data \\",
-    "--env-file .env \\",
-    "flowplan:latest",
-    "Build-Argumente: PG_CLIENT_MAJOR (Standard 18) wählt die Version von pg_dump, pg_restore und psql im Image – mindestens die Hauptversion deines PostgreSQL-Servers (PostgreSQL). FLOWPLAN_SKIP_TYPECHECK=1 ist nur für die Entwicklung gedacht: Es überspringt die TypeScript-Prüfung beim Build, wenn sie wie in unserem CI schon gelaufen ist. FLOWPLAN_DEPLOYMENT_ID legt die Deployment-ID fest (Standard v-, off: keine), mit der Browser bei einem Rolling Update keine Versionen mischen (Hochverfügbarkeit). {since=0.10.0} FLOWPLAN_BUILD_CACHE=off baut ohne den Build-Cache von Next.js, wenn der Rechner beim Bauen knapp an Arbeitsspeicher ist. {since=0.16.0}",
-    "Das Image enthält Node und Litestream für die S3-Sicherung, auf Debian 13. Ein echtes curl ist nicht dabei; für Healthchecks, die im Container curl aufrufen (etwa der HTTP-Check von Coolify), steht ein kleiner Ersatz bereit, der genau das kann. {since=0.9.7} Flowplan läuft darin als UID 1000 (Benutzer node) oder, als root gestartet, als der Benutzer aus PUID/PGID {since=0.10.0} – nie als root (Volume-Rechte)."
    ]
   },
   {
@@ -16503,7 +16341,7 @@
     "– Locale mit UTF-8, etwa en_US.utf8 oder de_DE.utf8 – so ist es im offiziellen postgres-Image und bei den meisten verwalteten Diensten. Mit der Locale C findet die Suche chinesischen und japanischen Text zwar weiterhin richtig, aber deutlich langsamer.",
     "– Erweiterung pg_trgm für die Volltextsuche. Sie gehört zu jedem normalen PostgreSQL und ist „trusted“: Flowplan installiert sie selbst in ein eigenes Schema flowplan_ext, wenn die Rolle in der Datenbank Objekte anlegen darf (CREATE-Recht, als Eigentümerin der Datenbank gegeben). Sonst einmal als Administrator: CREATE EXTENSION pg_trgm;. Ohne pg_trgm funktioniert die Suche weiter, durchsucht aber jedes Mal alle Einträge (das Log sagt das).",
     "– Optional pgvector für die semantische KI-Suche. Ab pgvector 0.8 installiert Flowplan sie selbst wie pg_trgm. Vor 0.8 ist die Erweiterung nicht „trusted“ – dann führt ein Administrator in der Datenbank von Flowplan einmal CREATE EXTENSION vector; aus, und Flowplan nutzt sie ab dem nächsten Start. Ohne pgvector rechnet Flowplan die semantische Suche selbst, wie auf SQLite; abschalten lässt sie sich mit FLOWPLAN_PGVECTOR=off.",
-    "– Für die Sicherungen pg_dump und pg_restore mindestens in der Hauptversion des Servers. Das Docker-Image bringt die Werkzeuge von PostgreSQL 18 mit; sie sichern und spielen auf Servern von Version 16 bis 18 ein. Wer das Image selbst baut, wählt die Version mit --build-arg PG_CLIENT_MAJOR=18. Ohne Docker das Paket postgresql-client passend installieren oder mit FLOWPLAN_PG_BIN auf den Ordner mit den Programmen zeigen.",
+    "– Für die Sicherungen pg_dump und pg_restore mindestens in der Hauptversion des Servers. Das Docker-Image bringt die Werkzeuge von PostgreSQL 18 mit; sie sichern und spielen auf Servern von Version 16 bis 18 ein. Ohne Docker das Paket postgresql-client passend installieren oder mit FLOWPLAN_PG_BIN auf den Ordner mit den Programmen zeigen.",
     "-- als Administrator (Superuser) auf dem PostgreSQL-Server",
     "CREATE ROLE flowplan LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '<Passwort>';",
     "CREATE DATABASE flowplan OWNER flowplan;",
@@ -16584,7 +16422,7 @@
     "volumes:",
     "flowplan-data:",
     "postgres-data:",
-    "POSTGRES_PASSWORD (das Passwort der Rolle flowplan) und POSTGRES_ADMIN_PASSWORD (das des Superusers postgres aus dem Image, nur für die Verwaltung) stehen in der .env neben der compose.yaml (je openssl rand -hex 24). Das Skript postgres-init.sh aus dem Cluster-Beispiel legt beim ersten Start der Datenbank die Rolle flowplan ohne Superuser-Rechte an, gibt ihr die Datenbank flowplan und installiert die Erweiterungen in flowplan_ext – leg es neben die compose.yaml. Ein Volume aus einer älteren Fassung dieses Beispiels (POSTGRES_USER: flowplan) behält seine Rollen: Dort ist flowplan der Superuser, bis du ihn zurückstufst."
+    "POSTGRES_PASSWORD (das Passwort der Rolle flowplan) und POSTGRES_ADMIN_PASSWORD (das des Superusers postgres aus dem Image, nur für die Verwaltung) stehen in der .env neben der compose.yaml (je openssl rand -hex 24). Beim ersten Start der Datenbank legt ein eigenes Init-Skript die Rolle flowplan ohne Superuser-Rechte an, gibt ihr die Datenbank flowplan und installiert die Erweiterungen in flowplan_ext – leg es neben die compose.yaml. Ein Volume aus einer älteren Fassung dieses Beispiels (POSTGRES_USER: flowplan) behält seine Rollen: Dort ist flowplan der Superuser, bis du ihn zurückstufst."
    ]
   },
   {
@@ -16689,7 +16527,7 @@
     "– Nur Lesen wird wiederholt: eine lesende Abfrage außerhalb einer Transaktion einmal auf einer neuen Verbindung. Schreiben und Transaktionen nie – die Anfrage schlägt fehl, nichts bleibt halb gespeichert. Der Editor behält die Änderung im Browser und schickt sie erneut; ein Skript an der API versucht es selbst noch einmal, mit Idempotency-Key ohne doppelte Wirkung.",
     "– Der alte Primärserver als Replica: Antwortet die Adresse nach einem Failover schreibgeschützt (Fehler 25006), verwirft Flowplan alle bisherigen Verbindungen; neue erreichen den neuen Primärserver.",
     "Während des Umschaltens scheitern Anfragen, und /api/health/ready meldet die Datenbank als nicht erreichbar. Mit asynchroner Replikation können die letzten bestätigten Änderungen fehlen (bei Patroni hilft synchronous_mode).",
-    "Bewährt sind ein verwalteter Dienst (sein Endpunkt), Patroni mit HAProxy, der über Patronis REST-API nur zum Primärserver leitet, oder mit einer virtuellen IP, und PgBouncer vor einer dieser Adressen (oben). Ein DNS-Name geht auch, mit kurzer TTL. Die Varianten im Vergleich und ein ganzes Beispiel: Hochverfügbarkeit."
+    "Bewährt sind ein verwalteter Dienst (sein Endpunkt), Patroni mit HAProxy, der über Patronis REST-API nur zum Primärserver leitet, oder mit einer virtuellen IP, und PgBouncer vor einer dieser Adressen (oben). Ein DNS-Name geht auch, mit kurzer TTL."
    ]
   },
   {
@@ -20492,7 +20330,7 @@
     ":beta den aktuellen geprüften Entwicklungsstand (bis zu dreimal am Tag neu gebaut) oder ein neueres Release Testen neuer Funktionen, nicht für den Betrieb",
     ":sha-1a2b3c4 genau einen Build (die ersten sieben Zeichen des Commits) Fehlersuche, Vergleich zweier Builds",
     "Solange die Hauptversion 0 ist, können auch Nebenversionen (0.11 → 0.12) Breaking Changes enthalten. Deshalb ist :0.12 die beste Wahl: Fehlerbehebungen kommen mit jedem pull, den Sprung auf 0.13 machst du bewusst, nachdem du die Versionshinweise gelesen hast.",
-    "In der compose.yaml aus dem Repository wählt FLOWPLAN_VERSION in der .env das Tag (ohne Angabe latest):",
+    "In deiner compose.yaml wählt FLOWPLAN_VERSION in der .env das Tag (ohne Angabe latest):",
     "FLOWPLAN_VERSION=0.12",
     "Für die nächste Nebenversion änderst du die Zeile auf 0.13 und aktualisierst wie oben. Auf :beta erscheinen Funktionen vor dem Release – in dieser Dokumentation markiert mit „Neu in … · im :beta-Image“. Eine Beta-Instanz braucht ihr eigenes Volume und, mit S3, ihr eigenes S3_PREFIX (Coolify und Reverse Proxy); zurück von :beta auf ein älteres Release geht nur mit einer Sicherung."
    ]
@@ -25337,28 +25175,8 @@
    "paragraphs": [
     "Each instance brings the database schema up to its version on start (under a lock; they wait for each other). Cleaner is a separate step before the instances start, which fails loudly:",
     "DATABASE_URL=postgres://… node /app/scripts/db-schema.mjs",
-    "The Docker Compose example and the Helm chart work this way. The instances still check the schema at their start under the same lock (nothing to do then) and are ready only once it is current; FLOWPLAN_PG_SCHEMA_AUTO=off leaves it to the separate step alone. {since=0.10.0} The schema is only extended, never shrunk: during a rolling update, old and new instances run side by side.",
+    "The Helm chart works this way. The instances still check the schema at their start under the same lock (nothing to do then) and are ready only once it is current; FLOWPLAN_PG_SCHEMA_AUTO=off leaves it to the separate step alone. {since=0.10.0} The schema is only extended, never shrunk: during a rolling update, old and new instances run side by side.",
     "So that browsers do not mix versions meanwhile, every image carries a deployment id. {since=0.10.0}"
-   ]
-  },
-  {
-   "slug": "cluster",
-   "page": "Cluster mode",
-   "heading": "Docker Compose",
-   "anchor": "docker-compose",
-   "paragraphs": [
-    "A complete example lives in deploy/compose/cluster: PostgreSQL 16, Redis 7 with a password and without persistence, MinIO as S3 including bucket creation, the schema step, two Flowplan instances and Caddy as load balancer. It is meant for trying things out on one host and as a starting point; in production, run the database, Redis and storage as separate, backed-up services.",
-    "git clone https://github.com/yannicschuller/flowplan.git",
-    "cd flowplan/deploy/compose/cluster",
-    "cp .env.example .env    # replace every \"change-me\" value",
-    "docker compose up -d",
-    "In it:",
-    "– .env holds APP_URL and the passwords for PostgreSQL (POSTGRES_PASSWORD and POSTGRES_ADMIN_PASSWORD), Redis and MinIO – placeholders only, to be replaced. FLOWPLAN_SETUP_TOKEN (openssl rand -hex 24) {since=0.16.0}, FLOWPLAN_ENCRYPTION_KEY, WEB_PUSH_PUBLIC_KEY and WEB_PUSH_PRIVATE_KEY are required too – empty in .env.example; without them docker compose up stops with a hint (see Requirements).",
-    "– The schema service runs once before the instances (node /app/scripts/db-schema.mjs); the instances have FLOWPLAN_PG_SCHEMA_AUTO=off.",
-    "– flowplan-1 and flowplan-2 each have their own volume as a cache, FLOWPLAN_PG_POOL=20 and a health check on /api/health/ready. More instances: copy the flowplan-2 service and add it to the Caddyfile.",
-    "– Caddy distributes round robin over ready instances (health check on /api/health/ready) and passes live connections through unbuffered (flush_interval -1). For HTTPS, replace :8080 in the Caddyfile with your host name.",
-    "– PostgreSQL runs with max_connections=200. Flowplan connects as the role flowplan, which owns the database but is no superuser: POSTGRES_PASSWORD is its password, POSTGRES_ADMIN_PASSWORD that of the image's superuser postgres, for administration only. On the database's first start postgres-init.sh creates the role and installs pg_trgm (and pgvector when the image has it) into flowplan_ext. A volume made with an older version of the example keeps its roles – there flowplan is still a superuser until you demote it.",
-    "Another load balancer (nginx, Traefik, HAProxy) needs the same: health check on /api/health/ready, no buffering for server-sent events (/api/documents/live, /api/live and the cursor channels), long read timeouts, uploads up to 110 MB and FLOWPLAN_TRUSTED_PROXIES matching the number of proxies."
    ]
   },
   {
@@ -26229,7 +26047,6 @@
     "FLOWPLAN_WORKSPACE_QUOTA_MB unlimited Default storage quota per workspace in MB (0 = unlimited).",
     "FLOWPLAN_IMPORT_MAX_MB empty Largest file for imports from AFFiNE and other tools in MB, for everyone. Without it the largest upload applies (Settings → Instance → Limits & retention, or the person's own limit), at least 100 MB and at most 1024 MB. Only the AFFiNE workspace file (.affine) and Obsidian and Confluence ZIPs may exceed 100 MB {since=0.12.3} (unpacked at most 2 GB or twice the ZIP file); other ZIP exports stay at 100 MB. A proxy in front must let such large requests through.",
     "FLOWPLAN_SLACK_IMPORT_MAX_MB 500 Largest file for the Slack import in MB (at most 20480). {since=0.14.0}",
-    "FLOWPLAN_REQUEST_TIMEOUT 21600 Seconds within which a request must have arrived completely – uploads of several gigabytes take longer than the 5 minutes Node.js otherwise allows. 0 = no limit. Image only (docker/entrypoint.sh). Slow headers stay limited to 60 seconds. {since=0.11.3}",
     "FLOWPLAN_MAX_DOCUMENT_MB 16 Largest size of a collaboratively edited document (page or record document) in MB. Changes that would make a document grow beyond it are refused (\"The document is too large …\"); split larger content across several pages. Keeps every edit of a huge document from slowing the server down.",
     "FLOWPLAN_IMPORT_MAX_DOCS 10000 Largest number of pages per import from AFFiNE, Confluence, Evernote, Google Docs, Obsidian and Notion/Markdown: documents, folders, databases, whiteboards and collections; when importing as a new database, the number of records. Above it the preview shows the count and the import is refused (the message names the variable). Documents are converted one at a time; a higher value costs time, hardly memory.",
     "FLOWPLAN_IMPORT_MAX_FILES 20000 Largest number of files (images, attachments) per import from an AFFiNE workspace or snapshot; further ones are left out, the preview names their number and the variable. ZIP exports may have as many entries as pages and files together (at least 12,000).",
@@ -26265,7 +26082,7 @@
    "heading": "Do not set",
    "anchor": "do-not-set",
    "paragraphs": [
-    "The image sets NODE_ENV, PORT, HOSTNAME and NEXT_TELEMETRY_DISABLED itself, and FLOWPLAN_DROP_ROOT=1 (Flowplan's tools in the container give up root and run as PUID:PGID). The container's start sets FLOWPLAN_LITESTREAM_SSE_C when LITESTREAM_SSE_C_KEY is set; Settings → Instance → Storage & backup uses it to show whether the Litestream copy is encrypted. FLOWPLAN_DIST_DIR is only meant for parallel development servers, OIDC_ALLOW_LOCAL_HTTP only for tests with a provider on http://localhost, FLOWPLAN_GIT_ALLOW_HTTP only for tests of the Git export with an http:// server (no effect in production). FLOWPLAN_E2E_BUILD and FLOWPLAN_E2E_DEMO are only for the browser tests' own build (the demo sign-in in a production build); a published image doesn't contain that switch, and the variables have no effect there. {since=0.10.0} The same goes for FLOWPLAN_E2E_MAIL_RELAY: in that build it sends a made-up .test mail server of the browser tests to a local test server. {since=0.16.0} Version and commit (FLOWPLAN_VERSION, GIT_COMMIT, SOURCE_COMMIT) come from the build; FLOWPLAN_VERSION in .env only picks the image tag in compose.yaml."
+    "The image sets NODE_ENV, PORT, HOSTNAME and NEXT_TELEMETRY_DISABLED itself, and FLOWPLAN_DROP_ROOT=1 (Flowplan's tools in the container give up root and run as PUID:PGID). The container's start sets FLOWPLAN_LITESTREAM_SSE_C when LITESTREAM_SSE_C_KEY is set; Settings → Instance → Storage & backup uses it to show whether the Litestream copy is encrypted. FLOWPLAN_DIST_DIR is only meant for parallel development servers, OIDC_ALLOW_LOCAL_HTTP only for tests with a provider on http://localhost, FLOWPLAN_GIT_ALLOW_HTTP only for tests of the Git export with an http:// server (no effect in production). FLOWPLAN_E2E_BUILD and FLOWPLAN_E2E_DEMO are only for the browser tests' own build (the demo sign-in in a production build); a published image doesn't contain that switch, and the variables have no effect there. {since=0.10.0} The same goes for FLOWPLAN_E2E_MAIL_RELAY: in that build it sends a made-up .test mail server of the browser tests to a local test server. {since=0.16.0} FLOWPLAN_DEPLOYMENT_ID fixes the deployment id of a build (default v-, off: none), the same for every instance of one image, so that browsers do not mix versions during a rolling update (High availability). Version and commit (FLOWPLAN_VERSION, GIT_COMMIT, SOURCE_COMMIT) come from the build; FLOWPLAN_VERSION in .env only picks the image tag in compose.yaml."
    ]
   },
   {
@@ -26601,7 +26418,7 @@
    "heading": "Coolify",
    "anchor": "coolify",
    "paragraphs": [
-    "– Choose New resource → Docker Image (ghcr.io/yannicschuller/flowplan:latest) or Dockerfile from the Git repository.",
+    "– Choose New resource → Docker Image (ghcr.io/yannicschuller/flowplan:latest, the image published by upstream Flowplan).",
     "– Ports Exposes: 3000.",
     "– Enter the domain, e.g. https://flowplan.example.com. Coolify gets the certificate via Traefik.",
     "– Persistent Storage: a volume with the target /app/data.",
@@ -26679,9 +26496,8 @@
     "– In Coolify, turn on API access under Settings (and allow the CI runner's address if needed).",
     "– Under Keys & Tokens → API tokens, create a token with the deploy permission.",
     "– In the resource under Webhooks, copy the Deploy Webhook address, e.g. https://coolify.example.com/api/v1/deploy?uuid=…&force=false.",
-    "– In the GitHub repository under Settings → Secrets and variables → Actions, create the secrets COOLIFY_WEBHOOK (the address) and COOLIFY_TOKEN (the token). For a second instance of the flowplan repository that follows :beta, add its address as COOLIFY_BETA_WEBHOOK; COOLIFY_WEBHOOK is then the instance on :latest.",
+    "– In the GitHub repository under Settings → Secrets and variables → Actions, create the secrets COOLIFY_WEBHOOK (the address) and COOLIFY_TOKEN (the token).",
     "Repository Image in Coolify Rolled out on",
-    "flowplan, beta instance (COOLIFY_BETA_WEBHOOK) ghcr.io/yannicschuller/flowplan:beta every beta build (Actions → Docker image → Run workflow)",
     "flowplan, production instance (COOLIFY_WEBHOOK) ghcr.io/yannicschuller/flowplan:latest every release",
     "flowplan-website ghcr.io/yannicschuller/flowplan-website:latest every push to main, once CI has passed and the new image serves its pages",
     "flowplan-docs ghcr.io/yannicschuller/flowplan-docs:latest every push to main, once CI has passed and the new image serves its pages",
@@ -26747,7 +26563,7 @@
     "The largest upload (Limits & retention) may be up to 10240 MB (10 GB). Flowplan writes an uploaded file straight to disk as it arrives and puts it into the S3 bucket in parts; memory does not grow with it. For a file that large to arrive, every hop in front has to play along:",
     "– In parts {since=0.13.2}: the web app (and the desktop and mobile apps) sends files above 64 MB in parts of 50 MB and resumes an interrupted upload. A proxy limit of 64 MB or more is enough – Cloudflare's 100 MB, the Helm chart's ingress.bodySize (110 MB).",
     "– Size: a file sent in one request (the API's POST /api/upload) needs a proxy that lets it through – nginx client_max_body_size 10g;, Caddy without a request_body limit, Traefik without a buffering middleware (or maxRequestBodyBytes that large).",
-    "– Time: Traefik may abort requests that have not arrived within 60 seconds (readTimeout) – in Coolify too. This applies per part: 50 MB need about 7 Mbit/s upload. If uploads stop after about a minute, under Servers → Proxy add --entrypoints.http.transport.respondingTimeouts.readTimeout=0 and --entrypoints.https.transport.respondingTimeouts.readTimeout=0 (or e.g. =6h) to the configuration and restart the proxy. nginx needs proxy_request_buffering off; (else it buffers the file on disk) and a generous client_body_timeout; Caddy does not limit the duration. Inside the container FLOWPLAN_REQUEST_TIMEOUT applies (default 6 hours, Configuration).",
+    "– Time: Traefik may abort requests that have not arrived within 60 seconds (readTimeout) – in Coolify too. This applies per part: 50 MB need about 7 Mbit/s upload. If uploads stop after about a minute, under Servers → Proxy add --entrypoints.http.transport.respondingTimeouts.readTimeout=0 and --entrypoints.https.transport.respondingTimeouts.readTimeout=0 (or e.g. =6h) to the configuration and restart the proxy. nginx needs proxy_request_buffering off; (else it buffers the file on disk) and a generous client_body_timeout; Caddy does not limit the duration.",
     "– Cloudflare (proxied) lets at most 100 MB per request through on the Free and Pro plans – enough for the parts; larger single requests need a route around it.",
     "– Space: while it is uploaded, the file lies in uploads/.incoming (parts in tmp/uploads) in the data directory; Flowplan removes what an aborted upload left after a day (parts after 6 hours).",
     "What reads a file into memory as a whole keeps its own limit of 1 GB per file: files in a Flowplan archive, Anki packages, attachments from the Notion and BookStack imports, pictures in whiteboard imports and the AFFiNE workspace file. Photos, voice memos and PDFs from the apps (sharing, widgets, quick capture) are limited to 100 MB per request."
@@ -31436,7 +31252,7 @@
    "anchor": "active-active-cluster-mode",
    "paragraphs": [
     "In cluster mode all instances run at once. They share live editing, presence, rate limits and the parallel AI answers through Redis, all data is in PostgreSQL, all files in the bucket; any instance answers imports and print views. No sticky sessions are needed. When an instance fails, the load balancer takes it out after the next health check, and another one takes over the timed jobs within seconds.",
-    "Two single points remain: PostgreSQL (see Failover and replicas and below) and Redis. When Redis fails, everyone keeps working; only live changes between instances arrive late. Set FLOWPLAN_READY_REQUIRE=database,objectStorage for that – otherwise every instance reports \"not ready\" and the load balancer has no target left."
+    "Two single points remain: PostgreSQL (see Failover and replicas) and Redis. When Redis fails, everyone keeps working; only live changes between instances arrive late. Set FLOWPLAN_READY_REQUIRE=database,objectStorage for that – otherwise every instance reports \"not ready\" and the load balancer has no target left."
    ]
   },
   {
@@ -31446,126 +31262,7 @@
    "anchor": "updates-without-downtime",
    "paragraphs": [
     "One instance after the other: stop it, start the new image, wait until it is ready, then the next one. On SIGTERM an instance answers 503 on /api/health/ready at once, finishes open requests and hands on live connections and the lead (stop_grace_period: 30s). The new version only extends the schema, so old instances keep working with it.",
-    "So that browsers do not mix versions, every image carries a deployment id (v-, fixed at build time). The app requests its files with ?dpl=, so caches on the way serve nothing stale, and when a page of the old version reaches a new instance, the browser reloads the whole page at the next navigation. Should an instance still lack a file of the other version, Flowplan's own build check heals the page. Building the image yourself, set the id with FLOWPLAN_DEPLOYMENT_ID (--build-arg FLOWPLAN_DEPLOYMENT_ID=…) – the same for every instance of one image – or switch it off with off. {since=0.10.0}"
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "High availability",
-   "heading": "Example: Hetzner Cloud",
-   "anchor": "example-hetzner-cloud",
-   "paragraphs": [
-    "A cluster with two Flowplan servers behind the Hetzner Load Balancer, Redis and PostgreSQL in a private network, and files in Hetzner Object Storage. The files for it are in the repository under deploy/compose/hetzner. Names, plans and menus change – the Hetzner Console is what counts.",
-    "Internet ── HTTPS ──▶ Load Balancer (public IP, certificate)",
-    "│  private network 10.0.0.0/16",
-    "┌───────────┴───────────┐",
-    "app-1 :3000             app-2 :3000      Flowplan (FLOWPLAN_CLUSTER=1)",
-    "└─────┬───────────┬─────┘",
-    "redis :6379   postgres :5432        private network only",
-    "Object Storage (S3, over HTTPS)"
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "High availability",
-   "heading": "Servers and network",
-   "anchor": "servers-and-network",
-   "paragraphs": [
-    "All servers in the same location (e.g. Falkenstein, fsn1), with Ubuntu 24.04 and your SSH key.",
-    "Server Size Note",
-    "app-1, app-2 2 vCPU, 4 GB RAM each (the smallest type of that size, Arm or x86) each carries about 25–30 active people; more app servers for more people",
-    "redis the smallest type stores nothing permanently",
-    "postgres 2 vCPU, 4 GB RAM; from about 60 active people 4 vCPU, 8 GB, ideally with dedicated vCPUs or one of the options below",
-    "– Network: under Networks, create a private network (e.g. 10.0.0.0/16) and attach every server and the load balancer. Flowplan, Redis and PostgreSQL listen on their private address only.",
-    "– Placement group: put app-1 and app-2 into a placement group of type spread, so they do not run on the same physical host.",
-    "– Firewall: one Cloud Firewall for every server: inbound only TCP 22 from your address. The app servers need no public ports – the load balancer reaches them through the private network. The Cloud Firewall only applies to the public interface, so protect Redis and PostgreSQL with a password as well and bind them to the private address (Docker bypasses ufw)."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "High availability",
-   "heading": "Object Storage",
-   "anchor": "object-storage",
-   "paragraphs": [
-    "Under Object Storage, create a private bucket in the same location and create a key under S3 credentials (the secret is shown only once). Endpoint and region follow the location, e.g. S3_ENDPOINT=https://fsn1.your-objectstorage.com and S3_REGION=fsn1 – use the endpoint the console shows for your bucket. With FLOWPLAN_ENCRYPTION_KEY, files and backups are stored there encrypted."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "High availability",
-   "heading": "PostgreSQL",
-   "anchor": "postgresql",
-   "paragraphs": [
-    "Option The database server fails Effort",
-    "One PostgreSQL server with backups (postgres.yaml in the example) Flowplan is down until the server runs again or is rebuilt from the backup low: one server, backups as below",
-    "Patroni on three small servers with etcd, HAProxy locally on every app server another server takes over within seconds high: run and monitor Patroni, etcd and HAProxy",
-    "Managed service of a provider with a data centre nearby the provider switches over low, but the database sits outside the private network: only with TLS (sslmode=require) and access only from your servers' addresses",
-    "If Hetzner offers no managed PostgreSQL in your location, pick a provider nearby – every query travels that distance. How Flowplan handles a failover and which address belongs in DATABASE_URL is under Failover and replicas. With Patroni, DATABASE_URL points to 127.0.0.1:5000, where HAProxy offers only the primary."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "High availability",
-   "heading": "Redis",
-   "anchor": "redis",
-   "paragraphs": [
-    "A small server with redis.yaml from the example: a password, no persistence, on the private address only. A managed Redis with a fixed address works too (rediss:// with TLS); Redis Sentinel and Redis Cluster do not. With FLOWPLAN_READY_REQUIRE=database,objectStorage (as in .env.example), Flowplan stays ready while Redis is briefly away."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "High availability",
-   "heading": "Load balancer",
-   "anchor": "load-balancer",
-   "paragraphs": [
-    "Under Load Balancers, create a load balancer in the same location (the smallest type is enough) and attach it to the private network:",
-    "Setting Value",
-    "Targets app-1 and app-2, through the private network",
-    "Service HTTPS, port 443 → destination port 3000; a certificate managed by Hetzner (Let's Encrypt; the DNS zone must be at Hetzner for that) or one you upload",
-    "HTTP → HTTPS switch the redirect on",
-    "Health check HTTP, port 3000, path /api/health/ready, every 5–10 seconds, timeout 5 seconds, status 200",
-    "Sticky sessions off – not needed",
-    "Proxy protocol off",
-    "Algorithm round robin or least connections",
-    "The load balancer sets X-Forwarded-For, which is why .env has FLOWPLAN_TRUSTED_PROXIES=1. Live connections are server-sent events: the load balancer has to pass them through unbuffered, and Flowplan sends a heartbeat regularly so they are not closed for silence. After setting up, check that a second person's changes appear at once and that a large import (up to 100 MB) goes through. Finally point your domain's A and AAAA records at the load balancer's addresses."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "High availability",
-   "heading": "Setting up the app servers",
-   "anchor": "setting-up-the-app-servers",
-   "paragraphs": [
-    "– Install Docker following the official guide.",
-    "– Get the example files: git clone https://github.com/yannicschuller/flowplan.git and copy what is in deploy/compose/hetzner to /opt/flowplan.",
-    "– Create the keys once – openssl rand -base64 32 for FLOWPLAN_ENCRYPTION_KEY, npx web-push generate-vapid-keys for the push keys – and keep a copy apart from the backups.",
-    "– cp .env.example .env and fill it in: domain, database, Redis, bucket, keys, setup token. .env is the same on both app servers except for PRIVATE_IP and FLOWPLAN_INSTANCE_ID.",
-    "– docker compose up -d on app-1 first, once it is ready on app-2; then create the first account at https:///register?setup=."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "High availability",
-   "heading": "Backups",
-   "anchor": "backups",
-   "paragraphs": [
-    "– Switch on the scheduled backup under Settings → Instance → Storage & backup: the leading instance writes a pg_dump archive into the bucket under /backups/ daily (or hourly), encrypted with FLOWPLAN_ENCRYPTION_KEY (Backups with pg_dump).",
-    "– A second copy outside the bucket, e.g. via SFTP to a Hetzner Storage Box – a fault in the bucket then does not hit both.",
-    "– The database server additionally with Hetzner's backups (images of the disk); with Patroni, or to restore to any point in time, WAL archiving (e.g. pgBackRest) into a bucket of its own.",
-    "– The app servers hold nothing that is not in the bucket or the database – a new server with the same .env replaces an old one."
-   ]
-  },
-  {
-   "slug": "high-availability",
-   "page": "High availability",
-   "heading": "Updates",
-   "anchor": "updates",
-   "paragraphs": [
-    "– Read the release notes and set FLOWPLAN_VERSION in .env on both servers to the new version.",
-    "– On app-1: docker compose pull && docker compose up -d. The old instance answers 503, the load balancer takes it out, and the new one brings the schema up to date.",
-    "– Wait until the load balancer shows app-1 as healthy again (or curl http://:3000/api/health/ready).",
-    "– The same on app-2.",
-    "To be on the safe side, remove the server as a target in the load balancer before step 2 and add it back afterwards. The deployment id makes sure browsers do not mix both versions in the meantime."
+    "So that browsers do not mix versions, every image carries a deployment id (v-, fixed at build time). The app requests its files with ?dpl=, so caches on the way serve nothing stale, and when a page of the old version reaches a new instance, the browser reloads the whole page at the next navigation. Should an instance still lack a file of the other version, Flowplan's own build check heals the page. {since=0.10.0}"
    ]
   },
   {
@@ -32120,27 +31817,6 @@
     "``bash docker compose up -d ``",
     "The container listens on port 3000 (bound to 127.0.0.1 only in the Compose file, so that the proxy sits in front of it). The volume flowplan-data on /app/data holds all content independently of the container. Choose a fixed version with FLOWPLAN_VERSION=0.7.0 in .env.",
     "> An instance opens with the sign-in page. The website flowplan.org and this documentation are separate projects; the hosted instance runs at app.flowplan.org."
-   ]
-  },
-  {
-   "slug": "installation",
-   "page": "Installation with Docker",
-   "heading": "Build the image yourself",
-   "anchor": "build-the-image-yourself",
-   "paragraphs": [
-    "From the source code (github.com/yannicschuller/flowplan):",
-    "git clone https://github.com/yannicschuller/flowplan.git && cd flowplan",
-    "cp .env.example .env",
-    "docker compose up -d --build",
-    "Or without Compose:",
-    "docker build -t flowplan:latest .",
-    "docker run -d --name flowplan \\",
-    "-p 127.0.0.1:3000:3000 \\",
-    "-v flowplan-data:/app/data \\",
-    "--env-file .env \\",
-    "flowplan:latest",
-    "Build arguments: PG_CLIENT_MAJOR (default 18) chooses the version of pg_dump, pg_restore and psql in the image – at least your PostgreSQL server's major version (PostgreSQL). FLOWPLAN_SKIP_TYPECHECK=1 is meant for development only: it skips the TypeScript check during the build when it already ran, as in our CI. FLOWPLAN_DEPLOYMENT_ID sets the deployment id (default v-, off: none) that keeps browsers from mixing versions during a rolling update (High availability). {since=0.10.0} FLOWPLAN_BUILD_CACHE=off builds without Next.js's build cache when the machine is short of memory while building. {since=0.16.0}",
-    "The image contains Node and Litestream for the S3 backup, on Debian 13. There is no real curl; for health checks that call curl inside the container (such as Coolify's HTTP check) a small stand-in is there that does exactly that. {since=0.9.7} Flowplan runs in it as UID 1000 (the user node), or as the user from PUID/PGID when started as root {since=0.10.0} – never as root (Volume permissions)."
    ]
   },
   {
@@ -39001,7 +38677,7 @@
     "– A UTF-8 locale such as en_US.utf8 or de_DE.utf8 – the official postgres image and most managed services use one. With the C locale, search still finds Chinese and Japanese text correctly, but much more slowly.",
     "– The pg_trgm extension for full-text search. It ships with every regular PostgreSQL and is \"trusted\": Flowplan installs it itself into a schema of its own, flowplan_ext, if the role may create objects in the database (CREATE privilege, which the database owner has). Otherwise run CREATE EXTENSION pg_trgm; once as an administrator. Without pg_trgm search keeps working, but scans every entry each time (the log says so).",
     "– Optionally pgvector for semantic AI search. From pgvector 0.8 on, Flowplan installs it itself like pg_trgm. Before 0.8 the extension is not \"trusted\" – an administrator then runs CREATE EXTENSION vector; once in Flowplan's database, and Flowplan uses it from its next start. Without pgvector, Flowplan computes semantic search itself, as on SQLite; switch it off with FLOWPLAN_PGVECTOR=off.",
-    "– For backups, pg_dump and pg_restore of at least the server's major version. The Docker image ships the PostgreSQL 18 tools; they back up and restore on servers from version 16 to 18. If you build the image yourself, choose the version with --build-arg PG_CLIENT_MAJOR=18. Without Docker, install a matching postgresql-client package or point FLOWPLAN_PG_BIN at the folder holding the programs.",
+    "– For backups, pg_dump and pg_restore of at least the server's major version. The Docker image ships the PostgreSQL 18 tools; they back up and restore on servers from version 16 to 18. Without Docker, install a matching postgresql-client package or point FLOWPLAN_PG_BIN at the folder holding the programs.",
     "-- as an administrator (superuser) on the PostgreSQL server",
     "CREATE ROLE flowplan LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '<password>';",
     "CREATE DATABASE flowplan OWNER flowplan;",
@@ -39082,7 +38758,7 @@
     "volumes:",
     "flowplan-data:",
     "postgres-data:",
-    "POSTGRES_PASSWORD (the password of the role flowplan) and POSTGRES_ADMIN_PASSWORD (that of the image's superuser postgres, for administration only) go into the .env next to compose.yaml (openssl rand -hex 24 each). The script postgres-init.sh from the cluster example creates the role flowplan without superuser rights on the database's first start, gives it the database flowplan and installs the extensions into flowplan_ext – put it next to compose.yaml. A volume made with an older version of this example (POSTGRES_USER: flowplan) keeps its roles: there flowplan is the superuser until you demote it."
+    "POSTGRES_PASSWORD (the password of the role flowplan) and POSTGRES_ADMIN_PASSWORD (that of the image's superuser postgres, for administration only) go into the .env next to compose.yaml (openssl rand -hex 24 each). On the database's first start, an init script of your own creates the role flowplan without superuser rights on the database flowplan and installs the extensions into flowplan_ext – put it next to compose.yaml. A volume made with an older version of this example (POSTGRES_USER: flowplan) keeps its roles: there flowplan is the superuser until you demote it."
    ]
   },
   {
@@ -39187,7 +38863,7 @@
     "– Only reads are repeated: a read-only statement outside a transaction once, on a new connection. Writes and transactions never – the request fails, nothing stays half-saved. The editor keeps the change in the browser and sends it again; a script on the API tries again itself, with Idempotency-Key without a double effect.",
     "– The old primary as a replica: when the address answers read-only after a failover (error 25006), Flowplan drops every existing connection; new ones reach the new primary.",
     "While the switch happens, requests fail and /api/health/ready reports the database as unreachable. With asynchronous replication the last confirmed changes may be missing (Patroni: synchronous_mode helps).",
-    "Proven are a managed service (its endpoint), Patroni with HAProxy routing only to the primary through Patroni's REST API, or with a virtual IP, and PgBouncer in front of one of these (above). A DNS name works too, with a short TTL. The options compared, and a whole example: High availability."
+    "Proven are a managed service (its endpoint), Patroni with HAProxy routing only to the primary through Patroni's REST API, or with a virtual IP, and PgBouncer in front of one of these (above). A DNS name works too, with a short TTL."
    ]
   },
   {
@@ -42990,7 +42666,7 @@
     ":beta the latest checked development build (up to three a day), or a release if that is newer testing new features, not for production",
     ":sha-1a2b3c4 exactly one build (the first seven characters of the commit) troubleshooting, comparing two builds",
     "As long as the major version is 0, minor versions (0.11 → 0.12) can contain breaking changes too. That is why :0.12 is the best choice: bug fixes come with every pull, and you make the step to 0.13 deliberately, after reading the release notes.",
-    "In the repository's compose.yaml, FLOWPLAN_VERSION in .env chooses the tag (latest when unset):",
+    "In your compose.yaml, FLOWPLAN_VERSION in .env chooses the tag (latest when unset):",
     "FLOWPLAN_VERSION=0.12",
     "For the next minor version, change the line to 0.13 and update as above. Features show up on :beta before the release – in these docs they are marked \"New in … · in the :beta image\". A beta instance needs its own volume and, with S3, its own S3_PREFIX (Coolify and reverse proxies); going back from :beta to an older release only works with a backup."
    ]

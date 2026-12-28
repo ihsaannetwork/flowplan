@@ -1,5 +1,5 @@
-// scripts/litestream-replica-reset.mjs, run by docker/entrypoint.sh before
-// `litestream replicate` when the marker says "remote": deletes every object
+// scripts/litestream-replica-reset.mjs, run before `litestream replicate`
+// when the marker says "remote": deletes every object
 // under <S3_PREFIX>/db/ and nothing else, page by page, and refuses
 // prefixes that are not plainly <prefix>/db/. Against the in-process S3
 // stand-in (tests/helpers/fake-s3.ts), never the network.
@@ -24,7 +24,7 @@ const env = (extra: Record<string, string | undefined> = {}) => ({
   S3_PREFIX: "flowplan",
   ...extra,
 });
-// The command as the entrypoint runs it: exit code and output.
+// The command as a start script runs it: exit code and output.
 function runScript(vars: Record<string, string | undefined>) {
   return new Promise<{ code: number | null; text: string }>((resolve) => {
     const child = spawn(process.execPath, ["scripts/litestream-replica-reset.mjs"], { env: { ...vars, PATH: process.env.PATH } as unknown as NodeJS.ProcessEnv, stdio: ["ignore", "pipe", "pipe"] });

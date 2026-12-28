@@ -26,6 +26,34 @@ Confirmed by Mikhail Wijanarko on 27 December 2026:
 Open question: whether FlowPlan replaces Notion for IHSAAN or runs beside
 Notion is not decided. Do not assume either answer in code or copy.
 
+## Docker deployment removed (this fork)
+
+28 December 2026: the Docker deployment is removed from this fork, because
+IHSAAN runs FlowPlan on Workers (above). Deleted: `Dockerfile`,
+`.dockerignore`, `docker/`, the root `compose.yaml` and `deploy/compose/`,
+the Docker image and beta workflows (`.github/workflows/docker.yml`,
+`beta.yml`, with the release workflow's image job, its Dependabot Docker
+entry and the standalone archives that were packed from the image), and the
+tests that only exercised the image (`tests/docker-data-lock.test.ts`,
+`tests/docker-user.test.ts`, `tests/healthcheck-curl.test.ts`; the shared
+drop-root tests are now `tests/drop-root.test.ts`).
+
+Retained on purpose:
+
+- The Helm chart (`deploy/helm/flowplan`), `render.yaml`,
+  `.do/deploy.template.yaml` and `deploy/install.sh` with
+  `deploy/cloud-init.yaml` pull the image published by upstream Flowplan
+  (`ghcr.io/yannicschuller/flowplan`); they do not build one here.
+- The standalone Node.js server (`next build`, `server.js`,
+  `scripts/processes.mjs`, `npm run check:standalone`) is unchanged; the
+  release no longer attaches standalone archives.
+- CI's PostgreSQL (and Redis) service containers are test infrastructure,
+  not an app deployment, and stay.
+- App code that mentions Docker as an install method it detects
+  (`FLOWPLAN_INSTALL_METHOD`, the update command for a Compose install) and
+  the Litestream marker files a start script may write stay for standalone
+  and upstream-image installs.
+
 ## Why Workers needs code changes
 
 Turning features off helps, but it does not make the current code run on

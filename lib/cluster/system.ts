@@ -36,7 +36,7 @@ export type SystemOverview = {
   // database without the single-instance lock (lib/cluster/single-instance.ts).
   secondInstances: SecondInstance[];
   // SQLite: a second container on the same data folder waits for its lock
-  // (docker/entrypoint.sh, lib/cluster/data-dir-lock.ts).
+  // (the published image's entrypoint, lib/cluster/data-dir-lock.ts).
   waitingContainer: WaitingContainer | null;
   // SQLite with Litestream: whether the replica in the bucket is stuck and
   // its repair (lib/litestream-health.ts); null when it does not apply.

@@ -15,7 +15,7 @@
 // The client tools must be at least the server's major version (pg_dump
 // refuses newer servers): FLOWPLAN_PG_BIN names their folder; otherwise
 // PATH and the usual Debian/Ubuntu folders (/usr/lib/postgresql/<n>/bin),
-// the newest that fits. The Docker image brings them (Dockerfile).
+// the newest that fits. The published image brings them.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { closeSync, existsSync, openSync, readSync, readdirSync, rmSync, writeFileSync } from "node:fs";

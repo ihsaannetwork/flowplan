@@ -129,12 +129,3 @@ test("a setup token with a + also works when the link turned it into a space", a
     process.env.FLOWPLAN_SETUP_TOKEN = before;
   }
 });
-
-test("the cluster example ships no setup token and compose refuses to start without one", async () => {
-  const { readFileSync } = await import("node:fs");
-  const dir = join(import.meta.dirname, "../deploy/compose/cluster");
-  const env = readFileSync(join(dir, ".env.example"), "utf8");
-  assert.match(env, /^FLOWPLAN_SETUP_TOKEN=$/m);
-  assert.match(env, /openssl rand -hex 24/);
-  assert.match(readFileSync(join(dir, "compose.yaml"), "utf8"), /FLOWPLAN_SETUP_TOKEN: \$\{FLOWPLAN_SETUP_TOKEN:\?[^}]+\}/);
-});

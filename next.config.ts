@@ -24,7 +24,7 @@ const pkg = JSON.parse(readFileSync("./package.json", "utf8")) as { version: str
 // sends it with client-side navigations and reloads the page instead of
 // navigating when the server's id differs. It must be the same for every
 // instance of one image, so it is fixed at build time:
-// FLOWPLAN_DEPLOYMENT_ID (build argument of the Dockerfile; "off": none),
+// FLOWPLAN_DEPLOYMENT_ID (an image build argument; "off": none),
 // else NEXT_DEPLOYMENT_ID, else v<version>-<commit> when the commit is
 // known (GIT_COMMIT/SOURCE_COMMIT or the checkout), else none. Not for the
 // development server. Next.js does not route by it: a file an instance does
@@ -42,7 +42,7 @@ const deployment = deploymentId();
 
 // The browser specs' build (lib/e2e-build.ts, scripts/build-e2e.mjs) takes
 // the demo sign-in. Never in an image: every image build sets
-// FLOWPLAN_CHANNEL (docker.yml), and the two together stop the build.
+// FLOWPLAN_CHANNEL (set by image builds), and the two together stop the build.
 const e2eBuild = process.env.FLOWPLAN_E2E_BUILD === "1";
 if (e2eBuild && process.env.FLOWPLAN_CHANNEL)
   throw new Error("FLOWPLAN_E2E_BUILD=1 is for the browser specs' build only, not for an image (FLOWPLAN_CHANNEL is set).");
@@ -127,8 +127,8 @@ const config: NextConfig = {
   },
   // next/image is not used: no image optimisation on the server. sharp is
   // used only to draw the pictures of link cards anew (lib/link-pictures.ts,
-  // #455) – its glibc build goes into the image (scripts/standalone-arch.mjs
-  // swaps it for the target CPU), the musl and WebAssembly builds stay out.
+  // #455) – its glibc build goes into the image, the musl and WebAssembly
+  // builds stay out.
   images: { unoptimized: true },
   // CalDAV collections end in "/"; proxy.ts redirects pages itself.
   skipTrailingSlashRedirect: true,

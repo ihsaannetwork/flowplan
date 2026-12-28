@@ -1,11 +1,11 @@
-// Flowplan's helper scripts in the Docker image (#193). The image starts as
-// root so that docker/entrypoint.sh can give the data folder to PUID:PGID,
-// so docker exec runs as root as well. A file a script wrote as root – a
+// Flowplan's helper scripts in the published image (#193). The image starts
+// as root so that its entrypoint can give the data folder to PUID:PGID, so
+// docker exec runs as root as well. A file a script wrote as root – a
 // staged move, a decrypted backup, SQLite's -wal and -shm – would belong to
 // root and the app could not write it any more. Imported before anything
-// else: started as root in the image (FLOWPLAN_DROP_ROOT=1, Dockerfile), the
-// script continues as PUID:PGID (default 1000:1000, PGID defaults to PUID),
-// the user the app runs as, the same as the entrypoint; PUID/PGID 0 are
+// else: started as root in the image (FLOWPLAN_DROP_ROOT=1), the script
+// continues as PUID:PGID (default 1000:1000, PGID defaults to PUID), the
+// user the app runs as, the same as the entrypoint; PUID/PGID 0 are
 // refused. Outside the image, or started as any other user, it does nothing.
 import { execFileSync } from "node:child_process";
 import { lstatSync, readdirSync } from "node:fs";

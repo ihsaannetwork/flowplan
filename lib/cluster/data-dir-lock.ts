@@ -1,4 +1,4 @@
-// SQLite: one container per data folder. docker/entrypoint.sh holds an
+// SQLite: one container per data folder. the published image's entrypoint holds an
 // exclusive flock on <data>/.flowplan.lock for the container's life. A
 // second container on the same folder (a rollout with overlap, two services
 // on one volume) serves anyway but starts no Litestream until the lock is

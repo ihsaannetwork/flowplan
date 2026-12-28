@@ -2,8 +2,8 @@
 // The draw.io editor that Flowplan ships (#454): the web app of the pinned
 // jgraph/drawio release (scripts/drawio.json, Apache-2.0), served under
 // /drawio/<version>/ by app/drawio/[...path]/route.ts. Not in git (about
-// 50 MB): the Dockerfile runs this script while building the image, CI's
-// browser specs and local development run it before their build.
+// 50 MB): an image build runs this script, CI's browser specs and local
+// development run it before their build.
 //
 //   node scripts/drawio-fetch.mjs [target]        default: vendor/drawio
 //     --archive <draw.war>  use a downloaded archive instead of the network

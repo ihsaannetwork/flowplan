@@ -27,7 +27,7 @@ export type AboutInfo = {
   version: string;
   commit: string;
   builtAt: string;
-  // From the image build (FLOWPLAN_CHANNEL, .github/workflows/docker.yml);
+  // From the image build (FLOWPLAN_CHANNEL from the image build);
   // "" when not known (development, own builds).
   channel: ReleaseChannel;
   // The source of the running code; `customSource`: FLOWPLAN_SOURCE_URL.

@@ -12,7 +12,7 @@ import { resolve } from "node:path";
 // database and uploads (lib/instance-move-pull.ts, MOVE_EXTRAS).
 const MOVE_EXTRAS = ["web-push-keys.json", "secrets.key"];
 // In restore-pending: only the database is restored, the uploads stay
-// (docker/entrypoint.sh reads the same marker).
+// (the published image's entrypoint reads the same marker).
 export const KEEP_UPLOADS = "KEEP-UPLOADS";
 
 // Swaps a validated instance restore into place before the database opens.

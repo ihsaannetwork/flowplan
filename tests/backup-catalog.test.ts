@@ -158,8 +158,6 @@ test("a database-only restore keeps the files when it is applied", () => {
   assert.equal(readFileSync(join(previous, "flowplan.sqlite"), "utf8"), "old");
   assert.equal(readFileSync(join(data, "uploads", "file1"), "utf8"), "kept");
   assert.equal(existsSync(join(previous, "uploads")), false);
-  // The container's start does the same (docker/entrypoint.sh).
-  assert.match(readFileSync("docker/entrypoint.sh", "utf8"), /restore-pending\/KEEP-UPLOADS/);
 });
 
 test("S3: the bucket's backups are listed, checked and restored from", async () => {

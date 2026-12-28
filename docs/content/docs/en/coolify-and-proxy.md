@@ -11,7 +11,7 @@ Flowplan only needs an HTTPS proxy in front of it. WebSockets are not needed: co
 
 ::: steps
 
-1. Choose **New resource → Docker Image** (`ghcr.io/yannicschuller/flowplan:latest`) or **Dockerfile** from the Git repository.
+1. Choose **New resource → Docker Image** (`ghcr.io/yannicschuller/flowplan:latest`, the image published by upstream Flowplan).
 2. **Ports Exposes**: `3000`.
 3. Enter the domain, e.g. `https://flowplan.example.com`. Coolify gets the certificate via Traefik.
 4. **Persistent Storage**: a volume with the target `/app/data`.
@@ -88,13 +88,12 @@ Coolify does not watch the registry itself. The repositories' image workflows th
 1. In Coolify, turn on API access under **Settings** (and allow the CI runner's address if needed).
 2. Under **Keys & Tokens → API tokens**, create a token with the *deploy* permission.
 3. In the resource under **Webhooks**, copy the *Deploy Webhook* address, e.g. `https://coolify.example.com/api/v1/deploy?uuid=…&force=false`.
-4. In the GitHub repository under **Settings → Secrets and variables → Actions**, create the secrets `COOLIFY_WEBHOOK` (the address) and `COOLIFY_TOKEN` (the token). For a second instance of the flowplan repository that follows `:beta`, add its address as `COOLIFY_BETA_WEBHOOK`; `COOLIFY_WEBHOOK` is then the instance on `:latest`.
+4. In the GitHub repository under **Settings → Secrets and variables → Actions**, create the secrets `COOLIFY_WEBHOOK` (the address) and `COOLIFY_TOKEN` (the token).
 
 :::
 
 | Repository | Image in Coolify | Rolled out on |
 | --- | --- | --- |
-| flowplan, beta instance (`COOLIFY_BETA_WEBHOOK`) | `ghcr.io/yannicschuller/flowplan:beta` | every beta build (**Actions → Docker image → Run workflow**) |
 | flowplan, production instance (`COOLIFY_WEBHOOK`) | `ghcr.io/yannicschuller/flowplan:latest` | every release |
 | flowplan-website | `ghcr.io/yannicschuller/flowplan-website:latest` | every push to `main`, once CI has passed and the new image serves its pages |
 | flowplan-docs | `ghcr.io/yannicschuller/flowplan-docs:latest` | every push to `main`, once CI has passed and the new image serves its pages |
@@ -157,7 +156,7 @@ The **largest upload** ([Limits & retention](/en/administration#limits-retention
 
 - **In parts** {since=0.13.2}: the web app (and the desktop and mobile apps) sends files above 64 MB in parts of 50 MB and resumes an interrupted upload. A proxy limit of 64 MB or more is enough – Cloudflare's 100 MB, the [Helm chart's](/en/kubernetes) `ingress.bodySize` (110 MB).
 - **Size:** a file sent in one request (the API's `POST /api/upload`) needs a proxy that lets it through – nginx `client_max_body_size 10g;`, Caddy without a `request_body` limit, Traefik without a `buffering` middleware (or `maxRequestBodyBytes` that large).
-- **Time:** Traefik may abort requests that have not arrived within 60 seconds (`readTimeout`) – in **Coolify** too. This applies per part: 50 MB need about 7 Mbit/s upload. If uploads stop after about a minute, under **Servers → Proxy** add `--entrypoints.http.transport.respondingTimeouts.readTimeout=0` and `--entrypoints.https.transport.respondingTimeouts.readTimeout=0` (or e.g. `=6h`) to the configuration and restart the proxy. nginx needs `proxy_request_buffering off;` (else it buffers the file on disk) and a generous `client_body_timeout`; Caddy does not limit the duration. Inside the container `FLOWPLAN_REQUEST_TIMEOUT` applies (default 6 hours, [Configuration](/en/configuration)).
+- **Time:** Traefik may abort requests that have not arrived within 60 seconds (`readTimeout`) – in **Coolify** too. This applies per part: 50 MB need about 7 Mbit/s upload. If uploads stop after about a minute, under **Servers → Proxy** add `--entrypoints.http.transport.respondingTimeouts.readTimeout=0` and `--entrypoints.https.transport.respondingTimeouts.readTimeout=0` (or e.g. `=6h`) to the configuration and restart the proxy. nginx needs `proxy_request_buffering off;` (else it buffers the file on disk) and a generous `client_body_timeout`; Caddy does not limit the duration.
 - **Cloudflare** (proxied) lets at most 100 MB per request through on the Free and Pro plans – enough for the parts; larger single requests need a route around it.
 - **Space:** while it is uploaded, the file lies in `uploads/.incoming` (parts in `tmp/uploads`) in the data directory; Flowplan removes what an aborted upload left after a day (parts after 6 hours).
 

@@ -12,7 +12,7 @@
 // in the form, or configured here). The database is checked (integrity,
 // a Flowplan database, schema not newer than this version; older ones are
 // migrated when they open) and swapped in right away; with Litestream the
-// container's start does it (docker/entrypoint.sh), after a restart.
+// container's start does it (the published image's entrypoint), after a restart.
 //
 // Guarded: only while the instance has no account, only with the setup
 // token when FLOWPLAN_SETUP_TOKEN is set (and only with it when password

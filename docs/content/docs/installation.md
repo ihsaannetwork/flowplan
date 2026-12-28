@@ -90,31 +90,6 @@ Der Container lauscht auf Port `3000` (in der Compose-Datei nur an `127.0.0.1` g
 > [!NOTE]
 > Eine Instanz öffnet direkt mit der Anmeldung. Die Webseite [flowplan.org](https://flowplan.org) und diese Dokumentation sind eigene Projekte; die gehostete Instanz läuft unter [app.flowplan.org](https://app.flowplan.org).
 
-## Image selbst bauen
-
-Aus dem Quellcode ([github.com/yannicschuller/flowplan](https://github.com/yannicschuller/flowplan)):
-
-```bash
-git clone https://github.com/yannicschuller/flowplan.git && cd flowplan
-cp .env.example .env
-docker compose up -d --build
-```
-
-Oder ohne Compose:
-
-```bash
-docker build -t flowplan:latest .
-docker run -d --name flowplan \
-  -p 127.0.0.1:3000:3000 \
-  -v flowplan-data:/app/data \
-  --env-file .env \
-  flowplan:latest
-```
-
-Build-Argumente: `PG_CLIENT_MAJOR` (Standard `18`) wählt die Version von `pg_dump`, `pg_restore` und `psql` im Image – mindestens die Hauptversion deines PostgreSQL-Servers ([PostgreSQL](/postgresql)). `FLOWPLAN_SKIP_TYPECHECK=1` ist nur für die Entwicklung gedacht: Es überspringt die TypeScript-Prüfung beim Build, wenn sie wie in unserem CI schon gelaufen ist. `FLOWPLAN_DEPLOYMENT_ID` legt die Deployment-ID fest (Standard `v<Version>-<Commit>`, `off`: keine), mit der Browser bei einem Rolling Update keine Versionen mischen ([Hochverfügbarkeit](/high-availability#updates-ohne-unterbrechung)). {since=0.10.0} `FLOWPLAN_BUILD_CACHE=off` baut ohne den Build-Cache von Next.js, wenn der Rechner beim Bauen knapp an Arbeitsspeicher ist. {since=0.16.0}
-
-Das Image enthält Node und Litestream für die S3-Sicherung, auf Debian 13. Ein echtes `curl` ist nicht dabei; für Healthchecks, die im Container `curl` aufrufen (etwa der HTTP-Check von Coolify), steht ein kleiner Ersatz bereit, der genau das kann. {since=0.9.7} Flowplan läuft darin als UID 1000 (Benutzer `node`) oder, als root gestartet, als der Benutzer aus `PUID`/`PGID` {since=0.10.0} – nie als root ([Volume-Rechte](/coolify-and-proxy#volume-rechte)).
-
 ## Erster Start
 
 ::: steps

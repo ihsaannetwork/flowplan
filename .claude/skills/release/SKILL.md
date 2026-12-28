@@ -18,7 +18,7 @@ The maintainer is Yannic Schuller (GitHub `yannicschuller`). Talk to him in **Ge
 
 Dispatch **`release.yml`** on `main` with `bump: <patch|minor|major>` (`mcp__github__actions_run_trigger`, method `run_workflow`). Never tag by hand, never create the GitHub release by hand, never force-move a tag (pushes of tags with force are refused anyway).
 
-The workflow raises `package.json` and the Helm chart's `appVersion`, collects the fragments into `release-notes/X.Y.Z.json` (deleting them), commits with `CHANGELOG.md`, tags `vX.Y.Z`, creates the GitHub release (notes from `scripts/release-notes.mjs`: the curated notes first, the commits folded under "All commits") and publishes the image as `:latest`, `:X.Y.Z`, `:X.Y`, `:X` (it calls `docker.yml`).
+The workflow raises `package.json` and the Helm chart's `appVersion`, collects the fragments into `release-notes/X.Y.Z.json` (deleting them), commits with `CHANGELOG.md`, tags `vX.Y.Z`, creates the GitHub release (notes from `scripts/release-notes.mjs`: the curated notes first, the commits folded under "All commits") and publishes the Helm chart. This fork builds no container image; the published image comes from upstream Flowplan.
 
 Watch it with **Monitor** until it finishes. Red → read the job log, root-cause; re-dispatch only after the cause is fixed.
 

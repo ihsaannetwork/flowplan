@@ -2,7 +2,7 @@
 // Administration → Überwachung: the stuck Litestream replica
 // (lib/litestream-health.ts), next to the data folder warning. The check
 // every 15 minutes finds it; the repair runs on the next start of the
-// container (docker/entrypoint.sh deletes <prefix>/db/ in the bucket and
+// container (the published image's entrypoint deletes <prefix>/db/ in the bucket and
 // Litestream begins with a full snapshot). The buttons write the same
 // marker by hand ("Replik jetzt neu aufbauen"), take it back, or end the
 // process so that the container restarts ("Jetzt neu starten"). Without an

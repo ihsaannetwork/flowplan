@@ -26,7 +26,7 @@ Flowplan still needs its data folder (`/app/data`) with PostgreSQL: it holds upl
 - **A UTF-8 locale** such as `en_US.utf8` or `de_DE.utf8` – the official `postgres` image and most managed services use one. With the `C` locale, search still finds Chinese and Japanese text correctly, but much more slowly.
 - **The `pg_trgm` extension** for full-text search. It ships with every regular PostgreSQL and is "trusted": Flowplan installs it itself into a schema of its own, `flowplan_ext`, if the role may create objects in the database (`CREATE` privilege, which the database owner has). Otherwise run `CREATE EXTENSION pg_trgm;` once as an administrator. Without `pg_trgm` search keeps working, but scans every entry each time (the log says so).
 - **Optionally `pgvector`** for [semantic AI search](/en/ai). From pgvector 0.8 on, Flowplan installs it itself like `pg_trgm`. **Before 0.8** the extension is not "trusted" – an administrator then runs `CREATE EXTENSION vector;` once in Flowplan's database, and Flowplan uses it from its next start. Without `pgvector`, Flowplan computes semantic search itself, as on SQLite; switch it off with `FLOWPLAN_PGVECTOR=off`.
-- **For backups**, `pg_dump` and `pg_restore` of at least the server's major version. The Docker image ships the PostgreSQL 18 tools; they back up and restore on servers from version 16 to 18. If you [build the image yourself](/installation#build-the-image-yourself), choose the version with `--build-arg PG_CLIENT_MAJOR=18`. Without Docker, install a matching `postgresql-client` package or point `FLOWPLAN_PG_BIN` at the folder holding the programs.
+- **For backups**, `pg_dump` and `pg_restore` of at least the server's major version. The Docker image ships the PostgreSQL 18 tools; they back up and restore on servers from version 16 to 18. Without Docker, install a matching `postgresql-client` package or point `FLOWPLAN_PG_BIN` at the folder holding the programs.
 
 ```sql
 -- as an administrator (superuser) on the PostgreSQL server
@@ -112,7 +112,7 @@ volumes:
   postgres-data:
 ```
 
-`POSTGRES_PASSWORD` (the password of the role `flowplan`) and `POSTGRES_ADMIN_PASSWORD` (that of the image's superuser `postgres`, for administration only) go into the `.env` next to `compose.yaml` (`openssl rand -hex 24` each). The script [`postgres-init.sh`](https://github.com/yannicschuller/flowplan/blob/main/deploy/compose/cluster/postgres-init.sh) from the cluster example creates the role `flowplan` without superuser rights on the database's first start, gives it the database `flowplan` and installs the extensions into `flowplan_ext` – put it next to `compose.yaml`. A volume made with an older version of this example (`POSTGRES_USER: flowplan`) keeps its roles: there `flowplan` is the superuser until you [demote it](#role-without-superuser-rights).
+`POSTGRES_PASSWORD` (the password of the role `flowplan`) and `POSTGRES_ADMIN_PASSWORD` (that of the image's superuser `postgres`, for administration only) go into the `.env` next to `compose.yaml` (`openssl rand -hex 24` each). On the database's first start, an init script of your own creates the role `flowplan` without superuser rights on the database `flowplan` and installs the extensions into `flowplan_ext` – put it next to `compose.yaml`. A volume made with an older version of this example (`POSTGRES_USER: flowplan`) keeps its roles: there `flowplan` is the superuser until you [demote it](#role-without-superuser-rights).
 
 ### Variables
 
@@ -209,7 +209,7 @@ Flowplan talks to exactly **one** address in `DATABASE_URL` (and `DATABASE_SESSI
 
 While the switch happens, requests fail and `/api/health/ready` reports the database as unreachable. With asynchronous replication the last confirmed changes may be missing (Patroni: `synchronous_mode` helps).
 
-Proven are a **managed service** (its endpoint), **Patroni** with HAProxy routing only to the primary through Patroni's REST API, or with a virtual IP, and **PgBouncer** in front of one of these ([above](#pgbouncer)). A DNS name works too, with a short TTL. The options compared, and a whole example: [High availability](/en/high-availability#postgresql).
+Proven are a **managed service** (its endpoint), **Patroni** with HAProxy routing only to the primary through Patroni's REST API, or with a virtual IP, and **PgBouncer** in front of one of these ([above](#pgbouncer)). A DNS name works too, with a short TTL.
 
 ## Next
 
