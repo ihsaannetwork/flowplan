@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // CardDAV (RFC 6352) for contacts databases, read-only: a contacts
 // database becomes an address book in Apple Contacts, Thunderbird or DAVx⁵.
 // Like CalDAV (lib/caldav.ts) each person creates an access per database;
@@ -22,6 +23,7 @@ import { serverError } from "./request-context";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { id, one, run } from "./db";
 import { HttpError } from "./auth";
+import { hasAccess } from "./sign-in-access";
 import { pageRole, requirePage } from "./permissions";
 import { journalLocked, requireUnlocked } from "./journal-extras";
 import { isContactsDatabase, requireContactsDatabase } from "./contacts";
@@ -158,7 +160,7 @@ export async function redeemCardDavProfileLink(token: string, now = Date.now()) 
   const link = await one<{ token_hash: string; user_id: string; page_id: string; expires: number; fields: string | null }>("SELECT * FROM carddav_profile_links WHERE token_hash=?", hash(token));
   if (!link || !(await run("DELETE FROM carddav_profile_links WHERE token_hash=?", link.token_hash)).changes || link.expires <= now) return null;
   const account = await one<Identity & { demo_until: number | null }>("SELECT * FROM users WHERE id=? AND disabled=0", link.user_id);
-  if (!account || account.demo_until) return null;
+  if (!account || account.demo_until || !(await hasAccess(account.id))) return null;
   const user = { ...account, groups: [], isAdmin: false } as Identity;
   const page = await one<Page>("SELECT * FROM pages WHERE id=? AND deleted_at IS NULL", link.page_id);
   if (!page || !(await pageRole(user, page)) || await journalLocked(user, page) || !(await isContactsDatabase(page.id))) return null;
@@ -213,7 +215,7 @@ async function authenticate(request: Request): Promise<Context | null> {
   const access = await one<{ id: string; user_id: string; page_id: string; fields: string | null }>("SELECT * FROM carddav_accesses WHERE token_hash=?", hash(password));
   if (!access) return null;
   const account = await one<Identity>("SELECT * FROM users WHERE id=? AND disabled=0 AND demo_until IS NULL", access.user_id);
-  if (!account) return null;
+  if (!account || !(await hasAccess(account.id))) return null;
   const user = { ...account, groups: [], isAdmin: false } as Identity;
   const page = await one<Page>("SELECT * FROM pages WHERE id=? AND deleted_at IS NULL", access.page_id);
   // Access may have ended since: the page, the person's rights, the kind.
@@ -245,7 +247,7 @@ const principalProps = () =>
 async function bookProps(ctx: Context, rows: Row[]) {
   return (
     `<d:resourcetype><d:collection/><card:addressbook/></d:resourcetype>` +
-    `<d:displayname>${esc(ctx.page.title || "Flowplan")}</d:displayname>` +
+    `<d:displayname>${esc(ctx.page.title || DEFAULT_APP_NAME)}</d:displayname>` +
     `<card:supported-address-data><card:address-data-type content-type="text/vcard" version="3.0"/></card:supported-address-data>` +
     `<cs:getctag>${await ctag(rows)}</cs:getctag><d:sync-token>${await ctag(rows)}</d:sync-token>` +
     `<d:current-user-privilege-set><d:privilege><d:read/></d:privilege></d:current-user-privilege-set>` +
@@ -278,7 +280,7 @@ export async function handleCardDav(request: Request): Promise<Response> {
   if (!ctx)
     return new Response("Anmeldung erforderlich", {
       status: 401,
-      headers: { "WWW-Authenticate": 'Basic realm="Flowplan CardDAV", charset="UTF-8"', DAV: DAV_HEADER },
+      headers: { "WWW-Authenticate": 'Basic realm="IHSAAN Workspace CardDAV", charset="UTF-8"', DAV: DAV_HEADER },
     });
   const parts = url.pathname.slice(BASE.length).split("/").filter(Boolean);
   const body = ["PROPFIND", "REPORT"].includes(request.method) ? (await request.text()).slice(0, 1_000_000) : "";
@@ -317,7 +319,7 @@ export async function handleCardDav(request: Request): Promise<Response> {
         );
       }
       if (request.method === "GET" || request.method === "HEAD")
-        return new Response(request.method === "HEAD" ? null : `Flowplan: ${ctx.page.title}`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        return new Response(request.method === "HEAD" ? null : `IHSAAN Workspace: ${ctx.page.title}`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       return notAllowed(allow);
     }
     const row = (await contacts(ctx)).find((r) => r.id === rowId);

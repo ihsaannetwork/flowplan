@@ -27,6 +27,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash, randomUUID } from "node:crypto";
 import { one, run } from "./db";
 import { cookieName, HttpError } from "./auth";
+import { hasAccess } from "./sign-in-access";
 import { localeOfRequest } from "./content-locale";
 import { localizedMessage } from "./i18n-errors";
 import {
@@ -460,7 +461,8 @@ export function withIdempotency<A extends unknown[]>(
     if (!isIdempotencyKey(key))
       return refusal(req, 400, "Ungültiger Idempotency-Key (8–128 Zeichen: A–Z, a–z, 0–9, _ und -).", IDEMPOTENCY_CODES.invalid, extra);
     const principal = await idempotencyPrincipal(req);
-    if (!principal) return handler(req, ...rest);
+    // A stored answer is not replayed to someone taken off the access list.
+    if (!principal || (principal.userId && !(await hasAccess(principal.userId)))) return handler(req, ...rest);
     const atomic = !!options.atomic?.(req, ...rest);
     if (!atomic && streamsBody(req)) return await streamed(req, rest, principal, key, extra);
     let hash: string;

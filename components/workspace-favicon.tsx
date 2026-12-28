@@ -3,10 +3,12 @@
 // (#1127): while a workspace
 // with its own accent is open, the page's icon links point to the mark in
 // that colour (an SVG data URL, lib/workspace-theme.ts faviconHref); without
-// one, or when leaving, they point back to Flowplan's own icons. Only the
+// one, or when leaving, they point back to the default icons of the theme
+// showing (lib/theme.ts syncThemeIcon). Only the
 // tab: the web app manifest and the apple-touch-icon – the installed apps'
-// icons – stay Flowplan's.
+// icons, stay the default ones.
 import { useEffect } from "react";
+import { syncThemeIcon } from "@/lib/theme";
 import { faviconHref, type WorkspaceTheme } from "@/lib/workspace-theme";
 
 // The workspace's own icon (#1127, lib/branding.ts) comes first: its SVG,
@@ -32,6 +34,9 @@ export function WorkspaceFavicon({ theme, icon }: { theme: WorkspaceTheme | null
           else link.setAttribute(name, value);
         }
       }
+      // The theme may have changed while the accent was shown: put the
+      // tab's icon back on the colours now showing (lib/theme.ts).
+      syncThemeIcon();
     };
   }, [href, type]);
   return null;

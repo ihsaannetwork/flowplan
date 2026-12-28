@@ -1,11 +1,13 @@
 // English for the server's error messages (HttpError, validation). The
 // server answers in German; the browser shows the reader's language.
-import { localeTag, translate, type Locale } from "./i18n";
+import { brandText, localeTag, translate, type Locale } from "./i18n";
 import { PAGE_LOCALE } from "./locale-tag";
 import { securityDetail, securityRules } from "./security-kinds";
 import { REPORT_LIMITS, REPORT_REASON_TEXTS } from "./content-report-reasons";
 
 const exact: Record<string, string> = {
+  // The sign-in access list (lib/sign-in-access.ts).
+  "Diese Adresse ist schon in den Servereinstellungen festgelegt.": "This address is already set in the server settings.",
   // The proactive warnings' thresholds (#1558, lib/ops-warnings-server.ts).
   "Beim Arbeitsspeicher muss die kritische Schwelle über der Warnschwelle liegen.": "For memory, the critical threshold must be above the warning threshold.",
   "Beim Speicherplatz muss die kritische Schwelle unter der Warnschwelle liegen.": "For disk space, the critical threshold must be below the warning threshold.",
@@ -3258,7 +3260,7 @@ export function localNumbers(value: string, locale: Locale): string {
 }
 // One argument only: it is handed to .map() as it is.
 export function englishMessage(message: string): string {
-  return english(message, "en");
+  return brandText(english(message, "en"));
 }
 // "Status: Unbekannte Auswahl." (validateCellPatch): the property's name
 // before a message of its own.
@@ -3295,12 +3297,12 @@ function english(message: string, locale: Locale): string {
 }
 // A German message in another language (e-mails, push notifications).
 export function localizedMessage(message: string, locale: Locale) {
-  if (locale === "de") return message;
+  if (locale === "de") return brandText(message);
   const named = propertyMessage(message);
   if (named && english(message, locale) === `${named.name}: ${exact[named.reason]}`)
-    return `${named.name}${locale === "fr" ? " : " : ": "}${translate(locale)(named.reason, exact[named.reason])}`;
+    return brandText(`${named.name}${locale === "fr" ? " : " : ": "}${translate(locale)(named.reason, exact[named.reason])}`);
   // An incident notice is worded piece by piece in the language itself.
-  return incidentText(message, locale) ?? translate(locale)(message, english(message, locale));
+  return brandText(incidentText(message, locale) ?? translate(locale)(message, english(message, locale)));
 }
 // A message from the server in the language of the page.
 export function serverMessage(message: string): string;

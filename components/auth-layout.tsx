@@ -7,6 +7,7 @@
 import { useEffect, type ReactNode } from "react";
 import { optInDesktopChrome } from "@/lib/desktop-chrome";
 import { BrandLogo, useBrand } from "./brand-logo";
+import { BrandWordmark } from "./brand-mark";
 import { useT } from "./i18n";
 
 export function AuthLayout({
@@ -45,10 +46,17 @@ export function AuthLayout({
             <BrandLogo size={40} alt={name} />
             <span className="auth-panel-made">{t("Mit Flowplan", "Made with Flowplan")}</span>
           </div>
-        ) : (
+        ) : busy ? (
+          // Signing in: the mark alone flows (the login column says so too).
           <div className="auth-panel-brand">
-            <BrandLogo size={34} animation={busy ? "flow" : undefined} />
-            flowplan
+            <BrandLogo size={34} animation="flow" />
+          </div>
+        ) : (
+          // The wordmark alone, with the small label for what it names: the
+          // mountain is part of the wordmark already.
+          <div className="auth-panel-brand">
+            <BrandWordmark height={25} dark />
+            <span className="auth-panel-workspace">Workspace</span>
             {name && <span className="auth-panel-instance"> · {name}</span>}
           </div>
         )}

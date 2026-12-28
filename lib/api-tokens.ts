@@ -12,7 +12,7 @@
 // the same AI limits as the interface.
 //
 // "Marketplace-Prüfung" (column `marketplace_check`): the token may run the
-// import check of marketplace packages (POST /api/marketplace/check,
+// // import check of marketplace packages (POST /api/marketplace/check,
 // lib/marketplace-check.ts) – also a read token, because the check never
 // keeps anything. It never imports for real. Off unless chosen.
 import { createHash, randomBytes } from "node:crypto";
@@ -21,6 +21,7 @@ import { id, lockFor, one, run } from "./db";
 import { db } from "./db-driver";
 import { securityEvent } from "./security-events";
 import { HttpError } from "./auth";
+import { hasAccess } from "./sign-in-access";
 import type { Identity, User } from "./types";
 
 export type ApiScope = "read" | "write" | "clipper";
@@ -112,13 +113,16 @@ export async function apiTokenIdentity(tokenId: string, now = Date.now()): Promi
 }
 
 type TokenRow = User & { token_id: string; scope: ApiScope; last_used_at: number | null; token_ai: number; token_marketplace_check: number };
-const tokenRow = async (by: "token_hash" | "id", value: string, now = Date.now()) =>
-  await db.one<TokenRow>(
+// Off the access list (lib/sign-in-access.ts): the person's tokens stop too.
+const tokenRow = async (by: "token_hash" | "id", value: string, now = Date.now()) => {
+  const row = await db.one<TokenRow>(
     `SELECT u.*,t.id token_id,t.scope,t.last_used_at,t.ai token_ai,t.marketplace_check token_marketplace_check FROM api_tokens t JOIN users u ON u.id=t.user_id
      WHERE t.${by}=? AND (t.expires_at IS NULL OR t.expires_at>?) AND u.disabled=0 AND u.demo_until IS NULL`,
     value,
     now,
   );
+  return row && (await hasAccess(row.id)) ? row : null;
+};
 
 function identityOf(row: TokenRow): Identity {
   return {

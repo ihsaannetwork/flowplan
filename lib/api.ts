@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 import { MAX_PROPERTIES } from "./page-properties";
 import { slaCommented } from "./sla-server";
 import { fillPagePlaceholders } from "./page-placeholders";
@@ -390,6 +391,7 @@ import { optionRenamesSchema } from "./option-renames";
 import { colorOptions, fillOptionColors, withOptionColors } from "./option-colors";
 import { restoreVersionSettings } from "./database-version-settings";
 import { securityEvent } from "./security-events";
+import { changeAccess } from "./sign-in-access";
 import { noteDangerousHtml } from "./security-events";
 import { deleteGroup, groupUsage, renameGroup, spaceAccess } from "./workspace-groups";
 import { HttpError, acceptInvite, acceptPendingInvites, inviteToken, type Invite } from "./auth";
@@ -1476,6 +1478,13 @@ async function runCommand(
         break;
       case "admin.settings": {
         requireAdmin(user);
+        // Who may sign in (lib/sign-in-access.ts): one entry at a time.
+        if (b.signInAccess) {
+          const changed = await changeAccess(b.signInAccess);
+          securityEvent("admin.settings", { actorId: user.id, detail: `sign-in access ${changed.email} ${changed.role || "removed"}` });
+          result = changed;
+          break;
+        }
         const previous = await instanceSettings();
         // Starter content (#381): only a space this administrator may read,
         // recorded as chosen by them.
@@ -5403,7 +5412,7 @@ async function runCommand(
         {
           const ws = await one<{ name: string }>("SELECT name FROM workspaces WHERE id=?", wid());
           const token = target ? undefined : (await one<{ token: string }>("SELECT token FROM invites WHERE workspace_id=? AND email=?", wid(), email))?.token;
-          const invite = { email, inviter: user.name, workspace: ws?.name || "Flowplan", guest: b.guest === true, token };
+          const invite = { email, inviter: user.name, workspace: ws?.name || DEFAULT_APP_NAME, guest: b.guest === true, token };
           if (mailAllowed(email))
             afterCommit.push(async () => {
               if (await queueInviteMail(invite)) void dispatchMail();
@@ -5444,7 +5453,7 @@ async function runCommand(
             token = inviteToken();
             await run("UPDATE invites SET token=? WHERE id=?", token, uuid.parse(b.inviteId));
           }
-          const mail = { email: invite.email, inviter: user.name, workspace: ws?.name || "Flowplan", guest: !!invite.guest, page: invite.guest ? page?.title : undefined, token };
+          const mail = { email: invite.email, inviter: user.name, workspace: ws?.name || DEFAULT_APP_NAME, guest: !!invite.guest, page: invite.guest ? page?.title : undefined, token };
           limitInviter(user.id);
           if (!mailAllowed(invite.email)) throw new HttpError(429, "Zu viele Einladungen in kurzer Zeit. Bitte später erneut versuchen.");
           await run("UPDATE invites SET created_at=? WHERE id=?", Date.now(), uuid.parse(b.inviteId));

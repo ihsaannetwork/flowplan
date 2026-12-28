@@ -12,6 +12,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { appUrl, HttpError } from "./auth";
+import { hasAccess } from "./sign-in-access";
 import { clientAddress } from "./client-address";
 import { all, id, lockFor, one, run } from "./db";
 import { reserveAttempt } from "./local-auth";
@@ -110,7 +111,7 @@ export async function webdavAccess(headers: Headers): Promise<WebdavAccess | nul
     hash(password),
     now,
   );
-  if (!row) return await refused(headers);
+  if (!row || !(await hasAccess(row.id))) return await refused(headers);
   // For the overview, at most once a minute.
   if (!row.last_used_at || now - Number(row.last_used_at) > 60_000) await run("UPDATE webdav_passwords SET last_used_at=? WHERE id=?", now, row.password_id);
   const spaces = chosen(row);

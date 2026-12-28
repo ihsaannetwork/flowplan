@@ -16,6 +16,7 @@ import { rememberPolicy, rememberedEnd, sessionTerms } from "./session-policy";
 import { proxySessionEnds } from "./proxy-auth-config";
 import { NOTIFICATION_FIELDS, NOTIFICATION_FIELD_VALUES, notificationFields } from "./notification-fields";
 import { addInviteGroups } from "./invite-groups";
+import { accountGroups } from "./sign-in-access";
 export const cookieName = "flowplan_session";
 export const appUrl = () => process.env.APP_URL || "http://localhost:3000";
 export const hash = (value: string) =>
@@ -107,7 +108,12 @@ export async function identityFromToken(token: string, requestHeaders?: Headers)
     await db.run("DELETE FROM sessions WHERE token=?", hash(token));
     return null;
   }
-  const groups = JSON.parse(s.groups_json) as string[];
+  // Taken off the access list: the session ends (lib/sign-in-access.ts).
+  const groups = s.demo_until ? (JSON.parse(s.groups_json) as string[]) : await accountGroups(s.id, JSON.parse(s.groups_json) as string[]);
+  if (!groups) {
+    await db.run("DELETE FROM sessions WHERE token=?", hash(token));
+    return null;
+  }
   await touchSession({ token: hash(token), expires: s.expires, created_at: s.created_at_s, remember: s.remember, sso: s.sso, app: s.app, last_seen: s.last_seen, demo_until: s.demo_until }, now);
   // Active people per hour (lib/metrics.ts): counted in memory, never stored.
   if (!s.demo_until) noteActive(s.id, now);
@@ -154,7 +160,8 @@ export function requestSessionHash(req: Request): string | null {
 export async function identityOfSession(sessionHash: string): Promise<Identity | null> {
   const s = await db.one<User & { groups_json: string }>("SELECT u.*,s.groups_json FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>? AND u.disabled=0", sessionHash, Date.now());
   if (!s) return null;
-  const groups = JSON.parse(s.groups_json) as string[];
+  const groups = s.demo_until ? (JSON.parse(s.groups_json) as string[]) : await accountGroups(s.id, JSON.parse(s.groups_json) as string[]);
+  if (!groups) return null;
   return {
     id: s.id,
     name: s.name,

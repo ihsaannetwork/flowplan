@@ -25,6 +25,7 @@ import { securityEvent } from "./security-events";
 import { translate, type Locale } from "./i18n";
 import { proxyAuthConfig } from "./proxy-auth-config";
 import { lockedOut } from "./dormant-accounts";
+import { allowlistOn } from "./sign-in-access";
 
 export type IdentityRow = { id: string; user_id: string; provider: string; issuer: string; subject: string; email: string; created_at: number; last_used_at: number | null };
 export const subjectKey = (issuer: string, subject: string) => `${issuer}|${subject}`;
@@ -161,7 +162,8 @@ export async function removeIdentity(userId: string, identityId: string, locale:
   const row = await one<IdentityRow>("SELECT * FROM user_identities WHERE id=? AND user_id=?", identityId, userId);
   if (!row) throw new HttpError(404, t("Diese Verbindung gibt es nicht mehr.", "This connection no longer exists."));
   const methods = await signInMethods(userId);
-  if (!methods.password && !methods.ldap && methods.identities <= 1)
+  // With the access list (lib/sign-in-access.ts) only the provider lets in.
+  if (methods.identities <= 1 && (allowlistOn() || (!methods.password && !methods.ldap)))
     throw new HttpError(
       409,
       t(

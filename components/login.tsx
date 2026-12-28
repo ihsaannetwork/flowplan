@@ -65,6 +65,18 @@ function undoAttempt() {
   } catch {}
 }
 
+// Google's mark in Google's colours (their branding rules).
+function GoogleMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 48 48" width={19} height={19}>
+      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.1 5.5c4.3-4 6.8-9.9 6.8-16.9z" />
+      <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" />
+      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.1-5.5c-2 1.3-4.6 2.1-8.8 2.1-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
+    </svg>
+  );
+}
+
 // "confirm": registered, waiting for the link from the e-mail.
 // "totp": the password was right, a code from the authenticator app follows.
 type Mode = "signin" | "register" | "forgot" | "confirm" | "totp";
@@ -107,6 +119,7 @@ async function post(path: string, body?: unknown) {
 export default function Login({
   demo = false,
   configured = false,
+  google = false,
   localLogin = false,
   signupOpen = false,
   firstAccount = false,
@@ -429,7 +442,7 @@ export default function Login({
     ? [t("Aus einer Sicherung", "Restore from"), t("wiederherstellen.", "a backup.")]
     : mode === "register"
       ? firstAccount
-        ? [t("Willkommen bei", "Welcome to"), t("deinem Flowplan.", "your Flowplan.")]
+        ? [t("Willkommen bei", "Welcome to"), t("IHSAAN Workspace.", "IHSAAN Workspace.")]
         : [t("Konto", "Create your"), t("erstellen.", "account.")]
       : mode === "confirm" || mode === "totp"
         ? [t("Fast", "Almost"), t("geschafft.", "there.")]
@@ -448,18 +461,19 @@ export default function Login({
   // Only the main way is the filled button – unless the form is open,
   // whose "Anmelden" then is.
   const wayClass = (way: SignInWay) => `button wide login-way${choice.main === way && !formOpen ? " primary" : ""}`;
+  // Google gets its own button, with its mark, as in the member portal.
   const ssoWay = configured && (
     <>
       <a
-        className={wayClass("sso")}
+        className={google ? "button wide login-way" : wayClass("sso")}
         href={desktopApp ? "/api/auth/desktop?via=sso" : stay ? `${loginUrl}&remember=1` : loginUrl}
         title={desktopApp ? t("Öffnet die Anmeldung im Browser", "Opens the sign-in in your browser") : undefined}
         onClick={desktopApp ? handOff("sso") : () => noteAttempt("sso")}
         aria-busy={handingOff === "sso" || undefined}
         aria-describedby={describedBy("sso")}
       >
-        {handingOff === "sso" ? <SpinnerGap size={19} className="spin" /> : <ShieldCheck size={19} />}
-        {t("Mit SSO anmelden", "Sign in with SSO")}
+        {handingOff === "sso" ? <SpinnerGap size={19} className="spin" /> : google ? <GoogleMark /> : <ShieldCheck size={19} />}
+        {google ? t("Mit Google fortfahren", "Continue with Google") : t("Mit SSO anmelden", "Sign in with SSO")}
         {desktopApp && <ArrowSquareOut size={16} />}
       </a>
       {lastUsedHint("sso")}

@@ -86,6 +86,8 @@ export type AdminData = {
   // Limits per group (lib/user-limits.ts): the rules and the groups to choose from.
   groupLimits?: GroupLimitsView;
   oidcConfigured: boolean;
+  // Who the server settings let in (lib/sign-in-access.ts); null: list off.
+  serverAccess?: { admins: string[]; members: string[]; added: { email: string; role: "admin" | "member" }[] } | null;
   // SSO groups mapped to workspaces (lib/sso-mappings.ts).
   ssoMappings?: SsoMappingRow[];
   workspaceGroups?: { id: string; workspace_id: string; name: string }[];

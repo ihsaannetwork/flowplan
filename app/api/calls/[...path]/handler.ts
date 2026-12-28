@@ -118,6 +118,7 @@ import {
 import type { Identity } from "@/lib/types";
 import { withRequestLocale } from "@/lib/content-locale";
 import { one } from "@/lib/db";
+import { hasAccess } from "@/lib/sign-in-access";
 import { readTextLimited } from "@/lib/request-body";
 import { serverError } from "@/lib/request-context";
 import { onShutdown } from "@/lib/cluster/runtime";
@@ -189,11 +190,12 @@ function error(e: unknown) {
 // The session still valid (signed out elsewhere, disabled): checked with
 // every keepalive like the other live streams.
 async function sessionAlive(token: string) {
-  return !!(await one(
-    "SELECT 1 ok FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>? AND u.disabled=0",
+  const session = await one<{ user_id: string }>(
+    "SELECT s.user_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>? AND u.disabled=0",
     token,
     Date.now(),
-  ));
+  );
+  return !!session && (await hasAccess(session.user_id));
 }
 
 // The app's call token, when the request carries one (null: a session).

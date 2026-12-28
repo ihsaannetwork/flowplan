@@ -15,6 +15,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { all, id, one, run} from "./db";
 import { HttpError } from "./auth";
+import { hasAccess } from "./sign-in-access";
 import { pageRole, requirePage } from "./permissions";
 import { translate } from "./i18n";
 import { userLocale } from "./user-locale";
@@ -96,7 +97,7 @@ export async function redeemProfileLink(token: string, now = Date.now()) {
   const link = await one<{ token_hash: string; user_id: string; calendars: string; expires: number }>("SELECT * FROM caldav_profile_links WHERE token_hash=?", hash(token));
   if (!link || !(await run("DELETE FROM caldav_profile_links WHERE token_hash=?", link.token_hash)).changes || link.expires <= now) return null;
   const account = await one<Identity & { demo_until: string | null }>("SELECT * FROM users WHERE id=? AND disabled=0", link.user_id);
-  if (!account || account.demo_until) return null;
+  if (!account || account.demo_until || !(await hasAccess(account.id))) return null;
   const user = { ...account, groups: [], isAdmin: false } as Identity;
   const say = translate(await userLocale(user.id));
   const base = new URL(appUrl());

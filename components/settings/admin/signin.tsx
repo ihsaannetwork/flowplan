@@ -11,6 +11,7 @@ import { SsoMappings } from "../../sso-mappings";
 import { AdminDirectory, useDirectory } from "../../admin-directory";
 import { SettingGroup, SettingRow, StatusBadge } from "../../settings-ui";
 import { useAdminData } from "../admin-context";
+import { AccessList } from "./access-list";
 import { AdminLoading } from "../shell";
 import { APP_DAY_CHOICES, REMEMBER_DAY_CHOICES, SESSION_HOUR_CHOICES } from "@/lib/session-choices";
 import { AdminStatus, FixLink, InstanceNumber, InstanceSelect, InstanceSwitch, useDocs, type StatusItem } from "./parts";
@@ -79,6 +80,8 @@ export default function SigninSection() {
             )
           : t("Anmeldung nur über SSO oder Verzeichnis (FLOWPLAN_LOCAL_LOGIN=false).", "Sign-in only through SSO or a directory (FLOWPLAN_LOCAL_LOGIN=false).")}
       </AdminStatus>
+
+      <AccessList />
 
       <SettingGroup
         id="registration"

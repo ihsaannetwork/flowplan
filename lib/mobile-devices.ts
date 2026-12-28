@@ -31,6 +31,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { all, id, lockFor, one, run, transaction } from "./db";
 import { adminGroup, HttpError, refuseReadToken, touchSession } from "./auth";
+import { accountGroups, hasAccess } from "./sign-in-access";
 import { cellText } from "./cell-text";
 import { openTasksEverywhere } from "./doc-tasks";
 import { sortTasks } from "./task-order";
@@ -339,7 +340,7 @@ async function requireDevice(authorization: string | null) {
         Date.now(),
       ))
     : undefined;
-  if (!device) throw new HttpError(401, "Bitte melde dich an.");
+  if (!device || !(await hasAccess(device.user_id))) throw new HttpError(401, "Bitte melde dich an.");
   return device;
 }
 // Writes for the installation behind the device token, in one transaction
@@ -444,10 +445,12 @@ export async function deviceIdentity(deviceId: string): Promise<Identity | null>
     Date.now(),
   );
   if (!row) return null;
-  let groups: string[] = [];
+  let stored: string[] = [];
   try {
-    groups = JSON.parse(row.groups_json);
+    stored = JSON.parse(row.groups_json);
   } catch {}
+  const groups = row.demo_until ? stored : await accountGroups(row.id, stored);
+  if (!groups) return null;
   return {
     id: row.id,
     name: row.name,
@@ -510,6 +513,12 @@ export async function deviceFromToken(header: string | null): Promise<{ user: Id
     now,
   );
   if (!row) return null;
+  let stored: string[] = [];
+  try {
+    stored = JSON.parse(row.groups_json);
+  } catch {}
+  const groups = row.demo_until ? stored : await accountGroups(row.id, stored);
+  if (!groups) return null;
   if (now - row.last_seen_at > 60_000) await run("UPDATE mobile_devices SET last_seen_at=? WHERE id=?", now, row.device_id);
   // The widgets are the app in the background: they keep its session alive
   // like the app's web view does (a remembered session slides, never beyond
@@ -518,10 +527,6 @@ export async function deviceFromToken(header: string | null): Promise<{ user: Id
     { token: row.session_token, expires: row.expires, created_at: row.session_created, remember: row.remember, sso: row.sso, app: row.app, last_seen: row.last_seen, demo_until: row.demo_until },
     now,
   );
-  let groups: string[] = [];
-  try {
-    groups = JSON.parse(row.groups_json);
-  } catch {}
   return {
     user: {
       id: row.id,

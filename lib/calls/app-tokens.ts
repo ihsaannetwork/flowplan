@@ -30,6 +30,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { HttpError, sessionUnlockKey } from "../auth";
 import { all, one, run, transaction } from "../db";
+import { accountGroups, hasAccess } from "../sign-in-access";
 import type { Identity, User } from "../types";
 import { contextAccess, type CallContext } from "./rights";
 
@@ -165,10 +166,12 @@ export async function sessionIdentity(userId: string, sessionToken: string, now:
     now,
   );
   if (!row) return null;
-  let groups: string[] = [];
+  let stored: string[] = [];
   try {
-    groups = JSON.parse(row.groups_json) as string[];
+    stored = JSON.parse(row.groups_json) as string[];
   } catch {}
+  const groups = row.demo_until ? stored : await accountGroups(row.id, stored);
+  if (!groups) return null;
   return {
     id: row.id,
     name: row.name,
@@ -300,12 +303,13 @@ export async function refreshCallToken(token: CallTokenRow, now = Date.now()) {
 
 // Whether the token still opens anything (the event stream's keepalive).
 export async function callTokenAlive(token: CallTokenRow, now = Date.now()) {
-  return !!(await one(
-    "SELECT 1 ok FROM call_app_tokens t JOIN sessions s ON s.token=t.session_token JOIN users u ON u.id=t.user_id WHERE t.token_hash=? AND t.expires_at>? AND s.expires>? AND u.disabled=0",
+  const row = await one<{ user_id: string }>(
+    "SELECT t.user_id FROM call_app_tokens t JOIN sessions s ON s.token=t.session_token JOIN users u ON u.id=t.user_id WHERE t.token_hash=? AND t.expires_at>? AND s.expires>? AND u.disabled=0",
     token.token_hash,
     now,
     now,
-  ));
+  );
+  return !!row && (await hasAccess(row.user_id));
 }
 
 // The tokens of a call end: all of them (the call ended), a person's

@@ -1,4 +1,5 @@
 import { ACCOUNT_CHANGED, otherAccount } from "@/lib/account-header";
+import { addedAccess, allowlistOn, hasAccess, serverAccess } from "@/lib/sign-in-access";
 import { currentRequestId, serverError } from "@/lib/request-context";
 import { RepositoryTaken } from "@/lib/issue-sync";
 import { requireModule } from "@/lib/instance-modules";
@@ -2917,12 +2918,12 @@ async function handleDELETE(req: Request, { params }: { params: Promise<{ path: 
 // active and the resource still readable. Used on every keepalive.
 function streamGuard(sessionToken: string, check: () => unknown) {
   return async () => {
-    const session = await one<{ ok: number }>(
-      "SELECT 1 ok FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>? AND u.disabled=0",
+    const session = await one<{ user_id: string }>(
+      "SELECT s.user_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=? AND s.expires>? AND u.disabled=0",
       sessionToken,
       Date.now(),
     );
-    if (!session) return false;
+    if (!session || !(await hasAccess(session.user_id))) return false;
     try {
       await check();
       return true;
@@ -2984,6 +2985,8 @@ function adminParts(user: Identity): Record<AdminView, AdminPart> {
           )).map((w) => ({ ...w, owners: JSON.parse(w.owners || "[]") as { id: string; name: string; email: string | null }[] })),
       adminGroup: async () => adminGroup(),
       oidcConfigured: async () => !!process.env.OIDC_ISSUER,
+      // The access list's fixed entries (lib/sign-in-access.ts); null: off.
+      serverAccess: async () => (allowlistOn() ? { ...serverAccess(), added: await addedAccess() } : null),
       // SSO group mappings of every workspace, with the groups to pick from.
       ssoMappings: async () => await listSsoMappings(),
       workspaceGroups: async () => await all("SELECT id,workspace_id,name FROM groups ORDER BY name"),

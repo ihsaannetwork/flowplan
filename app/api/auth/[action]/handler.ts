@@ -27,6 +27,7 @@ import {
 import { one, run, transaction, transactionKeepingRefusals } from "@/lib/db";
 import { ensureWorkspace } from "@/lib/seed";
 import { syncSsoMemberships } from "@/lib/sso-mappings";
+import { accessGroups, googleSignIn } from "@/lib/sign-in-access";
 import { command } from "@/lib/api";
 import { confirmsWithPassword, deleteOwnAccount } from "@/lib/account-deletion";
 import { sweepSpaceGitCopies } from "@/lib/space-git-export";
@@ -74,6 +75,7 @@ import {
   resetPassword,
   verifyEmail,
   localGroups,
+  localLoginEnabled,
   resendVerification,
   isLocalAccount,
   passkeyConfirmOptions,
@@ -248,7 +250,9 @@ async function handleGET(
           code_challenge_method: "S256",
           state,
           nonce,
-          ...(register ? { prompt: "create" } : {}),
+          // Google would otherwise reuse the open account: someone refused
+          // by the access list could not choose another one.
+          ...(register ? { prompt: "create" } : googleSignIn() ? { prompt: "select_account" } : {}),
         }),
       );
     }
@@ -357,6 +361,11 @@ async function handleGET(
         groupsSeen: { claim: groupsClaimName(), missing: groupsClaimMissing(profile) },
       };
       const locale = await requestLocale();
+      // The access list (lib/sign-in-access.ts): only an address the provider
+      // vouches for counts, and it sets who is an administrator.
+      const allowed = await accessGroups(sso.emailVerified ? sso.email : "", groups);
+      const refused = translate(locale)("Dieses Google-Konto hat keinen Zugriff. Bitte wende dich an die Administration.", "This Google account does not have access. Please ask an administrator.");
+      if (allowed) sso.groups = allowed;
       // "Connect SSO" from the account settings (#101): only for the account
       // and the session that started it.
       if (f.link_user_id) {
@@ -364,6 +373,7 @@ async function handleGET(
         const me = await linkFlowOwner(f, jar.get(cookieName)?.value);
         if (!me) return back(translate(locale)("Die Verbindung ist abgelaufen. Bitte noch einmal „SSO verbinden“ wählen.", "The connection has expired. Please choose “Connect SSO” again."));
         // An identity that may not sign in here is not connected either.
+        if (!allowed) return back(refused);
         if (process.env.OIDC_ALLOWED_GROUP && !groups.includes(process.env.OIDC_ALLOWED_GROUP)) return back(translate(locale)("Zugriff für diese Gruppe nicht erlaubt.", "Access not allowed for this group."));
         try {
           await linkFromSettings(me, sso, locale);
@@ -378,6 +388,7 @@ async function handleGET(
         !groups.includes(process.env.OIDC_ALLOWED_GROUP)
       )
         throw new HttpError(403, translate(locale)("Zugriff für diese Gruppe nicht erlaubt.", "Access not allowed for this group."));
+      if (!allowed) throw new HttpError(403, refused);
       const found = await resolveOidcSignIn(sso, locale);
       // The address belongs to an existing account: it is connected only
       // after the person proves it (app/link-account).
@@ -433,7 +444,9 @@ async function handlePOST(
     }
     if (action === "demo") {
       // Development only – and the browser specs' own build (lib/e2e-build.ts).
-      if (!demoSignInAllowed())
+      // Never on a Google-only instance (local login off): it would bypass
+      // Google sign-in and the access list (lib/sign-in-access.ts).
+      if (!demoSignInAllowed() || !localLoginEnabled())
         throw new HttpError(
           403,
           "Demo-Anmeldung ist in Produktion deaktiviert.",
@@ -660,6 +673,8 @@ async function handlePOST(
         return NextResponse.json({ ok: true });
       }
       const row = await requirePending(token, locale);
+      // Taken off the access list while the sign-in waited: nothing is made.
+      if (!(await accessGroups(row.email, []))) throw new HttpError(403, translate(locale)("Dieses Google-Konto hat keinen Zugriff. Bitte wende dich an die Administration.", "This Google account does not have access. Please ask an administrator."));
       const address = clientAddress(req.headers);
       const done = async (provenUserId: string) => {
         const linked = await completePendingLink(row, provenUserId, locale);

@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Sign-in without an identity provider: accounts with e-mail and password,
 // and passkeys (WebAuthn) for those accounts. OpenID Connect stays
 // available next to it; FLOWPLAN_LOCAL_LOGIN=false leaves only OIDC.
@@ -35,6 +36,7 @@ import { recordOpsEvent } from "./ops-events";
 import { blockedAddress, securityEvent, subjectHash } from "./security-events";
 import { translate, type Locale } from "./i18n";
 import { ldapConfigured } from "./ldap";
+import { googleSignIn } from "./sign-in-access";
 import { proxyAuthConfig } from "./proxy-auth-config";
 import { mapAsync, someAsync } from "./each-async";
 import { demoSignInAllowed } from "./e2e-build";
@@ -816,7 +818,7 @@ export async function passkeyRegistrationOptions(user: User, locale: Locale) {
   const t = tr(locale);
   if (!(await accountOf(user.id))) throw new HttpError(400, t("Passkeys gibt es für Konten mit E-Mail und Passwort; SSO-Konten melden sich beim Anbieter an.", "Passkeys are for accounts with e-mail and password; SSO accounts sign in with their provider."));
   const options = await generateRegistrationOptions({
-    rpName: (await instanceSettings()).name || "Flowplan",
+    rpName: (await instanceSettings()).name || DEFAULT_APP_NAME,
     rpID: rp().id,
     userName: user.email,
     userDisplayName: user.name,
@@ -1052,6 +1054,7 @@ export async function loginOptions(setup?: string, invite?: string, join?: strin
   const local = localLoginEnabled() && !proxy?.only;
   return {
     configured: !!process.env.OIDC_ISSUER,
+    google: googleSignIn(),
     localLogin: local,
     signupOpen: !proxy?.only && await signupOpen(setup, invite, joinLink?.ok ? join : undefined),
     joinWorkspace: joinLink?.ok ? joinLink.workspace : "",
@@ -1065,7 +1068,9 @@ export async function loginOptions(setup?: string, invite?: string, join?: strin
     proxyName: proxy?.loginUrl ? proxy.name : "",
     proxyOnly: !!proxy?.only,
     mail: !!mailConfig(),
-    demo: demoSignInAllowed(),
+    // "Open local workspace" is a password-mode dev shortcut only: on a
+    // Google-only instance (local login off) it must not bypass sign-in.
+    demo: demoSignInAllowed() && local,
     // "Stay signed in on this device" (SESSION_REMEMBER=true).
     remember: !!(await rememberPolicy()),
     // The password form also signs in with the LDAP directory (LDAP_URL).

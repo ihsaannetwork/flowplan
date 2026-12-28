@@ -21,6 +21,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { all, id, lockFor, one, run, transaction } from "./db";
 import { cookieName, HttpError, sessionIdentityFromRequest, touchSession, hash } from "./auth";
+import { hasAccess } from "./sign-in-access";
 import { allow } from "./action-limits";
 import { ct } from "./content-locale";
 import { securityEvent } from "./security-events";
@@ -186,7 +187,7 @@ export async function watchCaller(authorization: string | null, now = Date.now()
     hashToken(match[1]),
     now,
   );
-  if (!row) return null;
+  if (!row || !(await hasAccess(row.id))) return null;
   const lastUsed = Number(row.watch_used);
   if (now - lastUsed > WATCH_IDLE_MS) {
     await run("DELETE FROM watch_tokens WHERE id=?", row.watch_entry);

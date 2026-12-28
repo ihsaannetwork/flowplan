@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Two-way calendar sync over CalDAV: a calendar view becomes a calendar in
 // Apple Calendar, Thunderbird or DAVx⁵ (Android) – changes there (new
 // events, moved times, renamed or deleted events) write back to the
@@ -14,6 +15,7 @@ import { Temporal } from "@js-temporal/polyfill";
 import { all, id, one, run, transaction, nowText } from "./db";
 import { readOnlyRefusal } from "./instance-read-only";
 import { HttpError } from "./auth";
+import { hasAccess } from "./sign-in-access";
 import { moduleOff } from "./instance-modules";
 import { pageRole, requirePage } from "./permissions";
 import { journalLocked } from "./journal-extras";
@@ -93,7 +95,7 @@ async function authenticate(request: Request): Promise<Context | null> {
   );
   if (!access) return null;
   const account = await one<Identity>("SELECT * FROM users WHERE id=? AND disabled=0 AND demo_until IS NULL", access.user_id);
-  if (!account) return null;
+  if (!account || !(await hasAccess(account.id))) return null;
   const user = { ...account, groups: [], isAdmin: false } as Identity;
   const page = await one<Page>("SELECT * FROM pages WHERE id=? AND deleted_at IS NULL", access.page_id);
   const role = page ? (await pageRole(user, page)) : null;
@@ -295,7 +297,7 @@ function calendarProps(ctx: Context, rows: Row[]) {
     : "<d:privilege><d:read/></d:privilege>";
   return (
     `<d:resourcetype><d:collection/><c:calendar/></d:resourcetype>` +
-    `<d:displayname>${esc(`${ctx.page.title || "Flowplan"} – ${ctx.view.name}`)}</d:displayname>` +
+    `<d:displayname>${esc(`${ctx.page.title || DEFAULT_APP_NAME}: ${ctx.view.name}`)}</d:displayname>` +
     `<c:supported-calendar-component-set><c:comp name="VEVENT"/></c:supported-calendar-component-set>` +
     `<cs:getctag>${ctag(ctx, rows)}</cs:getctag><d:sync-token>${ctag(ctx, rows)}</d:sync-token>` +
     `<d:current-user-privilege-set>${privileges}</d:current-user-privilege-set>` +
@@ -325,7 +327,7 @@ export async function handleCalDav(request: Request): Promise<Response> {
   if (!ctx)
     return new Response("Anmeldung erforderlich", {
       status: 401,
-      headers: { "WWW-Authenticate": 'Basic realm="Flowplan CalDAV", charset="UTF-8"', DAV: "1, 2, calendar-access" },
+      headers: { "WWW-Authenticate": 'Basic realm="IHSAAN Workspace CalDAV", charset="UTF-8"', DAV: "1, 2, calendar-access" },
     });
   // Calendar apps write with PUT and DELETE; not while the instance moves
   // (lib/instance-read-only.ts). 403: the app keeps its change and reports it.
@@ -367,7 +369,7 @@ export async function handleCalDav(request: Request): Promise<Response> {
         );
       }
       if (request.method === "GET" || request.method === "HEAD")
-        return new Response(request.method === "HEAD" ? null : `Flowplan: ${ctx.page.title} – ${ctx.view.name}`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+        return new Response(request.method === "HEAD" ? null : `IHSAAN Workspace: ${ctx.page.title}: ${ctx.view.name}`, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
       return new Response(null, { status: 405 });
     }
     // A single event.

@@ -7,6 +7,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { id, one, run } from "./db";
 import { HttpError } from "./auth";
+import { hasAccess } from "./sign-in-access";
 import { moduleOff } from "./instance-modules";
 import { pageRole, requirePage } from "./permissions";
 import { journalLocked } from "./journal-extras";
@@ -100,7 +101,7 @@ export async function calendarFeed(token: string) {
     "SELECT * FROM users WHERE id=? AND disabled=0 AND demo_until IS NULL",
     feed.user_id,
   );
-  if (!account) throw new HttpError(404, "Unbekannter Kalender.");
+  if (!account || !(await hasAccess(account.id))) throw new HttpError(404, "Unbekannter Kalender.");
   const user = { ...account, groups: [], isAdmin: false } as Identity;
   const page = await one<Page>("SELECT * FROM pages WHERE id=? AND deleted_at IS NULL", feed.page_id);
   // Behind a journal PIN the feed stays closed like any other way in.
