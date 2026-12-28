@@ -109,8 +109,11 @@ async function buildSummary(now: number, update: UpdateStatus | null, userId?: s
     .filter((w) => w.share >= 0.0005)
     .sort((a, b) => b.share - a.share)[0];
   // With the usage and workers already read.
-  const alerts = await activeAlerts(now, usage.map((w) => ({ id: w.id, name: names.get(w.id)?.name || "", bytes: w.bytes, quotaMb: w.effectiveQuotaMb })), part.workers);
-  const updateHint = userId ? await updateHintFor(userId, update) : update ? { ...update, later: false } : null;
+  const last = await inParallel({
+    alerts: () => activeAlerts(now, usage.map((w) => ({ id: w.id, name: names.get(w.id)?.name || "", bytes: w.bytes, quotaMb: w.effectiveQuotaMb })), part.workers),
+    updateHint: async () => (userId ? await updateHintFor(userId, update) : update ? { ...update, later: false } : null),
+  });
+  const { alerts, updateHint } = last;
   return {
     users: {
       total: n.users_total,

@@ -6,6 +6,7 @@ import { DEFAULT_APP_NAME } from "./web-manifest";
 // export of the activity log, health alerts to a webhook of the operator and
 // a scheduled maintenance notice shown to everyone. Administrators only;
 // API tokens never reach any of it (app/api/admin/operations/handler.ts).
+import { inParallel } from "./in-parallel";
 import { createHmac, randomBytes } from "node:crypto";
 import { z } from "zod";
 import { all, audit, one, run } from "./db";
@@ -113,59 +114,73 @@ const workerRow = async (name: string) =>
   await one<{ last_run: number; last_error: string | null; error_at: number | null }>("SELECT last_run,last_error,error_at FROM ops_workers WHERE name=?", name);
 
 export async function workerStatuses(now = Date.now()): Promise<WorkerStatus[]> {
-  const result: WorkerStatus[] = [];
-  const backup = await scheduledBackupStatus();
-  result.push({
-    key: "backup",
-    active: backup.enabled,
-    lastRun: backup.last?.at ?? null,
-    error: backup.last?.error ?? null,
-    errorAt: backup.last?.error ? backup.last.at : null,
-    detail: backup.target,
+  // Each worker's state is read apart from the others', side by side (#8).
+  const found = await inParallel({
+    backup: async (): Promise<WorkerStatus> => {
+      const backup = await scheduledBackupStatus();
+      return {
+        key: "backup",
+        active: backup.enabled,
+        lastRun: backup.last?.at ?? null,
+        error: backup.last?.error ?? null,
+        errorAt: backup.last?.error ? backup.last.at : null,
+        detail: backup.target,
+      };
+    },
+    exports: async (): Promise<WorkerStatus> => {
+      const exports = await markdownExportStatus();
+      const latest = Math.max(0, ...exports.runs.map((r) => r.at));
+      const failed = exports.runs.filter((r) => r.error && r.at >= latest - 3600_000);
+      return {
+        key: "markdown-export",
+        active: exports.pages.length > 0,
+        lastRun: latest || null,
+        error: failed[0]?.error ?? null,
+        errorAt: failed[0]?.at ?? null,
+      };
+    },
+    ai: async (): Promise<WorkerStatus> => {
+      const ai = await workerRow("ai");
+      let aiOn = false;
+      try {
+        aiOn = (await instanceAiSettings()).enabled;
+      } catch {}
+      return { key: "ai", active: aiOn, lastRun: ai?.last_run ?? null, error: ai?.last_error ?? null, errorAt: ai?.error_at ?? null };
+    },
+    calendar: async (): Promise<WorkerStatus> => {
+      const calendar = await one<{ n: number; last: number | null; failing: number }>(
+        "SELECT COUNT(*) n,MAX(last_sync_at) last,SUM(CASE WHEN last_error IS NOT NULL AND failures>0 THEN 1 ELSE 0 END) failing FROM calendar_sync_mappings",
+      );
+      const calendarError = calendar?.failing
+        ? (await one<{ last_error: string }>("SELECT last_error FROM calendar_sync_mappings WHERE last_error IS NOT NULL AND failures>0 ORDER BY next_at DESC LIMIT 1"))?.last_error ?? null
+        : null;
+      return {
+        key: "calendar-sync",
+        active: !!calendar?.n,
+        lastRun: calendar?.last ?? null,
+        // A mapping that fails right now: its error counts as current.
+        error: calendarError,
+        errorAt: calendarError ? now : null,
+        detail: calendar?.n ? `${calendar.failing || 0}/${calendar.n}` : undefined,
+      };
+    },
+    issues: async (): Promise<WorkerStatus> => {
+      const issues = await workerRow("issue-sync");
+      const maps = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM issue_sync_maps"))?.n || 0);
+      return { key: "issue-sync", active: maps > 0, lastRun: issues?.last_run ?? null, error: issues?.last_error ?? null, errorAt: issues?.error_at ?? null };
+    },
+    ldap: async (): Promise<WorkerStatus> => {
+      const ldap = await ldapStatus();
+      return {
+        key: "ldap-sync",
+        active: ldap.configured,
+        lastRun: ldap.lastSync?.at ?? null,
+        error: ldap.lastSync && !ldap.lastSync.ok ? ldap.lastSync.error || "LDAP" : null,
+        errorAt: ldap.lastSync && !ldap.lastSync.ok ? ldap.lastSync.at : null,
+      };
+    },
   });
-  const exports = await markdownExportStatus();
-  const latest = Math.max(0, ...exports.runs.map((r) => r.at));
-  const failed = exports.runs.filter((r) => r.error && r.at >= latest - 3600_000);
-  result.push({
-    key: "markdown-export",
-    active: exports.pages.length > 0,
-    lastRun: latest || null,
-    error: failed[0]?.error ?? null,
-    errorAt: failed[0]?.at ?? null,
-  });
-  const ai = await workerRow("ai");
-  let aiOn = false;
-  try {
-    aiOn = (await instanceAiSettings()).enabled;
-  } catch {}
-  result.push({ key: "ai", active: aiOn, lastRun: ai?.last_run ?? null, error: ai?.last_error ?? null, errorAt: ai?.error_at ?? null });
-  const calendar = await one<{ n: number; last: number | null; failing: number }>(
-    "SELECT COUNT(*) n,MAX(last_sync_at) last,SUM(CASE WHEN last_error IS NOT NULL AND failures>0 THEN 1 ELSE 0 END) failing FROM calendar_sync_mappings",
-  );
-  const calendarError = calendar?.failing
-    ? (await one<{ last_error: string }>("SELECT last_error FROM calendar_sync_mappings WHERE last_error IS NOT NULL AND failures>0 ORDER BY next_at DESC LIMIT 1"))?.last_error ?? null
-    : null;
-  result.push({
-    key: "calendar-sync",
-    active: !!calendar?.n,
-    lastRun: calendar?.last ?? null,
-    // A mapping that fails right now: its error counts as current.
-    error: calendarError,
-    errorAt: calendarError ? now : null,
-    detail: calendar?.n ? `${calendar.failing || 0}/${calendar.n}` : undefined,
-  });
-  const issues = await workerRow("issue-sync");
-  const maps = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM issue_sync_maps"))?.n || 0);
-  result.push({ key: "issue-sync", active: maps > 0, lastRun: issues?.last_run ?? null, error: issues?.last_error ?? null, errorAt: issues?.error_at ?? null });
-  const ldap = await ldapStatus();
-  result.push({
-    key: "ldap-sync",
-    active: ldap.configured,
-    lastRun: ldap.lastSync?.at ?? null,
-    error: ldap.lastSync && !ldap.lastSync.ok ? ldap.lastSync.error || "LDAP" : null,
-    errorAt: ldap.lastSync && !ldap.lastSync.ok ? ldap.lastSync.at : null,
-  });
-  return result;
+  return Object.values(found);
 }
 
 /* ---------- Webhooks, storage, overview ---------- */
@@ -369,21 +384,31 @@ export async function activeAlerts(
   // The workers' states when the caller already asked for them (#8).
   workers?: WorkerStatus[],
 ): Promise<{ event: AlertEvent; detail: string }[]> {
+  // The checks side by side, the alerts in their fixed order (#8).
+  const found = await inParallel({
+    backup: () => scheduledBackupStatus(),
+    storage: async () => storage ?? (await storageByWorkspace()),
+    workers: async () => workers ?? (await workerStatuses(now)),
+    logins: async () => {
+      await flushOpsEvents();
+      return Number((await one<{ n: number }>("SELECT COUNT(*) n FROM ops_events WHERE kind='login_failure' AND at>=?", now - 3600_000))?.n || 0);
+    },
+    replica: async () => await (await import("./litestream-health")).openLitestreamIncident().catch(() => null),
+    restarts: async () => await (await import("./restarts/history")).openRestartIncident(now).catch(() => null),
+    warnings: async () => await (await import("./ops-warnings-server")).activeWarnings().catch(() => []),
+  });
+  const { backup, logins, replica, restarts, warnings } = found;
   const result: { event: AlertEvent; detail: string }[] = [];
-  const backup = await scheduledBackupStatus();
   if (backup.enabled && backup.last?.error) result.push({ event: "backup_failed", detail: backup.last.error });
-  const full = (storage ?? (await storageByWorkspace())).filter((w) => w.quotaMb > 0 && w.bytes >= w.quotaMb * 1024 * 1024 * STORAGE_ALERT_SHARE);
+  const full = found.storage.filter((w) => w.quotaMb > 0 && w.bytes >= w.quotaMb * 1024 * 1024 * STORAGE_ALERT_SHARE);
   if (full.length)
     result.push({
       event: "storage_high",
       detail: full.map((w) => `${w.name || w.id}: ${Math.round((w.bytes / (w.quotaMb * 1024 * 1024)) * 100)} %`).join(", "),
     });
-  const failing = (workers ?? (await workerStatuses(now))).filter((w) => w.active && w.error && (w.errorAt ?? 0) >= now - DAY);
+  const failing = found.workers.filter((w) => w.active && w.error && (w.errorAt ?? 0) >= now - DAY);
   if (failing.length) result.push({ event: "worker_error", detail: failing.map((w) => `${w.key}: ${w.error}`).join("; ").slice(0, 500) });
-  await flushOpsEvents();
-  const logins = Number((await one<{ n: number }>("SELECT COUNT(*) n FROM ops_events WHERE kind='login_failure' AND at>=?", now - 3600_000))?.n || 0);
   if (logins >= LOGIN_ALERT_THRESHOLD) result.push({ event: "login_failures", detail: String(logins) });
-  const replica = await (await import("./litestream-health")).openLitestreamIncident().catch(() => null);
   if (replica)
     result.push({
       event: "litestream_stuck",
@@ -395,9 +420,7 @@ export async function activeAlerts(
         .filter(Boolean)
         .join(", "),
     });
-  const restarts = await (await import("./restarts/history")).openRestartIncident(now).catch(() => null);
   if (restarts) result.push({ event: "unexpected_restart", detail: String(restarts.restarts) });
-  const warnings = await (await import("./ops-warnings-server")).activeWarnings().catch(() => []);
   if (warnings.length)
     result.push({ event: "server_warning", detail: warnings.map((w) => warningText(w.params, ct, localeTag(contentLocale()))?.title).filter(Boolean).join(", ") });
   return result;
