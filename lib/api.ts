@@ -1001,6 +1001,9 @@ export async function pageData(user: Identity, pid: string, options: { presence?
     // This person's own filters on top of the views' (#1347).
     personalFilters: () => (isDatabase ? personalFilters(user, data.page.id) : undefined),
     properties: () => pageMetaFor(data.page),
+    // Whether this person collapsed the bar (#83; null: the default applies),
+    // so the bar opens in the right state without a jump.
+    propertiesCollapsed: () => propertiesCollapsed(user, data.page.id),
     // A draft of a saved page template (#461): which one, for its bar.
     templateDraft: () => (data.page.template_draft ? templateDraftInfo(user, data.page) : undefined),
   });
@@ -1015,9 +1018,7 @@ export async function pageData(user: Identity, pid: string, options: { presence?
     : {};
   const properties = extra.properties;
   const draft = data.page.template_draft ? { templateDraft: extra.templateDraft! } : {};
-  // Whether this person collapsed the bar (#83; null: the default applies),
-  // so the bar opens in the right state without a jump.
-  return properties ? { ...data, ...records, ...draft, ...shielded, properties, propertiesCollapsed: await propertiesCollapsed(user, data.page.id) } : { ...data, ...records, ...draft, ...shielded };
+  return properties ? { ...data, ...records, ...draft, ...shielded, properties, propertiesCollapsed: extra.propertiesCollapsed } : { ...data, ...records, ...draft, ...shielded };
 }
 async function journalLockInfo(user: Identity, journal: Page) {
   return {

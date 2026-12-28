@@ -1,4 +1,5 @@
 import { readNumber } from "./table-database";
+import { inParallel } from "./in-parallel";
 import { pageTaggedEvent } from "./workflows/hooks";
 // Tags and custom properties of pages (issue #70), server side: storage,
 // permissions, the commands, the search filter and the portable form that
@@ -265,19 +266,22 @@ export async function pageInfo(pageId: string): Promise<PageInfo> {
 }
 // The tags and values of a page (no permission check: the caller read it).
 export async function pageMeta(pageId: string): Promise<PageMeta> {
-  return {
-    tags: (await all<{ tag_id: string }>(
-      "SELECT l.tag_id FROM page_tag_links l JOIN page_tags t ON t.id=l.tag_id WHERE l.page_id=? ORDER BY l.position,t.position",
-      pageId,
-    )).map((l) => l.tag_id),
-    values: Object.fromEntries(
-      (await all<{ property_id: string; value: string }>("SELECT property_id,value FROM page_property_values WHERE page_id=?", pageId)).map((v) => [
-        v.property_id,
-        storedValue(v.value),
-      ]),
-    ),
-    info: await pageInfo(pageId),
-  };
+  // Side by side (#7): each is a round trip of its own.
+  return await inParallel({
+    tags: async () =>
+      (await all<{ tag_id: string }>(
+        "SELECT l.tag_id FROM page_tag_links l JOIN page_tags t ON t.id=l.tag_id WHERE l.page_id=? ORDER BY l.position,t.position",
+        pageId,
+      )).map((l) => l.tag_id),
+    values: async () =>
+      Object.fromEntries(
+        (await all<{ property_id: string; value: string }>("SELECT property_id,value FROM page_property_values WHERE page_id=?", pageId)).map((v) => [
+          v.property_id,
+          storedValue(v.value),
+        ]),
+      ),
+    info: () => pageInfo(pageId),
+  });
 }
 // What pageData hands out; nothing for encrypted pages.
 export async function pageMetaFor(page: Pick<Page, "id" | "space_id">): Promise<PageMeta | undefined> {

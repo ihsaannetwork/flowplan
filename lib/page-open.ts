@@ -29,7 +29,7 @@ import { underProtection } from "./protected-pages";
 import { isEncryptedPage } from "./e2ee-server";
 import { contentTag } from "./etag";
 import { inParallel } from "./in-parallel";
-import { offThread } from "./worker-pool";
+import { offThread, workerCount } from "./worker-pool";
 import { drainTextLinks } from "./text-links";
 import type { Identity } from "./types";
 
@@ -46,13 +46,16 @@ export function rowsKind(data: unknown): RowsKind | null {
 // `present`: who is on the page; `activity`: the fields withActivity() adds.
 // null: not the plain answer of a database after all.
 // `rows`: the app's records (lib/row-delta.ts), as the request asked.
-export async function openedDatabaseJson(user: Identity, pageId: string, present: unknown, activity: Record<string, unknown>, rows: PageRowsOptions = {}): Promise<OpenedDatabase | null> {
-  const data = (await pageData(user, pageId, { presence: false, ...rows })) as Record<string, unknown> & { page: { kind: string } };
+export async function openedDatabaseJson(user: Identity, pageId: string, present: unknown, activity: Record<string, unknown> | Promise<Record<string, unknown>>, rows: PageRowsOptions = {}): Promise<OpenedDatabase | null> {
+  const [data, visited] = await Promise.all([
+    pageData(user, pageId, { presence: false, ...rows }) as Promise<Record<string, unknown> & { page: { kind: string } }>,
+    activity,
+  ]);
   if (data.page.kind !== "database" || !("database" in data) || !("present" in data) || "locked" in data) return null;
   // An existing key keeps its place; the activity's come last, as with
   // withActivity()'s spread.
   data.present = present;
-  const body = Buffer.from(JSON.stringify(Object.assign(data, activity)));
+  const body = Buffer.from(JSON.stringify(Object.assign(data, visited)));
   return { body, etag: contentTag(body), rows: rowsKind(data) };
 }
 
@@ -71,9 +74,16 @@ export async function openDatabase(user: Identity, pageId: string, presence: boo
   if (closed.journal || closed.encrypted || closed.shielded) return null;
   const present = await pagePresence(pageId, Date.now(), user.id);
   if (presence) await notePresence(pageId, user.id);
-  const { page: _page, ...activity } = (await withActivity(user, { page }, true)) as Record<string, unknown>;
   // The backlinks' table brought up to date here (it writes; the worker
   // takes it as it is).
   await drainTextLinks();
+  const visit = withActivity(user, { page }, true).then((answer) => {
+    const { page: _page, ...rest } = answer as Record<string, unknown>;
+    return rest;
+  });
+  // Without worker threads (Cloudflare) the visit is written while the
+  // records are read (#7); a thread is handed the finished fields.
+  if (workerCount() === 0) return await openedDatabaseJson(user, pageId, present, visit, rows);
+  const activity = await visit;
   return await offThread("page.database", [user, pageId, present, activity, rows], () => openedDatabaseJson(user, pageId, present, activity, rows), { ifFree: true });
 }
