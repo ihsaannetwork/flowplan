@@ -3435,6 +3435,7 @@ async function runCommand(
       case "document.sync": {
         const p = await write();
         if (p.kind !== "document") throw new HttpError(400, "Kein Dokument.");
+        scopeChange(p.workspace_id);
         const update = z.string().max(8_000_000).parse(b.update);
         const d = new Y.Doc();
         // Locked until the commit (PostgreSQL): a second save of the same
@@ -6728,4 +6729,4 @@ import { trashPageTree } from "./page-trash";
 import { archivePageTree, restoreArchivedPage } from "./page-archive";
 import { recordParents, requireRecordParent } from "./record-pages";
 import { userRow } from "./user-row";
-import { changeChecksOn, changeStamp } from "./change-check";
+import { changeChecksOn, changeStamp, scopeChange } from "./change-check";

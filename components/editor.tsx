@@ -378,6 +378,9 @@ function emojiIcon(symbol: string) {
 // renders for many reasons – opening the phone's navigation among them –
 // and the editor with its block controls walks the whole document each
 // time. Its parents hand it stable props (components/workspace-app.tsx).
+// The stored document alone, not the page around it (lib/document-state.ts).
+const stateUrl = (pageId: string, rowId?: string | null) => `/api/documents/state?page=${pageId}${rowId ? `&row=${rowId}` : ""}`;
+
 export default memo(DocumentEditor);
 function DocumentEditor({
   pageId,
@@ -1819,9 +1822,7 @@ function DocumentEditor({
         lastPoll.current = Date.now();
         // With the ETag of the last answer: unchanged (304) is the same
         // object, and its state was applied already.
-        const result = await apiIfChanged<{ state: string | null; generation: string }>(
-          rowId ? `/api/pages/${pageId}/rows/${rowId}` : `/api/pages/${pageId}`,
-        );
+        const result = await apiIfChanged<{ state: string | null; generation: string }>(stateUrl(pageId, rowId));
         if (result !== lastChecked.current) {
           lastChecked.current = result;
           // A restored or guest-edited document has a new CRDT identity. The parent
@@ -1848,7 +1849,7 @@ function DocumentEditor({
       // go to the server once the editor of the new generation opens
       // (components/unsent-rescue.ts). The page is loaded anew.
       if (e instanceof ApiError && e.status === 409 && created.current) {
-        const now = await apiIfChanged<{ generation?: string }>(rowId ? `/api/pages/${pageId}/rows/${rowId}` : `/api/pages/${pageId}`).catch(() => null);
+        const now = await apiIfChanged<{ generation?: string }>(stateUrl(pageId, rowId)).catch(() => null);
         if (now?.generation && now.generation !== generation) {
           outdated.current = true;
           onStatus("reloading");

@@ -25,7 +25,7 @@ import { apiRoutes, matchApiRoute, routeMethod, type RouteModule } from "@/lib/a
 import { blockedRequest } from "@/lib/security-events";
 import { isBrandingAssetRead, isPublicApiPath, publicPagesHost, requestHost } from "@/lib/public-pages";
 import * as general from "./handler";
-import { changeChecksOn, noteChange } from "@/lib/change-check";
+import { changeChecksOn, noteChange, withChangeScope } from "@/lib/change-check";
 import { CHANGE_HEADER } from "@/lib/change-watch";
 import { writeGeneration } from "@/lib/db";
 import * as adminBackups from "../admin/backups/handler";
@@ -332,16 +332,14 @@ async function dispatch(request: NextRequest, context: Context) {
   if (!changeChecksOn() || ["GET", "HEAD", "OPTIONS"].includes(request.method) || path.join("/") === "activity") return answer();
   // A request that wrote moves the version the open tabs compare (#3).
   const before = writeGeneration();
-  const note = async () => (writeGeneration() === before ? 0 : await noteChange().catch((e) => (console.error("Change note failed", e), 0)));
-  let response: Response;
-  try {
-    response = await answer();
-  } catch (error) {
-    await note();
-    throw error;
-  }
-  const version = await note();
-  if (version) response.headers.set(CHANGE_HEADER, String(version));
+  const run = await withChangeScope(answer);
+  // Only a single command may narrow what it moved to its workspace.
+  const workspace = path.join("/") === "command" ? run.workspace : null;
+  const version = writeGeneration() === before ? 0 : await noteChange(workspace).catch((e) => (console.error("Change note failed", e), 0));
+  if (run.error !== undefined) throw run.error;
+  const response = run.response!;
+  // The count of everyone's writes alone lets a tab skip its own.
+  if (version && !workspace) response.headers.set(CHANGE_HEADER, String(version));
   return response;
 }
 export const GET = dispatch;

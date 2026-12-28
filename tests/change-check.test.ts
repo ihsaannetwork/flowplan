@@ -114,3 +114,20 @@ test("a tab's own write is not loaded again, someone else's in between is", asyn
   assert.notEqual(ownChange(await changeStamp(owner, wid), later + 5), "");
   assert.equal(ownChange(seen, later), seen);
 });
+
+test("a save scoped to one workspace moves only that workspace's tabs", async () => {
+  const workspace = async (name: string) => {
+    const uid = await account(name);
+    return { uid, wid: await createWorkspace(uid, name) };
+  };
+  const one_ = await workspace("scoped-one"),
+    two = await workspace("scoped-two");
+  const first = await changeStamp(one_.uid, one_.wid),
+    other = await changeStamp(two.uid, two.wid);
+  await noteChange(one_.wid);
+  assert.notEqual(await changeStamp(one_.uid, one_.wid), first);
+  assert.equal(await changeStamp(two.uid, two.wid), other);
+  // A notification for someone reaches their tab whatever the workspace.
+  await run("INSERT INTO notifications(id,user_id,page_id,body,kind) VALUES(?,?,?,?,?)", id(), two.uid, null, "hello", "mention");
+  assert.notEqual(await changeStamp(two.uid, two.wid), other);
+});

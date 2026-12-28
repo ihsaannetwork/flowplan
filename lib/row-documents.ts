@@ -3,6 +3,7 @@ import * as Y from "yjs";
 import { z } from "zod";
 import { all, one, run, id, nowText, inSavepoint, sql } from "./db";
 import { HttpError } from "./auth";
+import { scopeChange } from "./change-check";
 import { requirePage } from "./permissions";
 import { assertRowAccess } from "./row-access";
 import { hiddenFieldsFor, stripCells, unwritableFieldIds } from "./field-access";
@@ -106,6 +107,7 @@ export async function syncRowDocument(
   revision?: unknown,
 ) {
   const { row, page } = await requireRow(user, pageId, rowId, true);
+  scopeChange(page.workspace_id);
   const previous = await ensureRowDocument(row, true);
   if (previous.generation !== generation)
     throw new HttpError(

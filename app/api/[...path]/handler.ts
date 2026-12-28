@@ -113,6 +113,7 @@ import {
   hash,
   inviteToken,
 } from "@/lib/auth";
+import { documentState } from "@/lib/document-state";
 import { bootstrap, pageData, command, rows, database, type PageRowsOptions } from "@/lib/api";
 import { idempotencyHook, withIdempotency } from "@/lib/idempotency";
 import {
@@ -1656,6 +1657,11 @@ async function handleUserGET(req: Request, url: URL, path: string[], user: Ident
     }
     // Live stream of an open document or record content: changes and cursor
     // moves of the others arrive as they happen (lib/document-live.ts).
+    // The open editor's check without a live channel (#3, lib/document-state.ts).
+    if (path.length === 2 && path[0] === "documents" && path[1] === "state") {
+      const row = url.searchParams.get("row");
+      return jsonWithTag(req, await documentState(user, z.uuid().parse(url.searchParams.get("page")), row ? z.uuid().parse(row) : null));
+    }
     if (path.length === 2 && path[0] === "documents" && path[1] === "live") {
       const pageId = z.uuid().parse(url.searchParams.get("page"));
       const rowId = url.searchParams.get("row")
