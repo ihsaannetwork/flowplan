@@ -327,7 +327,9 @@ async function dispatch(request: NextRequest, context: Context) {
     !hit
       ? routeMethod(general as RouteModule, request.method)(request, context)
       : routeMethod(hit.route.module, request.method)(request, { params: Promise.resolve(hit.params) });
-  if (!changeChecksOn() || ["GET", "HEAD", "OPTIONS"].includes(request.method)) return answer();
+  // Not the once-a-minute "app is open" ping: it changes nothing anyone's
+  // tab shows, and counted it would make every idle tab load anew.
+  if (!changeChecksOn() || ["GET", "HEAD", "OPTIONS"].includes(request.method) || path.join("/") === "activity") return answer();
   // A request that wrote moves the version the open tabs compare (#3).
   const before = writeGeneration();
   const note = async () => (writeGeneration() === before ? 0 : await noteChange().catch((e) => (console.error("Change note failed", e), 0)));

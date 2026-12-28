@@ -1,3 +1,4 @@
+import "../../../product-styles";
 import { PublishedPage } from "@/components/public-page";
 import { PublicLegalFooter } from "@/components/legal-footer-server";
 import { ExternalLinkGuard } from "@/components/external-link-guard";

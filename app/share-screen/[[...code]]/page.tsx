@@ -1,3 +1,4 @@
+import "../../product-styles";
 import type { Metadata } from "next";
 import { ShareScreen } from "@/components/displays/share-screen";
 

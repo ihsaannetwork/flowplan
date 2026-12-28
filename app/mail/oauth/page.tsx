@@ -1,3 +1,4 @@
+import "../../product-styles";
 import type { Metadata } from "next";
 import MailOAuthReturn from "@/components/mail/oauth-return";
 import { serverT } from "@/lib/i18n-server";

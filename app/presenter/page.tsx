@@ -1,3 +1,4 @@
+import "../product-styles";
 import type { Metadata } from "next";
 import { PresenterView } from "@/components/presenter-view";
 import { SlidesPresenter } from "@/components/office/slides/presenter-page";

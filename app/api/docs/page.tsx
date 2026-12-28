@@ -1,3 +1,4 @@
+import "../../product-styles";
 import type { ReactNode } from "react";
 import { currentUser } from "@/lib/auth";
 import { serverT } from "@/lib/i18n-server";

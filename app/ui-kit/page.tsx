@@ -1,3 +1,4 @@
+import "../product-styles";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { UiKitGallery } from "@/components/ui-kit/gallery";

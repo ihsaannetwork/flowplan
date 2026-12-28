@@ -1,3 +1,4 @@
+import "../../product-styles";
 import type { Metadata } from "next";
 import { GuestMeeting } from "@/components/scheduling/guest-meeting";
 

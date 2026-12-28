@@ -1,3 +1,4 @@
+import "../product-styles";
 import type { Metadata } from "next";
 import EmailChangeLink from "@/components/email-change-link";
 import { serverT } from "@/lib/i18n-server";

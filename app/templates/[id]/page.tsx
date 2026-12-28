@@ -1,3 +1,4 @@
+import "../../product-styles";
 import { serverT } from "@/lib/i18n-server";
 import { BrandWordmark } from "@/components/brand-mark";
 import { notFound } from "next/navigation";

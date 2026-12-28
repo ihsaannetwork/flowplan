@@ -1,3 +1,4 @@
+import "../product-styles";
 import type { Metadata } from "next";
 import AppPasskeyAdd from "@/components/app-passkey-add";
 import { serverT } from "@/lib/i18n-server";

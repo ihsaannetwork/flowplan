@@ -1,3 +1,4 @@
+import "../product-styles";
 import type { Metadata } from "next";
 import { legalLinks } from "@/lib/legal-links";
 import { sourceUrl } from "@/lib/about";

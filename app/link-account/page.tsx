@@ -1,3 +1,4 @@
+import "../product-styles";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import LinkAccount from "@/components/link-account";

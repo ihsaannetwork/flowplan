@@ -1,4 +1,5 @@
 "use client";
+import "@/app/product-styles";
 import { setMailAvailable, setMailClient } from "@/lib/mail-known";
 import { haptic } from "@/lib/haptics";
 import { setCanCreatePages } from "./create-rights";

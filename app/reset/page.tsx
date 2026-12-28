@@ -1,3 +1,4 @@
+import "../product-styles";
 import type { Metadata } from "next";
 import ResetPassword from "@/components/reset-password";
 import { serverT } from "@/lib/i18n-server";

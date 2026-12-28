@@ -7,6 +7,7 @@
 // loads in the background –, anything else (a deep link, a larger screen)
 // the workspace as always. Saving offline waits in the offline queue
 // (components/offline-queue.tsx), which the workspace sends later.
+import "@/app/product-styles";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import { Check } from "@phosphor-icons/react";

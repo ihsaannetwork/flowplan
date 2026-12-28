@@ -3,6 +3,7 @@
 // is about comes from the address (share, page, row, form or collect) and is shown,
 // not editable. Without the instance setting, or for an address that is
 // not public, the page does not exist (404). No cookies, no tracking.
+import "../product-styles";
 import { notFound } from "next/navigation";
 import { serverT } from "@/lib/i18n-server";
 import { reportsEnabled, resolveReportTarget } from "@/lib/content-reports";

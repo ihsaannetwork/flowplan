@@ -196,7 +196,11 @@ Through the proxy (`lib/cloudflare/proxy/`):
 Also not working, and not refused by that list:
 
 - Live co-editing, presence and live updates. The editor saves over
-  `document.sync`; other people's changes arrive when it asks again.
+  `document.sync`; other people's changes arrive when it asks again. An open
+  tab asks `GET /api/changes` every ten seconds and loads the workspace again
+  only when something was written (and every 15 minutes for what moves with
+  the clock alone). The counter is shared by the whole instance, so another
+  person's write also causes one reload.
 - Reminders, automations, workflows, digests, webhooks and push delivery, and
   scheduled cleanup: nothing runs on a timer.
 - Branding pictures, workspace icons, image crop and rotate (`501` when read),

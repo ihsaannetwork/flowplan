@@ -1,3 +1,4 @@
+import "../../product-styles";
 import type { Metadata } from "next";
 import { serverT, requestLocale } from "@/lib/i18n-server";
 import { HttpError } from "@/lib/auth";

@@ -1,3 +1,4 @@
+import "../../product-styles";
 import { serverT } from "@/lib/i18n-server";
 import { moduleOff } from "@/lib/instance-modules";
 import { PublicLegalFooter } from "@/components/legal-footer-server";

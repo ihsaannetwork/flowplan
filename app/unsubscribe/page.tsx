@@ -1,3 +1,4 @@
+import "../product-styles";
 import type { Metadata } from "next";
 import SerialUnsubscribe from "@/components/serial-unsubscribe";
 import { serverT } from "@/lib/i18n-server";

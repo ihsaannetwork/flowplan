@@ -1,3 +1,4 @@
+import "../../../product-styles";
 import type { Metadata } from "next";
 import { BookingFrame } from "@/components/appointments/booking-frame";
 import { BookingManage } from "@/components/appointments/booking-manage";
