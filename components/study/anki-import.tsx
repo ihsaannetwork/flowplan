@@ -21,6 +21,7 @@ import { browserZone } from "@/lib/date-values";
 import { parseClozeText } from "@/lib/study-cloze";
 import { ANKI_MAX_DATABASES, ANKI_ROLES, type AnkiCardType, type AnkiPreview, type AnkiRole, type NotetypeMapping } from "@/lib/anki-mapping";
 import type { Space } from "@/lib/types";
+import "@/app/study.css";
 
 type Preview = { warnings: string[]; files: number; bytes: number; upload?: string; anki: AnkiPreview };
 type Outcome = { rootIds: string[]; rows: number; reviews?: number; report?: { pageId: string; total: number }; decks?: number };

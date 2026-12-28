@@ -10,6 +10,7 @@
 // document is unchanged.
 import { useEffect, useState } from "react";
 import { PAGE_SAVED_EVENT } from "@/lib/page-saved";
+import "@/app/whiteboard-styles";
 
 type Preview = { excerpt: string; at: number };
 const cache = new Map<string, Preview>();

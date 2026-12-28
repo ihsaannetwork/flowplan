@@ -11,6 +11,7 @@ import { fillColors, type WhiteboardItem } from "@/lib/whiteboard-model";
 import { cellFill, setFill, tableOwnColors, tableShape } from "@/lib/whiteboard-tables";
 import { fitBarMenu } from "./item-tools";
 import { BoardColorPicker } from "./board-color-picker";
+import "@/app/whiteboard-styles";
 
 type Cell = { r: number; c: number };
 type Target = `row:${number}` | `col:${number}`;

@@ -69,6 +69,7 @@ import { shortcutLetter } from "@/lib/keymap";
 import type { FlowletPlacement } from "@/lib/flowlet-surfaces";
 import type { FrameFolding } from "./frame-collapse";
 import { useKeyboardHints } from "@/lib/keyboard-hints";
+import "@/app/whiteboard-styles";
 
 type View = { x: number; y: number; zoom: number };
 export type ExtraAction = {

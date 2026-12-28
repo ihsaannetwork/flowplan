@@ -18,6 +18,7 @@ import { useInkEditor } from "../ink/use-ink-editor";
 import { emptyInk } from "@/lib/ink/model";
 import type { PageSize } from "@/lib/ink/coords";
 import { useKeyboardHints } from "@/lib/keyboard-hints";
+import "@/app/study.css";
 
 const SHEET = "scratch";
 // The pen in the card's text colour (legible on light and dark cards).

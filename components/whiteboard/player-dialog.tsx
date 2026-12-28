@@ -6,6 +6,7 @@
 import { useT } from "../i18n";
 import { Modal } from "../ui";
 import { EMBED_ALLOW, EMBED_SANDBOX, embedForUrl } from "@/lib/whiteboard-embeds";
+import "@/app/whiteboard-styles";
 
 export function PlayerDialog({ url, onClose }: { url: string | null; onClose: () => void }) {
   const t = useT();

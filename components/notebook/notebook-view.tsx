@@ -100,6 +100,7 @@ import type { NotebookAttachment } from "@/lib/notebook";
 import { addOutlineHeading, NOTEBOOK_STRUCTURE_EVENT, type NotebookStructureEvent } from "./outline-api";
 import { TAPE_COLORS, type NotebookLink, type NotebookLinkTarget, type NotebookTape, type OutlineEntry, type TapeColor } from "@/lib/notebook-organize-model";
 import { shortcutLetter } from "@/lib/keymap";
+import "@/app/ink-styles";
 
 export type { NotebookPayload };
 type CommandAnswer = {

@@ -6,12 +6,13 @@
 // with the print presets: the person's own and the workspace's (owners
 // define those, everyone uses them). The last choice is remembered on the
 // server (lib/print-settings.ts). Mounted once by the workspace shell;
-// requestPrint() opens it from anywhere. With `download` it is the dialog
+// Loaded when a print is asked for (components/print-request.tsx). With `download` it is the dialog
 // of "PDF herunterladen" (#1205): the same options and presets, for the PDF
 // file the server makes (components/export-download.ts downloadPdf).
-import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Buildings, DownloadSimple, FloppyDisk, PencilSimple, Printer, Star, Trash } from "@phosphor-icons/react";
 import { useT } from "./i18n";
+import { closeRequest, type PrintRequest } from "./print-request";
 import { confirmDanger } from "./confirm-dialog";
 import { Modal, reportError } from "./ui";
 import { Select } from "./select";
@@ -29,40 +30,7 @@ import {
 } from "@/lib/print-options";
 
 type Say = (de: string, en: string) => string;
-// `download`: the PDF file (#1205) instead of the browser's print dialog;
-// `kind` "book" then also stands for several records, each a chapter.
-// `templates` (#1206): where the PDF templates to offer come from – the
-// workspace's, and a database's own; the chosen one reaches `run`.
-export type PrintRequest = {
-  kind: PrintContext;
-  download?: boolean;
-  templates?: { workspaceId?: string; databaseId?: string };
-  run: (options: PrintOptions, templateId?: string) => void | Promise<void>;
-};
 type Command = (body: Record<string, unknown>) => Promise<unknown>;
-
-// ---- Opening it from anywhere ----
-
-let pending: PrintRequest | null = null;
-let hostMounted = 0;
-let lastKnown: PrintOptions = { ...DEFAULT_PRINT_OPTIONS };
-const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((listener) => listener());
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => void listeners.delete(listener);
-};
-// Without the shell (a shared or published page) it prints right away
-// with the last options.
-export function requestPrint(request: PrintRequest) {
-  if (!hostMounted) return void request.run(lastKnown);
-  pending = request;
-  emit();
-}
-const closeRequest = () => {
-  pending = null;
-  emit();
-};
 
 // ---- The options ----
 
@@ -220,49 +188,7 @@ function NameForm({ initial, onSave, onCancel, label, children }: { initial: str
 
 // ---- The dialog ----
 
-export function PrintDialogHost({
-  settings,
-  workspace,
-  workspaceId,
-  owner,
-  command,
-}: {
-  settings: UserPrintSettings | undefined;
-  workspace: WorkspacePrintPresets | undefined;
-  workspaceId: string;
-  // May change the workspace's presets.
-  owner: boolean;
-  command: Command;
-}) {
-  const request = useSyncExternalStore(subscribe, () => pending, () => null);
-  const [mine, setMine] = useState<UserPrintSettings>(settings ?? { last: null, presets: [] });
-  const [shared, setShared] = useState<WorkspacePrintPresets>(workspace ?? { presets: [], defaultId: null });
-  useEffect(() => setMine(settings ?? { last: null, presets: [] }), [settings]);
-  useEffect(() => setShared(workspace ?? { presets: [], defaultId: null }), [workspace]);
-  useEffect(() => {
-    hostMounted++;
-    return () => void hostMounted--;
-  }, []);
-  useEffect(() => {
-    lastKnown = initialPrintOptions(mine, shared);
-  }, [mine, shared]);
-  if (!request) return null;
-  return (
-    <PrintDialog
-      key={`${request.kind}${request.download ? "-file" : ""}`}
-      request={request}
-      mine={mine}
-      shared={shared}
-      owner={owner}
-      onMine={setMine}
-      onShared={setShared}
-      workspaceId={workspaceId}
-      command={command}
-    />
-  );
-}
-
-function PrintDialog({
+export function PrintDialog({
   request,
   mine,
   shared,

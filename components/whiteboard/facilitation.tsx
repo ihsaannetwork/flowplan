@@ -24,6 +24,7 @@ import {
 import { DECKS, deckOf, parseCustomDeck, type DeckKind } from "@/lib/whiteboard-estimation";
 import type { FacilitationState, Gather } from "@/lib/whiteboard-facilitation";
 import { MUSIC_TRACKS, isMusicTrack, timerMusic, type MusicTrack } from "./timer-music";
+import "@/app/whiteboard-styles";
 
 type Rect = { x: number; y: number; w: number; h: number };
 type View = { x: number; y: number; zoom: number };

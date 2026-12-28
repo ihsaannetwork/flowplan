@@ -64,6 +64,7 @@ import { CardMenuItems, type CardOpRequest } from "./card-menu";
 import { SideTools, speak, stopSpeaking } from "./speak";
 import { speaksAuto, speechLang, speechText } from "@/lib/study-speech";
 import { useKeyboardHints } from "@/lib/keyboard-hints";
+import "@/app/study.css";
 
 // The scratchpad brings the ink engine: loaded when it is first opened.
 const Scratchpad = dynamic(() => import("./scratchpad"), { ssr: false });

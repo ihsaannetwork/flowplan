@@ -12,6 +12,7 @@ import { githubIssue, publicReportText, type PublicErrorReport } from "@/lib/err
 import { CopyButton } from "../../confirm-button";
 import { useT } from "../../i18n";
 import { Modal } from "../../ui";
+import "@/app/admin-monitoring.css";
 
 export function ErrorIssueDialog({ report, onClose }: { report: PublicErrorReport; onClose: () => void }) {
   const t = useT();

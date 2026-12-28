@@ -15,6 +15,7 @@ import { useLocale, useT } from "../i18n";
 import { localeTag } from "@/lib/i18n";
 import { Select } from "../select";
 import { SPEAK_AUTO, formatSteps, parseSteps, type DeckOptions } from "@/lib/study-schema";
+import "@/app/study.css";
 
 // Languages offered for reading aloud (any BCP 47 tag is accepted by the API).
 const SPEECH_LANGUAGES = ["de", "en", "fr", "es", "it", "pt", "nl", "pl", "sv", "da", "no", "fi", "cs", "tr", "ru", "uk", "el", "ar", "he", "ja", "ko", "zh", "la"];

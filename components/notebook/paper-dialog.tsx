@@ -19,6 +19,7 @@ import { CustomPaperSection, PaperImageLayer } from "./custom-paper";
 import type { TemplateEntry } from "./notebook-media";
 import { CUSTOM_SIZE_LIMITS, MM, PAPER_COLORS, PAPER_ORIENTATIONS, PAPER_SIZES, PAPER_TEMPLATES, paperLayout, paperSize, type Paper } from "@/lib/notebook-paper";
 import type { PaperThumb } from "@/lib/notebook-paper-thumb";
+import "@/app/ink-styles";
 
 export type PaperScope = "sheet" | "new" | "all";
 

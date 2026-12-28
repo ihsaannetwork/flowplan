@@ -9,6 +9,7 @@ import { LockSimple } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import { ReadOnlyDocument } from "../read-only-document";
 import { useCardDocument } from "./card-preview";
+import "@/app/whiteboard-styles";
 
 export default function PageCardDocument({ pageId }: { pageId: string }) {
   const t = useT();

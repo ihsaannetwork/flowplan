@@ -15,6 +15,7 @@ import { formatNumber } from "@/lib/field-format";
 import { LOCALE_TAG } from "@/lib/locale-tag";
 import { formatClockTime } from "@/lib/clock";
 import { studyZoneNow, type StudyModel } from "./focus";
+import "@/app/study.css";
 
 export type StudyStatsData = {
   day: string;

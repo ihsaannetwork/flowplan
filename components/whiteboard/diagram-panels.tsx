@@ -37,6 +37,7 @@ import { PrototypeLinkSelect, PrototypePlayer } from "./prototype-player";
 import { TimelineEditor } from "./timeline-item";
 import { NetboxDialog, PortsAndCables, RackInspector, RackLibrary } from "./rack-panels";
 import { RelationGraphControls, RelationGraphDialog } from "./relation-graph";
+import "@/app/whiteboard-styles";
 
 type T = (de: string, en: string) => string;
 export const DIAGRAM_FILE = /\.(mmd|mermaid|puml|plantuml|pu|iuml|wsd)$/i;

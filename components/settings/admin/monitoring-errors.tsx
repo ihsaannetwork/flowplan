@@ -33,6 +33,7 @@ import { EmptyState, ResponsiveTable, SaveState, SettingRow, StatusBadge, Switch
 import { useAdmin } from "../admin-context";
 import { ago, clock, dateTime, num } from "./monitoring-format";
 import { ErrorIssueDialog, MarkReportedDialog } from "./error-issue-dialog";
+import "@/app/admin-monitoring.css";
 
 type T = (de: string, en: string) => string;
 type Range = "1h" | "24h" | "7d";

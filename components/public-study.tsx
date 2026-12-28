@@ -14,6 +14,7 @@ import { Side } from "./study/card-parts";
 import { OcclusionImage } from "./study/occlusion-image";
 import { hasProgress, progressKey } from "@/lib/public-study-key";
 import type { PublicStudyCard } from "@/lib/shared-study";
+import "@/app/study.css";
 
 const PublicPractice = dynamic(() => import("./study/public-practice"), { ssr: false });
 

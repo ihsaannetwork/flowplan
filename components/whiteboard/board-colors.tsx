@@ -6,6 +6,7 @@
 // element views read it. The exports draw with the light palette.
 import { createContext, useContext } from "react";
 import { LIGHT_PALETTE, type BoardPalette } from "@/lib/whiteboard-display-colors";
+import "@/app/whiteboard-styles";
 
 export const BoardColors = createContext<BoardPalette>(LIGHT_PALETTE);
 export const useBoardColors = () => useContext(BoardColors);

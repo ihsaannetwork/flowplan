@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import type { WhiteboardItem } from "@/lib/whiteboard-model";
 import { drawLibraryShape, libraryShapeColors, textAreaStyle, type TextArea } from "@/lib/whiteboard-shapes-library";
 import { useBoardColors } from "./board-colors";
+import "@/app/whiteboard-styles";
 
 export function LibraryShapeView({ item, transform, hideText }: { item: WhiteboardItem; transform: string; hideText?: boolean }) {
   const { lib, w, h, fill, stroke, strokeWidth, text, fontSize, textColor, dashed } = item;

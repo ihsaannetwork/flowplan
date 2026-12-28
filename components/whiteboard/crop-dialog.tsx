@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useT } from "../i18n";
 import { Modal } from "../ui";
+import "@/app/whiteboard-styles";
 
 export type Crop = { x: number; y: number; w: number; h: number };
 const MIN = 0.05;

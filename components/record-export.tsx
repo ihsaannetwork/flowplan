@@ -15,7 +15,7 @@ import { exportName } from "@/lib/export-name";
 import { useT } from "./i18n";
 import { downloadBlob } from "./ui";
 import { printPage } from "./print-page";
-import { requestPrint } from "./print-dialog";
+import { requestPrint } from "./print-request";
 import { docxUrl, downloadExport, downloadPdf } from "./export-download";
 
 export async function downloadMarkdown(pageId: string, title: string, format: "markdown" | "zip", rowId?: string) {

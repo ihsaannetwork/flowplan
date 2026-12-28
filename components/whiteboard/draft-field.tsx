@@ -16,6 +16,7 @@
 // the field, when the cleaned, stored value (e.g. a normalised MAC address)
 // is shown.
 import { useId, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes } from "react";
+import "@/app/whiteboard-styles";
 
 export function useDraft(value: string, options: { keepOnBlur?: (draft: string) => boolean } = {}) {
   const [draft, setDraft] = useState(value);

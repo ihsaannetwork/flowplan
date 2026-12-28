@@ -53,6 +53,7 @@ import {
 } from "@/lib/ink/audio-sync";
 import { serverMessage } from "@/lib/server-message";
 import { LOCALE_TAG } from "@/lib/locale-tag";
+import "@/app/ink-styles";
 
 type Info = { recordings: NotebookRecording[]; canEdit: boolean; room: number | null; chunkBytes: number };
 type Live = {

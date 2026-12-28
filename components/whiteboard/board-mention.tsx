@@ -11,6 +11,7 @@ import { MentionPicker, linkJournalDay, type MentionChoice, type MentionMember, 
 import { atOpensMentionInText } from "@/lib/mention-trigger";
 import { mentionMarkup } from "@/lib/whiteboard-richtext";
 import type { Mention } from "@/lib/whiteboard-links";
+import "@/app/whiteboard-styles";
 
 // The elements whose text is rich text (lib/whiteboard-richtext.ts).
 export const MENTION_TYPES = ["sticky", "text", "shape"];

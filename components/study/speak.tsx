@@ -11,6 +11,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { SpeakerHigh, SpeakerSlash, ArrowClockwise } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import { pickVoice } from "@/lib/study-speech";
+import "@/app/study.css";
 
 export const speechAvailable = () => typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
 

@@ -17,6 +17,7 @@ import { inkId, type InkImage } from "@/lib/ink/model";
 import { isPicture, notebookPictures, PICTURE_TYPES, preparePicture, uploadToPage, type NotebookPicture } from "./notebook-media";
 import { StickerPanel } from "./sticker-panel";
 import { CLIP_TYPE, getClip, type PdfClip } from "@/lib/pdf-clip";
+import "@/app/ink-styles";
 
 type XY = { x: number; y: number };
 // Points per pixel of a picture (96 per inch).

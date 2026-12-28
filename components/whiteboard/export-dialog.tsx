@@ -15,6 +15,7 @@ import { EXPORT_PAD, boardPdf, exportPages, frameBox, type Box, type PdfPicture 
 import { frameSequence } from "@/lib/whiteboard-frames";
 import type { WhiteboardItem } from "@/lib/whiteboard-model";
 import { boardSvgSource, exportFileName, rasterize, saveFile } from "./board-export";
+import "@/app/whiteboard-styles";
 
 export type ExportScope = { kind: "board" } | { kind: "selection" } | { kind: "frame"; id: string };
 type Format = "png" | "svg" | "pdf";

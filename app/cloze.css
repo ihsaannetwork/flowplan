@@ -1,0 +1,61 @@
+/* The cloze mark of the flashcards shows in every document, so it and the
+   rating colours load with the shared styles; the rest of the study styles
+   (app/study.css) comes with its views. */
+:root {
+  --study-again: #c2362f;
+  --study-hard: #a15c00;
+  --study-good: #1f7a3a;
+  --study-easy: #2c5fc9;
+  --study-new: #2c5fc9;
+  --study-learning: #b4441f;
+  --study-review: #1f7a3a;
+}
+[data-theme="dark"] {
+  --study-again: #f0857c;
+  --study-hard: #e0a55a;
+  --study-good: #6cc98a;
+  --study-easy: #8eb2ff;
+  --study-new: #8eb2ff;
+  --study-learning: #f09a73;
+  --study-review: #6cc98a;
+}
+
+/* The editor's cloze mark (lib/cloze-mark.ts) outside a session: covered
+   like a spoiler until clicked; while writing tinted, with its number. */
+[data-cloze] {
+  border-radius: var(--radius-xs);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 2px;
+  cursor: pointer;
+  background: var(--study-new);
+  color: transparent;
+}
+[data-cloze]:not([data-revealed]) * {
+  color: transparent !important;
+  visibility: hidden;
+}
+[data-cloze][data-revealed] {
+  background: color-mix(in srgb, var(--study-new) 16%, transparent);
+  color: inherit;
+  cursor: auto;
+}
+[contenteditable="true"] [data-cloze] {
+  color: inherit;
+  cursor: text;
+  background: color-mix(in srgb, var(--study-new) 14%, transparent);
+  border-bottom: 1.5px dashed var(--study-new);
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+}
+[contenteditable="true"] [data-cloze] * {
+  color: inherit !important;
+  visibility: visible;
+}
+[contenteditable="true"] [data-cloze]::after {
+  content: "c" attr(data-cloze);
+  font-size: 0.62em;
+  vertical-align: super;
+  margin-left: 2px;
+  color: var(--study-new);
+  font-weight: 600;
+}

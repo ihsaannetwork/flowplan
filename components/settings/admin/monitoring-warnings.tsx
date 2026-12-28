@@ -23,6 +23,7 @@ import { api } from "../../ui";
 import { StatusBadge, Switch } from "../../settings-ui";
 import { Card } from "./monitoring-parts";
 import { ago } from "./monitoring-format";
+import "@/app/admin-monitoring.css";
 
 type T = (de: string, en: string) => string;
 type Warnings = Awaited<ReturnType<typeof warningsForAdmin>>;

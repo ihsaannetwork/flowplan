@@ -18,6 +18,7 @@ import { FlowletSelect, newPlacement, type SurfaceBlock } from "../flowlet-picke
 import { useT } from "../i18n";
 import { Modal } from "../ui";
 import { useBoard } from "./board-context";
+import "@/app/whiteboard-styles";
 
 // The element whose frame has the pointer (one at a time, on this device).
 let active: string | null = null;

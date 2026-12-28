@@ -12,6 +12,7 @@ import { InkToolbar } from "./ink/ink-toolbar";
 import { useInkEditor, useInkShortcuts } from "./ink/use-ink-editor";
 import { emptyInk, type InkDoc } from "@/lib/ink/model";
 import { COVER_DRAWING, COVER_DRAWING_PAGE, coverSvg, pngWithInk } from "@/lib/cover-drawing";
+import "@/app/ink-styles";
 
 const SIZE = { width: COVER_DRAWING.width, height: COVER_DRAWING.height };
 

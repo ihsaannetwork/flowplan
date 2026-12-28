@@ -28,6 +28,7 @@ import { INK_TOOL_KEYS, type InkEditor } from "./use-ink-editor";
 import { InkCustomColor } from "./ink-style-picker";
 import { FavoriteChips, InkPanel } from "./ink-panel";
 import { RulerToggle } from "./shape-panel";
+import "@/app/ink-styles";
 
 // Tools with a panel of their own (tap the tool in hand again).
 const PANEL_TOOLS: InkTool[] = ["pen", "highlighter", "text", "eraser", "shape"];

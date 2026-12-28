@@ -11,6 +11,7 @@ import { ColorPicker } from "../ink/color-picker";
 import { loadRecentColors, rememberColor } from "@/lib/ink/presets";
 import { isHexColor } from "@/lib/whiteboard-own-colors";
 import { fitBarMenu } from "./item-tools";
+import "@/app/whiteboard-styles";
 
 const FALLBACK = "#1f2937";
 const isOwn = (value: string | undefined, presets: readonly string[]) =>

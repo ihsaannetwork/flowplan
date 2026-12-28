@@ -13,6 +13,7 @@ import { shapePath, sideVector } from "@/lib/whiteboard-geometry";
 import { libraryShapes } from "@/lib/whiteboard-shapes-library";
 import { sideMidpoint, type ConnectChoice } from "@/lib/whiteboard-connect";
 import { LibraryPreview } from "./library-shape";
+import "@/app/whiteboard-styles";
 
 // How far out of the shape the handles sit, and the radius of their hit
 // area (screen pixels: at least 32 px across for fingers).

@@ -19,6 +19,7 @@ import { api, downloadBlob } from "../../ui";
 import { EmptyState, StatusBadge, type Tone } from "../../settings-ui";
 import { bytes, dateTime, num, percent, uptime } from "./monitoring-format";
 import { reasonLabel } from "./restart-labels";
+import "@/app/admin-monitoring.css";
 
 type T = (de: string, en: string) => string;
 

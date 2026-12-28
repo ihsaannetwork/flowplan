@@ -29,6 +29,7 @@ import { copyItems } from "@/lib/ink/geometry";
 import type { InkImage, InkItem } from "@/lib/ink/model";
 import { builtinSticker, stickerSvgElements } from "@/lib/ink/stickers";
 import { palmLikely } from "@/lib/stylus";
+import "@/app/ink-styles";
 
 export const fileSrc = (file: string) => `/api/files/${file}`;
 // Where pictures of the page come from: its files, or – for guests of an

@@ -425,7 +425,7 @@ import { resolveMe } from "@/lib/me-filter";
 import { useRowWindow, type RowsUpdate } from "./row-window";
 import { windowSpec, type RowWindowInfo } from "./page-rows";
 import { downloadExport, downloadPdf } from "./export-download";
-import { requestPrint } from "./print-dialog";
+import { requestPrint } from "./print-request";
 import { VirtualRows, VIRTUAL_MIN, holdRow, revealRow, rowBeside, virtualDrawn, virtualKeys } from "./virtual-rows";
 import { exportName } from "@/lib/export-name";
 import { PDF_MAX_RECORDS } from "@/lib/print-options";

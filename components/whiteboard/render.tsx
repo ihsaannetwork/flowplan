@@ -45,6 +45,7 @@ import { ownColorSet, withOwnColors } from "@/lib/whiteboard-own-colors";
 import { hasTextFit, shownFontSize, textFitOf } from "@/lib/whiteboard-text-fit";
 // Typeface and a sticky note's cover picture (#1084).
 import { boardFontClass, coverHeight, stickyCover } from "@/lib/whiteboard-text-style";
+import "@/app/whiteboard-styles";
 
 export type PageRef = {
   id: string;

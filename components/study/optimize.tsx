@@ -24,6 +24,7 @@ import { formatNumber } from "@/lib/field-format";
 import { LOCALE_TAG } from "@/lib/locale-tag";
 import type { ReviewCosts, SimDeck, TrainingCard, WorkloadPoint } from "@/lib/fsrs/optimize";
 import type { OptimizeJob, OptimizeMessage } from "./optimize-worker";
+import "@/app/study.css";
 
 type Scope = "deck" | "group" | "all";
 type Group = { key: string; kind: "subdeck" | "type"; value: string; cards: number; stored: boolean };

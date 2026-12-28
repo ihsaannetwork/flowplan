@@ -2,6 +2,7 @@
 // The search by learning state (#814, lib/study-search.ts) explained: a
 // fold-out list of what the card list's search field and "Pauken" take.
 import { useT } from "../i18n";
+import "@/app/study.css";
 
 export function StudySearchHelp() {
   const t = useT();

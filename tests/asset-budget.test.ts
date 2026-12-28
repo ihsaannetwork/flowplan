@@ -30,3 +30,13 @@ test("every page that shows more than the sign-in imports the other styles", () 
   for (const component of ["components/workspace-app.tsx", "components/start-capture.tsx"])
     assert.ok(imports(component).includes("@/app/product-styles"), component);
 });
+
+// The styles of single views and the dialogs behind an action stay out of
+// what every signed-in page loads first (#4).
+test("view styles and action dialogs load with their view", () => {
+  const shared = imports("app/product-styles.ts");
+  for (const sheet of ["whiteboard-diagrams", "whiteboard-board", "whiteboard-facilitation", "whiteboard-racks", "whiteboard-draw", "notebook-panels", "notebook-text-style", "notebook-tape", "study", "admin-monitoring"])
+    assert.ok(!shared.includes(`./${sheet}.css`), `${sheet}.css is back in the shared styles`);
+  const shell = readFileSync("components/workspace-app.tsx", "utf8");
+  for (const dialog of ["print-dialog", "move-page-dialog"]) assert.ok(!new RegExp(`from "\\./${dialog}"`).test(shell), `${dialog} is imported with the shell`);
+});

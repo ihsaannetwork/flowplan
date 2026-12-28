@@ -35,6 +35,7 @@ import type { Field, Row } from "@/lib/types";
 import { useBoard } from "./board-context";
 import { useBoardColors } from "./board-colors";
 import { serverMessage } from "@/lib/server-message";
+import "@/app/whiteboard-styles";
 
 type Bound = { fields: Field[]; rows: Row[]; readOnly: Set<string>; canEdit: boolean };
 // The records of a bound timeline, refreshed while the board is visible.

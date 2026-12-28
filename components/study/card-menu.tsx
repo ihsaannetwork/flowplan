@@ -8,6 +8,7 @@ import { ArrowCounterClockwise, CalendarBlank, Flag, Info, PauseCircle, PencilSi
 import { useT } from "../i18n";
 import { useKeyboardHints } from "@/lib/keyboard-hints";
 import { FLAGS, FLAG_NAMES, type CardOp } from "@/lib/study-actions";
+import "@/app/study.css";
 
 export type CardOpRequest = {
   op: CardOp;

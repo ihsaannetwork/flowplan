@@ -38,6 +38,7 @@ import { ColorPicker } from "./color-picker";
 import { InkPopover } from "./ink-style-picker";
 import type { InkAiInsert } from "./ai-convert";
 import type { InkEditor } from "./use-ink-editor";
+import "@/app/ink-styles";
 
 // Loaded when opened.
 const AiConvertDialog = dynamic(() => import("./ai-convert").then((m) => m.AiConvertDialog), { ssr: false });

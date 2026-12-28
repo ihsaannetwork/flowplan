@@ -11,6 +11,7 @@ import { HIGHLIGHTER_COLORS, HIGHLIGHTER_OPACITY, HIGHLIGHTER_WIDTHS, MIN_OPACIT
 import type { WhiteboardItem } from "@/lib/whiteboard-model";
 import { Select } from "../select";
 import { BoardColorPicker } from "./board-color-picker";
+import "@/app/whiteboard-styles";
 
 export function PenOptions({ settings, onChange }: { settings: PenSettings; onChange: (next: PenSettings) => void }) {
   const t = useT();

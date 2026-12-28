@@ -29,6 +29,7 @@ import {
   type RelationRole,
 } from "@/lib/whiteboard-relation-graph";
 import type { BoardApi } from "./board-context";
+import "@/app/whiteboard-styles";
 
 type T = (de: string, en: string) => string;
 type Start = { pageId: string; rowId: string; title: string; database: string };

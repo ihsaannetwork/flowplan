@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { Eyedropper } from "@phosphor-icons/react";
 import { useT } from "../i18n";
 import { hexToHsv, hsvToHex, normalizeHex, type Hsv } from "@/lib/ink/color";
+import "@/app/ink-styles";
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 type EyeDropperApi = new () => { open: () => Promise<{ sRGBHex: string }> };

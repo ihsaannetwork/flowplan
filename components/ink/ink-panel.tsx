@@ -26,6 +26,7 @@ import { InkSlider, SectionHead, Segmented, SettingSwitch } from "./panel-parts"
 import { RulerSection, ShapeFillSection, ShapeKindSection, ShapeLineSection, ShapePreview } from "./shape-panel";
 import { AlignControls, LookToggles } from "./text-style-bar";
 import { LINE_HEIGHT } from "@/lib/ink/model";
+import "@/app/ink-styles";
 
 type T = ReturnType<typeof useT>;
 const STYLED: InkTool[] = ["pen", "highlighter", "text"];

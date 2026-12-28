@@ -34,6 +34,7 @@ import { addTag, boardTags, itemTags, removeTag, tagColor } from "@/lib/whiteboa
 import { frameSequence } from "@/lib/whiteboard-frames";
 import type { WhiteboardItem } from "@/lib/whiteboard-model";
 import { useKeyboardHints } from "@/lib/keyboard-hints";
+import "@/app/whiteboard-styles";
 
 type Props = {
   selected: WhiteboardItem[];

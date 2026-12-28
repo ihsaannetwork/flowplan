@@ -26,6 +26,7 @@ import { CardInfoDialog, DueDateDialog, dueText, useStateNames } from "./card-di
 import { studyZoneNow, type StudyOverview } from "./focus-core";
 import { StudySearchHelp } from "./search-help";
 import { matchesCardQuery, parseCardQuery, sortCards, type SortColumn } from "@/lib/study-search";
+import "@/app/study.css";
 
 type ListedCard = {
   rowId: string;

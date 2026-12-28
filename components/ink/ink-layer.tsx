@@ -102,6 +102,7 @@ import { ShapeEditor, formatAngle, formatLength } from "./shape-editor";
 import { InkRuler, rulerGuide, type InkGuide } from "./ink-ruler";
 import { getShapeSettings, useRuler, type ShapeToolSettings } from "./ink-stores";
 import { shortcutLetter } from "@/lib/keymap";
+import "@/app/ink-styles";
 
 type XY = { x: number; y: number };
 // Pen styles and scratch-out (#815): loaded once an editor is there, so

@@ -19,6 +19,7 @@ import { StudyStatsPanel } from "./stats";
 import { useStudyPending } from "./offline";
 import { StudyPendingNote } from "./pending";
 import type { Space } from "@/lib/types";
+import "@/app/study.css";
 
 const StudyAnkiImport = dynamic(() => import("./anki-import"), { ssr: false });
 

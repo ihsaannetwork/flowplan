@@ -16,6 +16,7 @@ import { useBoardColors } from "./board-colors";
 import { boardEmbed, isPreviewPicture, linkPreviewSchema } from "@/lib/whiteboard-embeds";
 import { cellLink, cellParts, type LinkPreview } from "@/lib/whiteboard-tables";
 import type { WhiteboardItem } from "@/lib/whiteboard-model";
+import "@/app/whiteboard-styles";
 
 // What the server says about an address: a player of the allowlist (also
 // announced through oEmbed) with its still picture, or a page's preview;

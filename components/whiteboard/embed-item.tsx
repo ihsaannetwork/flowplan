@@ -15,6 +15,7 @@ import { PdfBoardPage } from "./pdf-board-page";
 import { EMBED_ALLOW, EMBED_SANDBOX, boardEmbed, linkPreviewSchema } from "@/lib/whiteboard-embeds";
 import type { WhiteboardItem } from "@/lib/whiteboard-model";
 import { LinkCardShape } from "./link-card";
+import "@/app/whiteboard-styles";
 
 // Which players are loaded, on this device only (a click is consent for
 // this view, not for everyone on the board).

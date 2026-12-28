@@ -26,6 +26,7 @@ import type { PageSize } from "@/lib/ink/coords";
 import { emptyInk, hasInk, parseInk, type InkDoc } from "@/lib/ink/model";
 import { moduleShown } from "@/lib/feature-modules-client";
 import { recognitionAvailable, recognitionId, recognitionRequest, recognizeInk } from "@/lib/ink/recognition";
+import "@/app/ink-styles";
 
 // What the pages need to show ink and, while annotating, to take it.
 export type PageInk = {

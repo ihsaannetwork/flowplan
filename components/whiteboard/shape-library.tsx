@@ -13,6 +13,7 @@ import { libraryDraft, librarySetNames, librarySetOrder, searchLibrary, type Lib
 import { LibraryPreview } from "./library-shape";
 import { timelineDraft } from "./timeline-item";
 import type { BoardApi } from "./board-context";
+import "@/app/whiteboard-styles";
 
 export const LIBRARY_DRAG_TYPE = "application/x-flowplan-shape";
 type T = (de: string, en: string) => string;

@@ -39,6 +39,7 @@ import { deriveCards, needsDocument } from "@/lib/study-content";
 import { filterCount, effectiveFilterGroup } from "@/lib/database-filters";
 import { DECK_OPTION_KEYS, STUDY_FIELD_TYPES, cardTypes, deckOptions, suggestStudySettings, studySettingsSchema, typeOfOption, type CardType, type DeckOptions, type StudySettings } from "@/lib/study-schema";
 import type { Database, Page, Row, View } from "@/lib/types";
+import "@/app/study.css";
 
 // "Parameter optimieren" with its Web Worker (components/study/optimize.tsx):
 // loaded when opened.

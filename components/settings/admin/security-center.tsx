@@ -29,6 +29,7 @@ import { ago, clock, dateTime, num } from "./monitoring-format";
 import { useDocs } from "./parts";
 import { SECTION_TABS } from "@/lib/settings-tabs";
 import { SettingsTabs } from "../settings-tabs";
+import "@/app/admin-monitoring.css";
 
 type Overview = Awaited<ReturnType<typeof securityOverview>>;
 type EventPage = Awaited<ReturnType<typeof securityEvents>>;

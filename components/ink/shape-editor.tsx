@@ -27,6 +27,7 @@ import {
   type XY,
 } from "@/lib/ink/shapes";
 import type { InkEditor } from "./use-ink-editor";
+import "@/app/ink-styles";
 
 type Drag = { id: string; pointer: number; from: XY; base: InkShape; shape: InkShape };
 

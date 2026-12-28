@@ -15,6 +15,7 @@ import { useT } from "../i18n";
 import type { PageSize } from "@/lib/ink/coords";
 import { MIN_TAPE, tapeId, type NotebookTape, type TapeColor } from "@/lib/notebook-organize-model";
 import { useKeyboardHints } from "@/lib/keyboard-hints";
+import "@/app/ink-styles";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Draft = { pointer: number; x: number; y: number; box: Box | null };

@@ -68,6 +68,7 @@ import {
   type MindKey,
   type MindTree,
 } from "@/lib/whiteboard-mindmap";
+import "@/app/whiteboard-styles";
 
 type T = ReturnType<typeof useT>;
 type Point = { x: number; y: number };

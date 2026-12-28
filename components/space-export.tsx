@@ -11,7 +11,7 @@ import { useT } from "./i18n";
 import { Select } from "./select";
 import { downloadBlob, Modal } from "./ui";
 import { downloadExport, downloadPdf, epubUrl, pdfUrl, printExport } from "./export-download";
-import { requestPrint } from "./print-dialog";
+import { requestPrint } from "./print-request";
 
 type SpaceChoice = { id: string; name: string; parent_id?: string | null };
 

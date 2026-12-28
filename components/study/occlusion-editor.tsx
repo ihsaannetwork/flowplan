@@ -41,6 +41,7 @@ import {
   type OcclusionPoint,
   type OcclusionText,
 } from "@/lib/study-occlusion";
+import "@/app/study.css";
 
 export type OcclusionEditResult = { occlusion: string | null; alt: string };
 type Tool = "select" | "rect" | "ellipse" | "polygon";

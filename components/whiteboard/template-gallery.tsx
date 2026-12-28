@@ -12,6 +12,7 @@ import { WhiteboardStatic } from "./render";
 import { findTemplates, galleryCategories, type Draft, type GalleryCategory } from "@/lib/whiteboard-template-gallery";
 import { templateDrafts } from "@/lib/whiteboard-template-save";
 import type { WhiteboardItem } from "@/lib/whiteboard-model";
+import "@/app/whiteboard-styles";
 
 type Own = { id: string; name: string; private: boolean; author: string; items: Draft[]; canDelete: boolean; workspaceId?: string; canPublish?: boolean };
 const preview = (drafts: Draft[]) => drafts.map((d, i) => ({ ...d, z: d.z ?? i }) as WhiteboardItem);

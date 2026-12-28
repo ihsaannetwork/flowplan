@@ -28,6 +28,7 @@ import {
 } from "@/lib/study-import";
 import type { StudySettings } from "@/lib/study-schema";
 import type { Database } from "@/lib/types";
+import "@/app/study.css";
 
 const COLUMN = [
   ["\t", "tab"],

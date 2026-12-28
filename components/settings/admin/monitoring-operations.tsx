@@ -23,6 +23,7 @@ import { ago, compact, dateTime, dayAt, longDay, ms, num, uptime, weekday } from
 import { ServerCard } from "./monitoring-server";
 import { WarningsCard } from "./monitoring-warnings";
 import { Card, Grid, TabFrame, useOps, workerName, type Range } from "./monitoring-parts";
+import "@/app/admin-monitoring.css";
 
 export default function OperationsTab({ range, onRange }: { range: Range; onRange: (range: Range) => void }) {
   const live = useLive<MonitoringOperationsTab>(`/api/admin/monitoring?view=operations&range=${range}`);

@@ -7,6 +7,7 @@ import { useT } from "../i18n";
 import { contentBounds } from "@/lib/whiteboard-geometry";
 import type { WhiteboardItem } from "@/lib/whiteboard-model";
 import { useBoardColors } from "./board-colors";
+import "@/app/whiteboard-styles";
 
 type View = { x: number; y: number; zoom: number };
 type Rect = { x: number; y: number; w: number; h: number };

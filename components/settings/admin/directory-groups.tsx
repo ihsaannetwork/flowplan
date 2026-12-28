@@ -15,6 +15,7 @@ import { useAdmin } from "../admin-context";
 import { MAX_DIRECTORY_NAME } from "@/lib/group-keys";
 import type { DirectoryGroupInfo, DirectoryMembership } from "@/lib/directory-groups";
 import type { User } from "@/lib/types";
+import "@/app/admin-monitoring.css";
 
 type T = (de: string, en: string) => string;
 type PersonView = { groups: DirectoryMembership[]; names: string[]; existing: string[] };

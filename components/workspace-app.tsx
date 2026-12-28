@@ -336,7 +336,6 @@ import {
 } from "./ui";
 import { Button, CountBadge, EmptyState, SectionHeader } from "./ui-kit";
 import type { DatabaseData } from "./database-view";
-import { MovePageDialog } from "./move-page-dialog";
 import { MoveTargetPicker, searchHoldsEscape, touchInput } from "./move-target-picker";
 import { moveTargets, rememberMoveTarget, withDescendants } from "@/lib/move-targets";
 import { MetaResolveDialog, moveIntro, ScopeChoice } from "./meta-scope";
@@ -364,7 +363,7 @@ import { FocusBar } from "./focus-bar";
 import { PageGraph } from "./page-graph";
 import { QuickCapture } from "./quick-capture";
 import { printPage } from "./print-page";
-import { PrintDialogHost, requestPrint } from "./print-dialog";
+import { PrintDialogHost, requestPrint } from "./print-request";
 import { downloadPdf } from "./export-download";
 import { exportName } from "@/lib/export-name";
 import type { FileFieldOptions, PagesMoved } from "./page-to-record";
@@ -656,6 +655,7 @@ const Inbox = dynamic(() => loadView(() => import("./inbox").then((m) => ({ defa
 // The shortcut overlay and the command palette: loaded with their first
 // opening (by shortcut too: they open as soon as their code is there).
 const KeyboardShortcuts = dynamic(() => import("./keyboard-shortcuts").then((m) => m.KeyboardShortcuts), { ssr: false });
+const MovePageDialog = dynamic(() => loadView(() => import("./move-page-dialog").then((m) => ({ default: m.MovePageDialog }))), { ssr: false });
 const CommandPalette = dynamic(() => import("./command-palette").then((m) => m.CommandPalette), { ssr: false });
 // The chat (#951, components/chat/): the screen and the sidebar section,
 // loaded only while chat is on for the workspace.
@@ -1027,6 +1027,9 @@ export default function WorkspaceApp({
     [subspaceMenu, setSubspaceMenu] = useState<{ id: string; x: number; y: number } | null>(null),
     [templateName, setTemplateName] = useState(false),
     [templateTitle, setTemplateTitle] = useState("");
+  // The dialog's code loads with the first "Move"; it stays mounted after (#4).
+  const moveAsked = useRef(false);
+  if (move) moveAsked.current = true;
   // The navigation drawer moves with the tap (#1314, lib/nav-drawer.ts):
   // what it shows changes at once – the shell's data-nav, which slides it
   // (app/globals.css), and the bottom bar's tab – and the state that the
@@ -11323,34 +11326,36 @@ export default function WorkspaceApp({
           }}
         />
       )}
-      <MovePageDialog
-        open={move}
-        onClose={() => setMove(false)}
-        page={activePages.find((p) => p.id === pageId)}
-        workspaces={boot.workspaces}
-        currentWorkspace={boot.workspace.id}
-        current={{ spaces: boot.spaces, pages: activePages }}
-        onMove={async ({ spaceId: target, parentId, parentRowId, workspaceId, meta }) => {
-          const moved = pageId;
-          const r = await act({
-            action: "page.move",
-            workspaceId: boot.workspace.id,
-            pageId: moved,
-            parentId,
-            ...(parentId && parentRowId ? { parentRowId } : {}),
-            spaceId: target,
-            // Tags and properties of the source space, as chosen (#136).
-            ...(meta ? { meta } : {}),
-          });
-          if (!r) return false;
-          // Follow the page into the other workspace. The move is done, so
-          // the dialog closes now; switching and loading the page show their
-          // own progress (and report their own errors) behind it.
-          if (workspaceId !== boot.workspace.id && moved)
-            void switchWorkspace(workspaceId).then(() => openPage(moved));
-          return true;
-        }}
-      />
+      {(move || moveAsked.current) && (
+        <MovePageDialog
+          open={move}
+          onClose={() => setMove(false)}
+          page={activePages.find((p) => p.id === pageId)}
+          workspaces={boot.workspaces}
+          currentWorkspace={boot.workspace.id}
+          current={{ spaces: boot.spaces, pages: activePages }}
+          onMove={async ({ spaceId: target, parentId, parentRowId, workspaceId, meta }) => {
+            const moved = pageId;
+            const r = await act({
+              action: "page.move",
+              workspaceId: boot.workspace.id,
+              pageId: moved,
+              parentId,
+              ...(parentId && parentRowId ? { parentRowId } : {}),
+              spaceId: target,
+              // Tags and properties of the source space, as chosen (#136).
+              ...(meta ? { meta } : {}),
+            });
+            if (!r) return false;
+            // Follow the page into the other workspace. The move is done, so
+            // the dialog closes now; switching and loading the page show their
+            // own progress (and report their own errors) behind it.
+            if (workspaceId !== boot.workspace.id && moved)
+              void switchWorkspace(workspaceId).then(() => openPage(moved));
+            return true;
+          }}
+        />
+      )}
       {reminderFor && <PageReminderDialog target={reminderFor} onClose={() => setReminderFor(null)} />}
       {inboxSort && (
         <InboxSort

@@ -26,6 +26,7 @@ import { vocabularyClass, vocabularyKey } from "@/lib/vocabulary-mark";
 import type { VocabularyMatch } from "@/lib/vocabulary-match";
 import { markSpans } from "@/lib/vocabulary-spans";
 import { useVocabularyMatcher } from "../vocabulary-store";
+import "@/app/whiteboard-styles";
 
 // The icon of a mentioned page or record, at the size of the text:
 // emoji, uploaded picture, library symbol or the kind's default – nothing

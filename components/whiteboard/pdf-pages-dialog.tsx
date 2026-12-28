@@ -10,6 +10,7 @@ import { useT } from "../i18n";
 import { Modal } from "../ui";
 import { loadPdfFile, renderPage, type PdfDocument } from "../pdf-viewer";
 import { formatPageRanges, parsePageRanges } from "@/lib/whiteboard-pdf-pages";
+import "@/app/whiteboard-styles";
 
 // One element per page: at most this many at once.
 export const MAX_SEPARATE_PAGES = 50;

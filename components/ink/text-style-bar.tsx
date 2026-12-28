@@ -19,6 +19,7 @@ import { InkPopover } from "./ink-style-picker";
 import { MenuAvoid } from "./menu-placement";
 import { ColorPicker } from "./color-picker";
 import { InkSlider, SectionHead, Segmented } from "./panel-parts";
+import "@/app/ink-styles";
 
 export const MIXED = "—";
 type T = ReturnType<typeof useT>;

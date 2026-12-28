@@ -17,6 +17,7 @@ import { LOCALE_TAG } from "@/lib/locale-tag";
 import { addDays } from "@/lib/study-day";
 import { FLAG_NAMES } from "@/lib/study-actions";
 import { studyZoneNow } from "./focus-core";
+import "@/app/study.css";
 
 type Info = {
   front: string;

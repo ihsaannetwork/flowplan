@@ -1,13 +1,9 @@
 // The styles of everything behind the sign-in and of the public pages that
 // show content (#4). The root layout carries only what every page needs, the
 // sign-in among them; a page that shows more imports this file. The order is
-// the order of the cascade.
+// the order of the cascade. The styles of single views (whiteboard, ink and
+// notebook, study, monitoring) are imported by their components instead.
 import "./expand-viewer.css";
-import "./whiteboard-diagrams.css";
-import "./whiteboard-board.css";
-import "./whiteboard-facilitation.css";
-import "./whiteboard-racks.css";
-import "./whiteboard-draw.css";
 import "./whiteboard-title-card.css";
 import "./contacts.css";
 import "./issue-links.css";
@@ -23,16 +19,12 @@ import "./subspaces.css";
 import "./document-list.css";
 import "./ai-results.css";
 import "./backup-restore.css";
-import "./admin-monitoring.css";
 import "./admin-users.css";
 import "./new-page-dialog.css";
 import "./move-target-picker.css";
 import "./inbox-sort.css";
 import "katex/dist/katex.min.css";
 import "./share-dialog.css";
-import "./notebook-panels.css";
-import "./notebook-text-style.css";
-import "./notebook-tape.css";
 import "./workspace-look.css";
 import "./link-rules.css";
 import "./print-options.css";
@@ -48,7 +40,7 @@ import "./dead-man-switch.css";
 import "./protected-pages.css";
 import "./start-capture.css";
 import "./onboarding-migrate.css";
-import "./study.css";
+import "./cloze.css";
 import "./ai-quota.css";
 import "./settings-usage.css";
 import "./settings-sharing.css";

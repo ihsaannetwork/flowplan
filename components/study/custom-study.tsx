@@ -16,6 +16,7 @@ import { FocusSession, studyZoneNow, type FocusBackend, type Ready, type StudyCa
 import { StudySearchHelp } from "./search-help";
 import { CUSTOM_LIMITS, cardKey, reschedules, sessionRate, sessionStart, type CustomMode, type SessionQueue } from "@/lib/study-custom";
 import type { Memory } from "@/lib/fsrs";
+import "@/app/study.css";
 
 export type CustomStudyChoice = { mode: CustomMode; days: number; limit: number; query: string; reschedule: boolean };
 

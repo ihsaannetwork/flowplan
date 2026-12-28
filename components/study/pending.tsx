@@ -4,6 +4,7 @@
 // (components/study/offline.ts), in the style of the record queue's note.
 import { CloudSlash } from "@phosphor-icons/react";
 import { useT } from "../i18n";
+import "@/app/study.css";
 
 export function StudyPendingNote({ count, className = "" }: { count: number; className?: string }) {
   const t = useT();

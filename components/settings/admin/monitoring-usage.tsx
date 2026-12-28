@@ -15,6 +15,7 @@ import { RequestsChart, rangeLabel } from "./live";
 import { useLive } from "./use-live";
 import { bytes, compact, dateTime, longDay, ms, num, shortDay, weekday } from "./monitoring-format";
 import { Card, Grid, ShareBar, TabFrame, type Range } from "./monitoring-parts";
+import "@/app/admin-monitoring.css";
 
 export default function UsageTab({ range, onRange, onPickErrors }: { range: Range; onRange: (range: Range) => void; onPickErrors: (from: number, to: number) => void }) {
   const live = useLive<MonitoringUsageTab>(`/api/admin/monitoring?view=usage&range=${range}`);

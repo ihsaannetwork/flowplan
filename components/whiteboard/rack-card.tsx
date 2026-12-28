@@ -11,6 +11,7 @@ import { CopyButton } from "../confirm-button";
 import { useT } from "../i18n";
 import type { WhiteboardItem } from "@/lib/whiteboard-model";
 import { deviceKindNames, deviceName, deviceOf, deviceUnits, formatPower, portConnections, zeroU } from "@/lib/whiteboard-rack";
+import "@/app/whiteboard-styles";
 
 export type CardState = { id: string; via: "hover" | "touch" | "key" } | null;
 const OPEN_DELAY = 550,

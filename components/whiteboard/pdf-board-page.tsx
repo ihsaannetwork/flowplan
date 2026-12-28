@@ -28,6 +28,7 @@ import { useBoard } from "./board-context";
 import { currentPage, pdfRenderWidth, shownPages } from "@/lib/whiteboard-pdf-pages";
 import type { WhiteboardItem } from "@/lib/whiteboard-model";
 import type { InkDoc, InkItem } from "@/lib/ink/model";
+import "@/app/whiteboard-styles";
 
 const BAR = 28;
 // Pages of the PDFs shown on the board (for the page buttons).

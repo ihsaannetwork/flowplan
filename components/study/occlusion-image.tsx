@@ -8,6 +8,7 @@ import { useT } from "../i18n";
 import type { OcclusionCard } from "@/lib/study-content";
 import type { OcclusionMask, OcclusionText } from "@/lib/study-occlusion";
 import { useOcclusionZoom, type ZoomGate } from "./occlusion-zoom";
+import "@/app/study.css";
 
 // An image occlusion card (lib/study-occlusion.ts): the picture with an
 // SVG layer of its masks in proportions (viewBox 0 0 1 1, stretched over the

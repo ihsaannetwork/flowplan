@@ -14,6 +14,7 @@ import { followLink, frameContents, hotspots, prototypeFrames } from "@/lib/whit
 import { WhiteboardDefs, WhiteboardShape, type PageRef } from "./render";
 import { useBoardColors } from "./board-colors";
 import { useKeyboardHints } from "@/lib/keyboard-hints";
+import "@/app/whiteboard-styles";
 
 export function PrototypePlayer({
   items,

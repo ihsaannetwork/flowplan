@@ -10,6 +10,7 @@ import { Modal } from "../ui";
 import { SettingsGroup, SettingsRow } from "../settings-dialog";
 import { embedAllowed, embedPolicy, embedProviders } from "@/lib/embed-providers";
 import { embedForUrl, type PlayerEmbed } from "@/lib/whiteboard-embeds";
+import "@/app/whiteboard-styles";
 
 export function EmbedDialog({
   open,

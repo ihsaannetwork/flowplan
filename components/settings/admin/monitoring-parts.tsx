@@ -15,6 +15,7 @@ import { LiveBadge } from "./live";
 import type { useLive } from "./use-live";
 import { ago, bytes, clock, dateTime, num } from "./monitoring-format";
 import { restartTitle } from "./restart-labels";
+import "@/app/admin-monitoring.css";
 
 export type T = (de: string, en: string) => string;
 export type Range = "1h" | "24h" | "7d";

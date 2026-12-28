@@ -21,6 +21,7 @@ import { directoryName, isDirectoryKey } from "@/lib/group-keys";
 import { LOCALE_TAG } from "@/lib/locale-tag";
 import type { AdminQuotaView } from "@/lib/ai/quota";
 import { QUOTA_PERIODS, type ModelDefault, type QuotaLimits, type QuotaPeriod, type QuotaRule } from "@/lib/ai/quota-shared";
+import "@/app/admin-monitoring.css";
 
 type T = (de: string, en: string) => string;
 type Person = AdminQuotaView["people"][number];

@@ -15,6 +15,7 @@ import { useT } from "../../i18n";
 import { api } from "../../ui";
 import { EmptyState, StatusBadge, Switch } from "../../settings-ui";
 import { dateTime } from "./monitoring-format";
+import "@/app/admin-monitoring.css";
 
 type T = (de: string, en: string) => string;
 

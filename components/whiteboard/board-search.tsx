@@ -10,6 +10,7 @@ import { useT } from "../i18n";
 import { Select } from "../select";
 import type { BoardMatch } from "@/lib/whiteboard-search";
 import { shortcutLetter } from "@/lib/keymap";
+import "@/app/whiteboard-styles";
 
 export function BoardSearch({
   query,

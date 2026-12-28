@@ -18,6 +18,7 @@ import { api } from "../../ui";
 import { useAdmin } from "../admin-context";
 import { bytes, dateTime, num } from "./monitoring-format";
 import { useDocs } from "./parts";
+import "@/app/admin-monitoring.css";
 
 export function LitestreamWarning({ s, reload }: { s: SystemOverview; reload: () => void }) {
   const t = useT();

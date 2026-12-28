@@ -9,6 +9,7 @@ import { useT } from "../i18n";
 import type { InkEditor } from "./use-ink-editor";
 import { useMenuPlacement } from "./menu-placement";
 import { ColorPicker } from "./color-picker";
+import "@/app/ink-styles";
 
 // A button with a menu under it; closes on a tap elsewhere and on Escape.
 export function InkPopover({

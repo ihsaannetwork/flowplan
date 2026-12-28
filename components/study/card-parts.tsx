@@ -14,6 +14,7 @@ import { ReadOnlyDocument } from "../read-only-document";
 import { parseClozeText } from "@/lib/study-cloze";
 import { seededRank } from "@/lib/study-queue";
 import type { DiffPart, TypedResult } from "@/lib/study-compare";
+import "@/app/study.css";
 
 export type StudySide = { text: string; formatted?: boolean; cloze?: { n: number; reveal: boolean } } | { html: string };
 

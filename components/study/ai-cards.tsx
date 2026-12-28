@@ -21,6 +21,7 @@ import { AI_CARDS_MAX, AI_CARD_TYPES, type AiCardType, type CardSuggestion, type
 import { parseClozeText } from "@/lib/study-cloze";
 import type { Space } from "@/lib/types";
 import { isPdfName, pdfPageCount, pdfPagesText } from "../pdf-viewer";
+import "@/app/study.css";
 
 // Where the dialog was opened from. `file`: a PDF or other attachment (the
 // PDF viewer's "Lernkarten erstellen", with the pages to take).

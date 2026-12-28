@@ -4,6 +4,7 @@
 // buttons, the slider, section heads and setting rows with a switch.
 import { useRef } from "react";
 import { Switch } from "../settings-ui";
+import "@/app/ink-styles";
 
 // Radio buttons in a row (role radiogroup): one tab stop, arrow keys move.
 // `iconOnly`: the icons alone show, the names stay for screen readers and

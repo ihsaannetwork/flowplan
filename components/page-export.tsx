@@ -8,7 +8,7 @@ import { showToast } from "./toast";
 import { flushOpenDocuments } from "@/lib/document-flush";
 import { exportName } from "@/lib/export-name";
 import { docxUrl, downloadExport, downloadPdf, epubUrl, exportText, pdfUrl, printExport, textExportUrl } from "./export-download";
-import { requestPrint } from "./print-dialog";
+import { requestPrint } from "./print-request";
 import { absoluteLinks, copyExport, storeDestination, storedDestination, type ExportDestination as Destination } from "@/lib/export-clipboard";
 
 // The page's own export of the open editor: HTML of a document (`html`

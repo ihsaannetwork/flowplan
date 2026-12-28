@@ -19,6 +19,7 @@ import { paperSvg, type PaperLayout } from "@/lib/notebook-paper";
 import { tapeMasks, type NotebookTape } from "@/lib/notebook-organize-model";
 import type { PageSize } from "@/lib/ink/coords";
 import type { NotebookBackground } from "@/lib/notebook";
+import "@/app/ink-styles";
 
 // The longest side of the picture in pixels.
 const MAX_PIXELS = 2400;

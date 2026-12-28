@@ -26,6 +26,7 @@ import { connectorPoint, type WhiteboardItem } from "@/lib/whiteboard-model";
 import { frameMembers } from "@/lib/whiteboard-frames";
 import type { FrameFolding } from "./frame-collapse";
 import { pastThreshold, TOUCH_SLOP, towards } from "@/lib/pointer-drag";
+import "@/app/whiteboard-styles";
 
 const FrameThumb = memo(function FrameThumb({
   frame,

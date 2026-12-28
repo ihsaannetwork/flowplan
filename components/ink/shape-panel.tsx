@@ -29,6 +29,7 @@ import { SHAPE_FILL_OPACITY, dashArray, shapePaths } from "@/lib/ink/shapes";
 import { setShapeSettings, showRuler, useRuler, useShapeSettings, type ShapeToolSettings } from "./ink-stores";
 import { SectionHead, Segmented, SettingSwitch } from "./panel-parts";
 import type { InkEditor } from "./use-ink-editor";
+import "@/app/ink-styles";
 
 type T = ReturnType<typeof useT>;
 

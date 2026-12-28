@@ -75,6 +75,7 @@ import {
 import { deviceItem, deviceKindNames, libraryGroups, rackItem, rackPresets, searchTemplates, templateDevice, type DeviceTemplate } from "@/lib/whiteboard-rack-library";
 import { deviceSvg, rackContext } from "@/lib/whiteboard-rack-svg";
 import { DraftInput, DraftTextarea, useDraft } from "./draft-field";
+import "@/app/whiteboard-styles";
 
 type T = (de: string, en: string) => string;
 // Colours for devices (besides the colour of their kind).

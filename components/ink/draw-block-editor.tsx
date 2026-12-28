@@ -48,6 +48,7 @@ import { blockPaperLayout } from "@/lib/notebook-paper";
 import { DRAW_BLOCK_HEIGHTS, DRAW_BLOCK_PAPERS, DRAW_BLOCK_WIDTH, drawBlockFrom, drawBlockHeight, drawBlockId, drawBlockPaper, newDrawBlockId, type DrawBlockPaper } from "@/lib/draw-block-node";
 import type { DrawBlockOptions } from "./draw-block";
 import { takeDrawingStart } from "./drawing-start";
+import "@/app/ink-styles";
 
 const coarse = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 // The document's text gives up the focus and its DOM selection (a caret

@@ -28,6 +28,7 @@ import { useT } from "../i18n";
 import { penTapsWithoutScribble } from "./pen-hover";
 import { holdPage, scrollerOf } from "./page-scroll";
 import { followScroll, stopFollowing } from "@/lib/scroll-follow";
+import "@/app/ink-styles";
 
 // Room around the block for its focus ring.
 const RING = 6;

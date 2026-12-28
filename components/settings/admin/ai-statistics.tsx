@@ -16,6 +16,7 @@ import { Select } from "../../select";
 import { Kpi } from "./live";
 import { useLive } from "./use-live";
 import { compact, longDay, ms, num, percent, shortDay } from "./monitoring-format";
+import "@/app/admin-monitoring.css";
 
 type T = (de: string, en: string) => string;
 type Row = { requests: number; tokensIn: number; tokensOut: number; errors: number; timeouts: number; avgMs: number | null; p95: number | null; cost: number | null };

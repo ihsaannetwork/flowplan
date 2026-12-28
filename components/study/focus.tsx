@@ -22,6 +22,7 @@ import { dropReviews, pendingReviews } from "@/lib/study-offline";
 import { StudyPendingNote } from "./pending";
 import type { Memory } from "@/lib/fsrs";
 import { FocusSession, studyZoneNow, type FocusBackend, type Ready, type StudyCard, type StudyOverview } from "./focus-core";
+import "@/app/study.css";
 
 export { studyZoneNow } from "./focus-core";
 export type { StudyCard, StudyModel, StudyFit, StudyOverview, StudySide } from "./focus-core";

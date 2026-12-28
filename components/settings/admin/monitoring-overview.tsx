@@ -46,6 +46,7 @@ import { ActiveWarnings } from "./monitoring-warnings";
 import { Recommendations } from "./monitoring-advice";
 import { useDocs } from "./parts";
 import { Card, EventList, Grid, ShareBar, sum, TabFrame, TONE_ICON, TONE_WORD, useOps, workerName, type Ops } from "./monitoring-parts";
+import "@/app/admin-monitoring.css";
 
 export default function OverviewTab() {
   const t = useT();

@@ -17,6 +17,7 @@ import { ChartTable, Legend, LineChart } from "../../charts";
 import { ResponsiveTable } from "../../settings-ui";
 import { rangeLabel } from "./live";
 import { bytes, clock, dateTime, ms, num, percent, uptime, weekday } from "./monitoring-format";
+import "@/app/admin-monitoring.css";
 
 type T = (de: string, en: string) => string;
 type Area = CpuArea | "other";

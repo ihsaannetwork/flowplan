@@ -18,6 +18,7 @@ import { Select } from "../../select";
 import { Kpi, LiveBadge } from "./live";
 import { useLive } from "./use-live";
 import { ago, bytes, clock, compact, dayAt, longDay, ms, num, percent, shortDay } from "./monitoring-format";
+import "@/app/admin-monitoring.css";
 
 type T = (de: string, en: string) => string;
 const TONE_ICON: Record<Tone, Icon> = { ok: CheckCircle, warn: WarningCircle, error: XCircle, info: Info, off: Info };
