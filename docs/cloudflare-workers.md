@@ -16,8 +16,10 @@ Confirmed by Mikhail Wijanarko on 27 December 2026:
 - The audience is all of IHSAAN, not only the tech team. Sign-in, workspace
   permissions, and backups therefore need to be solid from the first version.
 - Work in a fork, not in the upstream repository. The fork is
-  [mwijanarko1/flowplan](https://github.com/mwijanarko1/flowplan), cloned at
-  `/Users/mikhail/Code/flowplan` on this computer. The upstream repository is
+  [ihsaannetwork/flowplan](https://github.com/ihsaannetwork/flowplan)
+  (transferred from `mwijanarko1/flowplan` on 28 December 2026; the old URL
+  redirects), cloned at `/Users/mikhail/Code/flowplan` on this computer. The
+  upstream repository is
   [yannicschuller/flowplan](https://github.com/yannicschuller/flowplan).
   Keep the upstream remote named `upstream` and the fork remote named `origin`.
 - FlowPlan is AGPL-3.0-only. If IHSAAN runs a modified version as a network
@@ -402,8 +404,10 @@ removal smoke checks, backups and their restore.
 
 ## Sources
 
-- FlowPlan fork, commit `fd6f308e8`, forked 27 December 2026:
-  [mwijanarko1/flowplan](https://github.com/mwijanarko1/flowplan).
+- FlowPlan fork, commit `fd6f308e8`, forked 27 December 2026 as
+  `mwijanarko1/flowplan`, transferred to the `ihsaannetwork` organisation on
+  28 December 2026:
+  [ihsaannetwork/flowplan](https://github.com/ihsaannetwork/flowplan).
 - FlowPlan source checks, 27 December 2026: `lib/db.ts`,
   `lib/db-driver/postgres.ts`, `lib/pdf-text.ts`, `lib/worker-pool.ts`,
   `lib/storage.ts`, and `instrumentation.ts` in this repository.

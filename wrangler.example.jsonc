@@ -20,6 +20,6 @@
     "FLOWPLAN_WORKFLOWS": "off",
     "FLOWPLAN_OCR": "0",
     // Required by the AGPL: the published source of the deployed revision.
-    "FLOWPLAN_SOURCE_URL": "https://github.com/mwijanarko1/flowplan/tree/<DEPLOYED_COMMIT>"
+    "FLOWPLAN_SOURCE_URL": "https://github.com/ihsaannetwork/flowplan/tree/<DEPLOYED_COMMIT>"
   }
 }
