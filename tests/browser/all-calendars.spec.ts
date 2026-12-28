@@ -115,6 +115,30 @@ test("all calendars: month and week, one hidden and remembered, a click opens th
   expect(errors).toEqual([]);
 });
 
+test("all calendars: a return shows the last entries while the fresh ones load", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "One run covers it.");
+  await start(page);
+  await page.goto("/#calendars");
+  const screen = page.locator(".all-calendars");
+  const kickOff = screen.locator('.calendar-day[data-day="2031-03-12"]').getByRole("button", { name: /Kick-off/ });
+  await expect(kickOff).toBeVisible();
+  // From now on the server is slow: what shows at once is what the tab kept.
+  let answered = 0;
+  await page.route("**/api/home/calendars", async (route) => {
+    await new Promise((done) => setTimeout(done, 3000));
+    answered++;
+    await route.fallback();
+  });
+  await page.evaluate(() => (location.hash = "#home"));
+  await expect(screen).toHaveCount(0);
+  await page.evaluate(() => (location.hash = "#calendars"));
+  await expect(kickOff).toBeVisible({ timeout: 1000 });
+  expect(answered).toBe(0);
+  // And the fresh answer arrives behind it.
+  await expect.poll(() => answered).toBeGreaterThan(0);
+  await expect(kickOff).toBeVisible();
+});
+
 test("all calendars on a phone: the month with the chosen day's events, more than fit says so", async ({ page }, info) => {
   test.skip(info.project.name !== "mobile", "The phone's month.");
   test.setTimeout(90_000);
