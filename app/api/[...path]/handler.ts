@@ -239,6 +239,7 @@ import { ssoGroupReports } from "@/lib/sso-group-report";
 import { studyAnkiExport, studyExport, studyOffline, studyQueue } from "@/lib/study";
 import { studyDue, studyStats } from "@/lib/study-stats";
 import { zoneFromCookies } from "@/lib/person-day";
+import { timedRequest } from "@/lib/request-timing";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 function error(e: unknown) {
@@ -656,8 +657,11 @@ async function handleUserGET(req: Request, url: URL, path: string[], user: Ident
       const key = `bootstrap\n${wid ?? ""}\n${agent ?? ""}\n${zone ?? ""}\n${contentLocale()}\n${JSON.stringify(user)}`;
       const unchanged = keptNotModified(key, req.headers.get("if-none-match"));
       if (unchanged) return unchanged;
-      const tracked = await trackedAnswer(() => bootstrap(user, wid, agent, zone));
-      return keepAnswer(key, tracked, bootstrapResponse(req, tracked.value));
+      const { value: tracked, header, line } = await timedRequest("bootstrap", async () => await trackedAnswer(() => bootstrap(user, wid, agent, zone)));
+      const response = keepAnswer(key, tracked, bootstrapResponse(req, tracked.value));
+      response.headers.set("Server-Timing", header);
+      if (process.env.FLOWPLAN_CLOUDFLARE === "1") console.log(line);
+      return response;
     }
     // Offline copies on a device: readable pages and what changed since.
     if (path.length === 2 && path[0] === "offline" && path[1] === "changes") {

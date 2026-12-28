@@ -12,6 +12,7 @@ import { requestLocale } from "@/lib/i18n-server";
 import { AppEntry } from "@/components/app-entry";
 import { phoneUserAgent } from "@/lib/start-screen";
 import { MoveBanner } from "@/components/move-banner";
+import { stage, timedRequest } from "@/lib/request-timing";
 import { readOnlyState } from "@/lib/instance-read-only";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
@@ -35,9 +36,9 @@ export default async function Home({
 }) {
   // An instance that has moved (lib/instance-move.ts) may send the browser
   // to its new address; otherwise a banner says where it went.
-  const move = await readOnlyState();
+  // Independent of each other (#2).
+  const [move, user] = await Promise.all([readOnlyState(), currentUser()]);
   if (move.redirect && move.movedTo) redirect(move.movedTo);
-  const user = await currentUser();
   // Visitors sign in.
   if (!user)
     return (
@@ -58,8 +59,11 @@ export default async function Home({
   // The instance requires a second factor this account does not have yet.
   if (user.twoFactorSetup) return <SecondFactorRequired name={user.name} {...await authFrame()} />;
   const locale = await requestLocale();
-  await rememberLocale(user.id, locale);
-  await withContentLocale(locale, async () => await ensureWorkspace(user.id));
+  const { value: app, line } = await timedRequest("page", async () => {
+  await stage("workspace", async () => await Promise.all([
+    rememberLocale(user.id, locale),
+    withContentLocale(locale, async () => await ensureWorkspace(user.id)),
+  ]));
   const { useTemplate, invite, join } = await searchParams;
   // An invitation link: taken over by whoever opens it signed in, and the
   // app opens in that workspace.
@@ -75,7 +79,10 @@ export default async function Home({
   // cookie is the host's own); bootstrap ignores it for non-members.
   const remembered = lastWorkspace(jar.get(WORKSPACE_COOKIE)?.value) || (await requestBrand())?.workspaceId || undefined;
   const head = await headers();
-  const initial = (await bootstrap(user, invited || (joined && joined.status !== "refused" ? joined.workspaceId : null) || remembered, head.get("user-agent"), parseZone(jar.get(ZONE_COOKIE)?.value))) as unknown as Bootstrap;
+  const [initial, maintenance] = await Promise.all([
+    stage("bootstrap", async () => (await bootstrap(user, invited || (joined && joined.status !== "refused" ? joined.workspaceId : null) || remembered, head.get("user-agent"), parseZone(jar.get(ZONE_COOKIE)?.value))) as unknown as Bootstrap),
+    stage("maintenance", async () => await maintenanceNotice()),
+  ]);
   // "Beim Öffnen auf dem Handy: Schnellerfassung" (lib/start-screen.ts): on
   // a phone the capture may come first – components/start-capture.tsx
   // decides on the device and loads the workspace only when it is needed
@@ -89,7 +96,7 @@ export default async function Home({
         startGate={startGate}
         // A scheduled maintenance announced in Administration → Operations:
         // a bar in the page above the top bar (#683).
-        maintenance={await maintenanceNotice()}
+        maintenance={maintenance}
         initial={initial as never}
         inviteResult={invite ? (invited ? "accepted" : "invalid") : undefined}
         joinResult={joined ? (joined.status === "refused" ? joined.reason : joined.status) : undefined}
@@ -104,4 +111,8 @@ export default async function Home({
       />
     </>
   );
+  });
+  // Stage timings in the Worker's logs (lib/request-timing.ts).
+  if (process.env.FLOWPLAN_CLOUDFLARE === "1") console.log(line);
+  return app;
 }

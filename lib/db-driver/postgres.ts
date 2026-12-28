@@ -33,6 +33,7 @@ import { configureTypes } from "./pg-types.mjs";
 import type { Db, Param, TxOptions } from "./types";
 import { noteCommitted, noteRollback, noteTransaction, noteWriteOf } from "../db";
 import { afterCommit } from "./sqlite";
+import { noteConnect, noteQuery } from "../request-timing";
 
 configureTypes(pg);
 
@@ -187,7 +188,9 @@ export function createPostgresDb(url: string, options: PostgresOptions = {}): Db
   // A pooled connection of the current generation.
   async function acquire(): Promise<pg.PoolClient> {
     for (;;) {
+      const asked = performance.now();
       const connection = await pool.connect();
+      noteConnect(performance.now() - asked);
       if ((born.get(connection) ?? generation) === generation) return connection;
       connection.release(new Error("opened before a failover"));
     }
@@ -287,9 +290,11 @@ export function createPostgresDb(url: string, options: PostgresOptions = {}): Db
     // A schema change (ALTER/CREATE/DROP) outdates what was prepared before
     // (`SELECT *` keeps its columns): later statements are prepared anew.
     if (SCHEMA_CHANGE.test(sql)) prepared.clear();
+    const sent = performance.now();
     try {
       return await sendPrepared(s, sql, params);
     } finally {
+      noteQuery(performance.now() - sent);
       // Outside a transaction the statement commits when it is done; other
       // connections see its rows only now. A read on another connection
       // while it ran (a memoized read, the workspace live signal's version

@@ -22,6 +22,7 @@
 //
 // Mails keep the instance's name: they are sent for an account, not for
 // the address it was on.
+import { cache } from "react";
 import { z } from "zod";
 import { createHash } from "node:crypto";
 import { all, audit, id, one, run, transaction } from "./db";
@@ -343,11 +344,12 @@ export async function workspaceBrandingView(user: Identity, workspaceId: unknown
 
 // The branding of the request being answered (server pages); Flowplan's
 // own when anything fails.
-export async function requestBrand(): Promise<Brand | null> {
+// Asked by the layout, its metadata and the page: once per request (#2).
+export const requestBrand = cache(async function requestBrand(): Promise<Brand | null> {
   try {
     const { headers } = await import("next/headers");
     return await brandFor((await headers()).get("host"));
   } catch {
     return null;
   }
-}
+});

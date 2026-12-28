@@ -321,7 +321,9 @@ export async function proxy(request: NextRequest) {
   const https = servedOverHttps(request);
   const rule = await bookingFraming(path);
   const office = await officeOrigins(path);
-  const policy = contentSecurityPolicy(nonce, dev, await pluginOrigins(), https, [...editorFrameOrigins(path), ...office], await embedPolicy(), [
+  // Each a read of its own when not cached: side by side (#2).
+  const [plugins, embeds] = await Promise.all([pluginOrigins(), embedPolicy()]);
+  const policy = contentSecurityPolicy(nonce, dev, plugins, https, [...editorFrameOrigins(path), ...office], embeds, [
     ...(await mailConnectOrigins((request.headers.get("host") || "").toLowerCase(), https)),
     ...(await marketplaceConnectOrigins(path)),
   ], rule?.ancestors, office);
