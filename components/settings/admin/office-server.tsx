@@ -54,7 +54,7 @@ export function OfficeServerSettings() {
     >
       <InstanceSwitch
         field="officeEditors"
-        label={t("Flowplans eigene Editoren (Beta)", "Flowplan's own editors (beta)")}
+        label={t("Eigene Editoren von IHSAAN Workspace (Beta)", "Flowplan's own editors (beta)")}
         description={t("Für .docx, .xlsx und .pptx, wo kein Office-Server eingetragen ist. Ausgeschaltet bleibt es bei der Vorschau.", "For .docx, .xlsx and .pptx where no office server is set. When off, there is only the preview.")}
       />
       <SettingRow

@@ -35,7 +35,7 @@ export const EPUB_STYLE = `body { font-family: Georgia, "Times New Roman", serif
 h1, h2, h3, h4, h5, h6 { font-family: Helvetica, Arial, sans-serif; line-height: 1.25; margin: 1.4em 0 0.5em; }
 h1 { font-size: 1.8em; } h2 { font-size: 1.4em; } h3 { font-size: 1.2em; }
 p { margin: 0 0 0.8em; }
-a { color: #1f3fbf; }
+a { color: #0a3463; }
 img { max-width: 100%; height: auto; }
 figure { margin: 1em 0; text-align: center; }
 figcaption, caption { font-size: 0.85em; color: #555; }
@@ -43,7 +43,7 @@ caption { caption-side: bottom; text-align: left; padding-top: 0.4em; }
 figure.listing { text-align: left; }
 .caption-label { font-weight: bold; }
 pre { white-space: pre-wrap; word-wrap: break-word; font-family: Menlo, Consolas, monospace; font-size: 0.85em; background: #f4f4f2; padding: 0.7em; border-radius: 4px; }
-code { font-family: Menlo, Consolas, monospace; font-size: 85%; color: #bd2931; background: rgba(135, 131, 120, 0.15); padding: 0.2em 0.4em; border-radius: 4px; }
+code { font-family: Menlo, Consolas, monospace; font-size: 85%; color: #ae262d; background: rgba(135, 131, 120, 0.15); padding: 0.2em 0.4em; border-radius: 4px; }
 pre code { color: inherit; background: none; padding: 0; border-radius: 0; font-size: inherit; }
 blockquote { margin: 1em 0; padding: 0 0 0 1em; border-left: 3px solid #ccc; color: #444; }
 .callout { margin: 1em 0; padding: 0.7em 1em; border-left: 4px solid #1a73e8; background: #eef3fd; }

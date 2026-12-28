@@ -31,7 +31,7 @@ body { margin: 0; background: #fff; }
 .print-book h1, .print-book h2, .print-book h3, .print-book h4, .print-book h5, .print-book h6 { font-family: Helvetica, Arial, sans-serif; line-height: 1.25; margin: 1.3em 0 0.4em; break-after: avoid; page-break-after: avoid; }
 .print-book h1 { font-size: 20pt; } .print-book h2 { font-size: 15pt; } .print-book h3 { font-size: 13pt; } .print-book h4, .print-book h5, .print-book h6 { font-size: 11pt; }
 .print-book p { margin: 0 0 0.7em; orphans: 3; widows: 3; }
-.print-book a { color: #1f3fbf; text-decoration: none; }
+.print-book a { color: #0a3463; text-decoration: none; }
 .print-book .cover { min-height: 70vh; display: flex; flex-direction: column; justify-content: center; text-align: center; page-break-after: always; break-after: page; }
 .print-book .cover-kind { text-transform: uppercase; letter-spacing: 0.1em; font: 9pt Helvetica, Arial, sans-serif; color: #666; }
 .print-book .cover h1 { font-size: 30pt; margin: 0.3em 0; }
@@ -55,7 +55,7 @@ body { margin: 0; background: #fff; }
 .print-book figure.listing { text-align: left; }
 .print-book .caption-label { font-weight: bold; }
 .print-book pre { white-space: pre-wrap; word-wrap: break-word; font: 9pt/1.4 Menlo, Consolas, monospace; background: #f4f4f2; padding: 0.7em; border-radius: 4px; break-inside: avoid; page-break-inside: avoid; }
-.print-book code { font-family: Menlo, Consolas, monospace; font-size: 85%; color: #bd2931; background: rgba(135, 131, 120, 0.15); padding: 0.2em 0.4em; border-radius: 4px; }
+.print-book code { font-family: Menlo, Consolas, monospace; font-size: 85%; color: #ae262d; background: rgba(135, 131, 120, 0.15); padding: 0.2em 0.4em; border-radius: 4px; }
 .print-book pre code { color: inherit; background: none; padding: 0; border-radius: 0; font-size: inherit; }
 .print-book blockquote { margin: 1em 0; padding: 0 0 0 1em; border-left: 3px solid #ccc; color: #444; break-inside: avoid; }
 .print-book .callout { margin: 1em 0; padding: 0.7em 1em; border-left: 4px solid #1a73e8; background: #eef3fd; break-inside: avoid; page-break-inside: avoid; }

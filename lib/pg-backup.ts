@@ -302,7 +302,7 @@ export class ForeignObjectsError extends Error {}
 // `strict`, every entry must be one of Flowplan's own.
 function dumpSchema(entries: TocEntry[], strict: boolean) {
   const schemas = new Set(entries.filter((e) => e.type === "TABLE").map((e) => e.schema));
-  if (schemas.size !== 1 || !entries.some((e) => e.type === "TABLE" && e.name === "flowplan_meta")) throw new Error("not a Flowplan database dump");
+  if (schemas.size !== 1 || !entries.some((e) => e.type === "TABLE" && e.name === "flowplan_meta")) throw new Error("not an IHSAAN Workspace database dump");
   const source = [...schemas][0];
   if (strict) {
     const own = ownObjects();

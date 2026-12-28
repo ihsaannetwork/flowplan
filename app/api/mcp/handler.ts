@@ -64,7 +64,7 @@ async function readBody(req: Request) {
 }
 
 async function handlePOST(req: Request) {
-  // Browsers send an Origin; only Flowplan's own is accepted (DNS rebinding):
+  // Browsers send an Origin; only IHSAAN Workspace's own is accepted (DNS rebinding):
   // 403, as every revision since 2025-11-25 requires.
   const origin = req.headers.get("origin");
   if (origin && origin !== new URL(appUrl()).origin) return rpcError(403, -32000, "Origin not allowed.");
@@ -72,7 +72,7 @@ async function handlePOST(req: Request) {
   // on every other route.
   const user = (await blockedRequest(req.headers)) ? null : await identityFromApiToken(req.headers.get("authorization"));
   if (!user || user.demo)
-    return rpcError(401, -32001, "A personal Flowplan API token is required (Authorization: Bearer fp_…).", {
+    return rpcError(401, -32001, "A personal IHSAAN Workspace API token is required (Authorization: Bearer fp_…).", {
       "WWW-Authenticate": 'Bearer realm="flowplan"',
     });
   if (limited(user.id)) {

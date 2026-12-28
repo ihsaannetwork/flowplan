@@ -93,7 +93,7 @@ test("the stylesheet gives the dark canvas the theme's background and grid", () 
   const css = readFileSync(new URL("../app/whiteboard-board.css", import.meta.url), "utf8");
   assert.match(css, /\.whiteboard\.wb-dark-canvas[^{]*\{\s*background: var\(--bg\);/);
   // #1374: "Dunkel" in light mode brings the dark theme's colours along.
-  assert.match(css, /:root:not\(\[data-theme="dark"\]\) :is\(\.whiteboard\.wb-dark-canvas[^{]*\{[^}]*--bg: #16151b;[^}]*--text: #ecebf1;/);
+  assert.match(css, /:root:not\(\[data-theme="dark"\]\) :is\(\.whiteboard\.wb-dark-canvas[^{]*\{[^}]*--bg: #061629;[^}]*--text: #f4f1ea;/);
   assert.match(css, /\.wb-dark-canvas \.wb-grid-dot \{\s*fill: [^;]*var\(--/);
   const globals = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
   assert.match(globals, /\.whiteboard \{[^}]*background: var\(--board\);/, "the light canvas stays as before");

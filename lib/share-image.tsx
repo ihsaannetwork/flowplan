@@ -1,6 +1,7 @@
 // The preview image a messenger or social network shows for a shared link
-// (flowplan#1547): Flowplan's indigo, the page's title and a picture of it.
-// The same file is in every Flowplan site – change it everywhere together.
+// (flowplan#1547): the IHSAAN blue ground, the page's title and a picture
+// of it. The same file is in every IHSAAN Workspace site, change it
+// everywhere together.
 //
 // `next/og` asks Google Fonts and a CDN for characters its fonts lack, with
 // the text in the address. Nothing of a title may leave the server that way,
@@ -9,11 +10,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
+import { BRAND_BADGE_D, BRAND_MARK_TRANSFORM, BRAND_MARK_VIEWBOX, BRAND_MOUNTAIN_D } from "./brand-mark-path";
 
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
 
 export type ShareImage = {
-  // After "flowplan" in the head: "Docs", "Marketplace"; none on the website.
+  // After the wordmark in the head: "Docs", "Marketplace"; none on the website.
   site?: string;
   title: string;
   text?: string;
@@ -51,16 +53,17 @@ export function titleSize(title: string) {
 }
 
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700; style: "normal" }[]> | null = null;
+// Poppins, the brand typeface (docs/IHSAAN-DESIGN.md §3; assets/share,
+// OFL licence in public/fonts/LICENSE-Poppins.txt). next/og's fontkit
+// reads no WOFF2, so the full TTFs serve both subsets here.
 const loadFonts = () =>
   (fonts ??= Promise.all(
-    (["regular", "bold"] as const).flatMap((weight) =>
-      ["", "-ext"].map(async (part) => ({
-        name: part ? "Instrument Sans Ext" : "Instrument Sans",
-        data: await readFile(join(process.cwd(), "assets/share", `share${part}-${weight}.woff`)),
-        weight: weight === "bold" ? (700 as const) : (400 as const),
-        style: "normal" as const,
-      })),
-    ),
+    (["regular", "bold"] as const).map(async (weight) => ({
+      name: "Poppins",
+      data: await readFile(join(process.cwd(), "assets/share", `poppins-${weight}.ttf`)),
+      weight: weight === "bold" ? (700 as const) : (400 as const),
+      style: "normal" as const,
+    })),
   ).catch((error) => {
     fonts = null;
     throw error;
@@ -68,19 +71,32 @@ const loadFonts = () =>
 
 const svg = (viewBox: string, content: string) =>
   `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${content}</svg>`).toString("base64")}`;
-const LAYERS = `<path d="M16 6.8 25.2 11.4 16 16 6.8 11.4Z" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 16 16 20.6 25.2 16" opacity=".72"/><path d="M6.8 20.6 16 25.2 25.2 20.6" opacity=".42"/></g>`;
-const MARK = svg("5 5 22 22", LAYERS);
-// Without a picture: the mark's layers, large.
-const STACK = svg(
-  "0 0 620 560",
-  `<g fill="#fff"><path d="M310 270 600 415 310 560 20 415Z" opacity=".12"/><path d="M310 140 600 285 310 430 20 285Z" opacity=".2"/><path d="M310 10 600 155 310 300 20 155Z" opacity=".92"/></g>`,
-);
+// The IHSAAN mark in its dark-ground variant (lib/brand-mark-path.ts):
+// white badge, IHSAAN Blue mountain, at full strength, as the brand
+// rules require (no opacity on the logo).
+const MARK_CONTENT = `<path d="${BRAND_BADGE_D}" fill="#fff" transform="${BRAND_MARK_TRANSFORM}"/><path d="${BRAND_MOUNTAIN_D}" fill="#0a3463" transform="${BRAND_MARK_TRANSFORM}"/>`;
+const MARK = svg(BRAND_MARK_VIEWBOX, MARK_CONTENT);
+// Without a picture: the mark, large and cropped by the canvas edge.
+const STACK = MARK;
+
+// The white wordmark as artwork (public/brand/, docs/IHSAAN-DESIGN.md §4),
+// drawn once and kept: the webp source as a PNG.
+let wordmark: Promise<string | null> | null = null;
+const loadWordmark = () =>
+  (wordmark ??= (async () => {
+    try {
+      const png = await sharp(join(process.cwd(), "public/brand/ihsaan-wordmark-white.webp")).png().toBuffer();
+      return `data:image/png;base64,${png.toString("base64")}`;
+    } catch {
+      return null;
+    }
+  })());
 
 async function framed(picture: Buffer) {
   try {
     const png = await sharp(picture, { limitInputPixels: 40_000_000 })
       .resize(1408, 880, { fit: "cover", position: "left top" })
-      .flatten({ background: "#fcfbf8" })
+      .flatten({ background: "#f6f4f0" })
       .png({ compressionLevel: 3 })
       .toBuffer();
     return `data:image/png;base64,${png.toString("base64")}`;
@@ -94,23 +110,27 @@ export async function renderShareImage(input: ShareImage): Promise<Buffer> {
   const text = drawable(input.text);
   const meta = drawable(input.meta);
   const picture = input.picture ? await framed(input.picture) : null;
+  const wordmarkImg = await loadWordmark();
   const response = new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", overflow: "hidden", background: "linear-gradient(135deg, #3b3fd8, #6a3fe0)", color: "#fff", fontFamily: "Instrument Sans, Instrument Sans Ext" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", overflow: "hidden", background: "linear-gradient(135deg, #0a3463, #061629)", color: "#fff", fontFamily: "Poppins" }}>
         {picture ? (
-          <img src={picture} width={704} height={440} alt="" style={{ position: "absolute", left: 630, top: 116, borderRadius: 16, transform: "rotate(-4deg)", boxShadow: "0 34px 80px rgba(20, 10, 90, 0.45)" }} />
+          <img src={picture} width={704} height={440} alt="" style={{ position: "absolute", left: 630, top: 116, borderRadius: 16, transform: "rotate(-4deg)", boxShadow: "0 34px 80px rgba(4, 16, 31, 0.45)" }} />
         ) : (
-          <img src={STACK} width={560} height={506} alt="" style={{ position: "absolute", left: 610, top: 62 }} />
+          <img src={STACK} width={560} height={560} alt="" style={{ position: "absolute", left: 660, top: 35 }} />
         )}
         <div style={{ position: "absolute", left: 64, top: 56, bottom: 56, width: COLUMN, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", fontSize: 32 }}>
-            <img src={MARK} width={46} height={46} alt="" />
-            <span style={{ marginLeft: 12, fontWeight: 700, letterSpacing: -0.6 }}>flowplan</span>
-            {input.site ? <span style={{ marginLeft: 12, color: "#d3d2ff" }}>{input.site}</span> : null}
+            {wordmarkImg ? (
+              <img src={wordmarkImg} width={184} height={40} alt="" />
+            ) : (
+              <span style={{ fontWeight: 700, letterSpacing: -0.6 }}>IHSAAN</span>
+            )}
+            {input.site ? <span style={{ marginLeft: 12, color: "#e1d7eb" }}>{input.site}</span> : null}
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: titleSize(title), fontWeight: 700, letterSpacing: titleSize(title) * -0.035, lineHeight: 1.02 }}>{title}</div>
-            {text ? <div style={{ marginTop: 22, fontSize: 30, lineHeight: 1.32, color: "#e2e1ff" }}>{cut(text, title.length > 44 ? 60 : 96)}</div> : null}
+            {text ? <div style={{ marginTop: 22, fontSize: 30, lineHeight: 1.32, color: "#e1d7eb" }}>{cut(text, title.length > 44 ? 60 : 96)}</div> : null}
           </div>
           <div style={{ display: "flex", minHeight: 32, fontSize: 25, fontWeight: 700 }}>{meta ? cut(meta, 38) : ""}</div>
         </div>

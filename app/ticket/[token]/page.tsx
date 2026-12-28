@@ -4,6 +4,7 @@ import { HttpError } from "@/lib/auth";
 import { withContentLocale } from "@/lib/content-locale";
 import { customerTicket } from "@/lib/service-desk";
 import TicketClient from "@/components/ticket-client";
+import { BrandWordmark } from "@/components/brand-mark";
 export const dynamic = "force-dynamic";
 // The link is private: no indexing, no referrer to other sites.
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
@@ -19,7 +20,7 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
     return (
       <main className="public-page">
         <a className="public-brand" href="/">
-          flowplan
+          <BrandWordmark height={20} />
         </a>
         <h1>{t("Anfrage", "Request")}</h1>
         <p>

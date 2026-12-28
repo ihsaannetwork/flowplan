@@ -198,7 +198,7 @@ export function TermsTable({ source }: { source: Exclude<OnboardingSource, "fres
               <th scope="col">
                 <span className="sr-only">{t("Entspricht", "Matches||verb")}</span>
               </th>
-              <th scope="col">Flowplan</th>
+              <th scope="col">{t("Flowplan", "Flowplan")}</th>
             </tr>
           </thead>
           <tbody>

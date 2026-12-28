@@ -85,7 +85,7 @@ export function typstRules(options: PrintOptions, title: string, author: string,
           ? "underline(stroke: (dash: \"dashed\"), it)"
           : links === "address"
             ? 'if type(it.dest) == str and it.dest.starts-with("http") { it + text(size: 0.8em, fill: luma(102))[ (#it.dest)] } else { it }'
-            : 'text(fill: rgb("#1f3fbf"), it)';
+            : 'text(fill: rgb("#0a3463"), it)';
   return [
     `set document(title: ${typstString(title)}, author: ${typstString(author)})`,
     `set page(paper: ${options.paper === "letter" ? '"us-letter"' : '"a4"'}, margin: (top: 18mm, x: 16mm, bottom: 20mm)${options.pageNumbers ? ", numbering: \"1\", number-align: center + bottom" : ""})`,
@@ -100,7 +100,7 @@ export function typstRules(options: PrintOptions, title: string, author: string,
     `show heading.where(outlined: true): set text(size: ${pt(24)})`,
     `show raw: set text(font: ${typstString(TYPST_MONO)}, size: 9pt)`,
     `show raw.where(block: true): it => block(width: 100%, fill: luma(244), inset: 8pt, radius: 4pt, it)`,
-    `show raw.where(block: false): it => box(fill: rgb("#87837826"), inset: (x: 3pt), outset: (y: 2.5pt), radius: 2pt, text(fill: rgb("#bd2931"), it))`,
+    `show raw.where(block: false): it => box(fill: rgb("#87837826"), inset: (x: 3pt), outset: (y: 2.5pt), radius: 2pt, text(fill: rgb("#ae262d"), it))`,
     `show link: it => ${link}`,
     `show figure.caption: set text(size: 9pt, fill: luma(85))`,
     `set figure(numbering: none)`,

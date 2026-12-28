@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "@/lib/web-manifest";
 import { serverError } from "@/lib/request-context";
 import { createWriteStream, mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
@@ -40,7 +41,7 @@ export async function GET(req: Request) {
         .string()
         .uuid()
         .parse(new URL(req.url).searchParams.get("workspace"));
-    const stream = await trackStream(user, "archive", "Flowplan", await exportArchiveStream(user, wid));
+    const stream = await trackStream(user, "archive", DEFAULT_APP_NAME, await exportArchiveStream(user, wid));
     return new Response(Readable.toWeb(stream) as ReadableStream, {
       headers: {
         "Content-Type": "application/zip",
@@ -83,7 +84,7 @@ export async function POST(req: Request) {
       Readable.fromWeb(req.body.pipeThrough(limit) as never),
       createWriteStream(file, { flags: "wx" }),
     );
-    return Response.json(await trackJob(user, "archive", "Flowplan", () => importArchive(user, wid, file), "import"));
+    return Response.json(await trackJob(user, "archive", DEFAULT_APP_NAME, () => importArchive(user, wid, file), "import"));
   } catch (e) {
     return error(e);
   } finally {

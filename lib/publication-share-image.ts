@@ -16,6 +16,7 @@ import { isEncryptedPage } from "./e2ee-server";
 import type { publicPage, PublicTree } from "./publication";
 import type { ShareImage } from "./share-image";
 import { sharpModule } from "./sharp-module";
+import { DEFAULT_APP_NAME } from "./web-manifest";
 
 type Context = Awaited<ReturnType<typeof publicPage>>;
 type Shown = {
@@ -44,11 +45,11 @@ export async function publicationShareImage(token: string, context: Context, sho
   // The published space as its side bar names it, else the instance's own
   // name, else the address.
   const site = "site" in context ? (context as PublicTree).site : null;
-  const meta = [site?.sidebar ? site.space?.name : "", shown.siteName === "Flowplan" ? "" : shown.siteName, shown.host].map(drawable).find(Boolean) ?? undefined;
+  const meta = [site?.sidebar ? site.space?.name : "", shown.siteName === DEFAULT_APP_NAME ? "" : shown.siteName, shown.host].map(drawable).find(Boolean) ?? undefined;
   const title = drawable(page.title || root.title);
   // Letters the image's fonts lack (Cyrillic, Chinese …), only emoji, or no
   // title: the place alone.
-  if (!title) return { title: meta ?? "Flowplan" };
+  if (!title) return { title: meta ?? DEFAULT_APP_NAME };
   const text = drawable(shown.description);
   // Many pages begin with their title once more.
   const rest = text?.startsWith(`${title} `) ? text.slice(title.length + 1) : text;
@@ -57,7 +58,7 @@ export async function publicationShareImage(token: string, context: Context, sho
 
 // Part of the address and the key of the kept image: another title or text
 // is another image, for messengers too. A changed design needs a new number.
-const DESIGN = 1;
+const DESIGN = 2;
 export const shareImageVersion = (image: ShareImage) =>
   createHash("sha256").update(JSON.stringify([DESIGN, image.title, image.text ?? "", image.meta ?? ""])).digest("hex").slice(0, 16);
 export const shareImagePath = (token: string, pageId: string, image: ShareImage) => `/api/share/${token}/share-image/${pageId}?v=${shareImageVersion(image)}`;

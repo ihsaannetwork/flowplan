@@ -1169,7 +1169,7 @@ export function TextMenu({
                 const after = $to.after(Math.max(1, $to.depth));
                 editor
                   .chain()
-                  .insertContentAt(after, { type: "functionPlot", attrs: { plot: JSON.stringify({ functions: [{ expr: graph, color: "#3b3fd8" }] }) } })
+                  .insertContentAt(after, { type: "functionPlot", attrs: { plot: JSON.stringify({ functions: [{ expr: graph, color: "#0a3463" }] }) } })
                   .run();
               })}
             >
@@ -1186,7 +1186,7 @@ export function TextMenu({
               onClick={run(() => {
                 const $to = editor.state.doc.resolve(to);
                 const after = $to.after(Math.max(1, $to.depth));
-                const colors = ["#3b3fd8", "#e03131", "#2f9e44", "#f08c00", "#9c36b5", "#1098ad"];
+                const colors = ["#0a3463", "#e03131", "#2f9e44", "#f08c00", "#9c36b5", "#1098ad"];
                 editor
                   .chain()
                   .insertContentAt(after, { type: "functionPlot", attrs: { plot: JSON.stringify({ functions: arrows.map((expr, i) => ({ expr, color: colors[i % colors.length] })) }) } })

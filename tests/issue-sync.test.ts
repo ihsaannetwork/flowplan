@@ -344,7 +344,7 @@ test("comments both ways", async () => {
   github.requests = [];
   await syncIssues(pageId, { pushOnly: true });
   const posted = github.requests.find((r) => r.method === "POST" && r.url.endsWith("/comments"))!;
-  assert.match(JSON.parse(posted.body!).body, /\*\*bo\*\* \(Flowplan\):\n\nLooks good/);
+  assert.match(JSON.parse(posted.body!).body, /\*\*bo\*\* \(IHSAAN Workspace\):\n\nLooks good/);
   // The pushed comment does not come back as a second comment.
   const issue = github.issues.find((i) => i.title === "From Flowplan")!;
   issue.comments.push({ id: 9, author: "dev", body: "Thanks" });
@@ -804,7 +804,7 @@ test("Forgejo/Gitea: comments both ways, remote changes win when later", async (
     forge.requests = [];
     await syncIssues(forgePage, { pushOnly: true });
     const posted = forge.requests.find((r) => r.method === "POST" && r.url.endsWith("/comments"))!;
-    assert.match(JSON.parse(posted.body!).body, /\*\*bo\*\* \(Flowplan\):\n\nLooks good/);
+    assert.match(JSON.parse(posted.body!).body, /\*\*bo\*\* \(IHSAAN Workspace\):\n\nLooks good/);
     const issue = forge.issues.find((i) => i.title === "From Flowplan")!;
     issue.comments.push({ id: 77, author: "dev", body: "Thanks" });
     issue.updated = forge.tick();

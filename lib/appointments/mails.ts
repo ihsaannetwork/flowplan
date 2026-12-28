@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "../web-manifest";
 // The e-mails of a booked appointment (#1655). To the visitor, in the
 // language and time zone they booked in: the link that makes it firm, the
 // confirmation, a move, a cancellation, the reminders. To the member whose
@@ -36,8 +37,8 @@ async function pageOf(b: Booking) {
 // firm; then who it is, and the team.
 export async function hostName(b: Booking) {
   const page = await pageOf(b);
-  if (!b.team_id) return page?.title || (await identityOf(b.host_id))?.name || "Flowplan";
-  const team = page?.title ?? (await one<{ title: string }>("SELECT title FROM appt_pages WHERE id=?", b.team_id))?.title ?? "Flowplan";
+  if (!b.team_id) return page?.title || (await identityOf(b.host_id))?.name || DEFAULT_APP_NAME;
+  const team = page?.title ?? (await one<{ title: string }>("SELECT title FROM appt_pages WHERE id=?", b.team_id))?.title ?? DEFAULT_APP_NAME;
   if (b.state !== "confirmed") return team;
   const names: string[] = [];
   for (const id of await hostsOf(b)) names.push((await identityOf(id))?.name ?? "");

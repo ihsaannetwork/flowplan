@@ -130,7 +130,7 @@ export function AppearancePreview() {
           {boot.lookChoice === "own"
             ? t("Eigener Akzent", "Own accent")
             : boot.plainLook
-              ? t("Flowplans Akzent", "Flowplan's accent")
+              ? t("Akzent von IHSAAN Workspace", "Flowplan's accent")
               : t("Akzent des Arbeitsbereichs", "Workspace accent")}
         </li>
       </ul>
@@ -213,9 +213,9 @@ export function NotificationPreview() {
         {channel === "push" && (
           <div className="sv-notify-phone">
             <div className="sv-notify-card">
-              <span className="sv-notify-app">F</span>
+              <span className="sv-notify-app">I</span>
               <div>
-                <strong>Flowplan</strong>
+                <strong>IHSAAN Workspace</strong>
                 <span>{text}</span>
               </div>
               <small>{t("jetzt", "now")}</small>
@@ -236,7 +236,7 @@ export function NotificationPreview() {
           <div className="sv-notify-mail">
             <div className="sv-notify-mail-head">
               <strong>{t(`${who} hat dich erwähnt`, `${who} mentioned you`)}</strong>
-              <small>Flowplan · {t("an dich", "to you")}</small>
+              <small>IHSAAN Workspace · {t("an dich", "to you")}</small>
             </div>
             <p>{text}</p>
             <span className="sv-notify-button">{t("Seite öffnen", "Open page")}</span>
@@ -244,9 +244,9 @@ export function NotificationPreview() {
         )}
         {channel === "messenger" && (
           <div className="sv-notify-chat">
-            <span className="sv-notify-app">F</span>
+            <span className="sv-notify-app">I</span>
             <div>
-              <strong>Flowplan Bot</strong>
+              <strong>IHSAAN Workspace Bot</strong>
               <span>{text}</span>
             </div>
           </div>

@@ -915,7 +915,7 @@ export default function AppearanceSection() {
                 anchor="font"
                 label={t("Schriftart", "Font")}
                 description={t(
-                  "Die Schrift von Menüs, Texten und Seiten, auch in Einträgen und Kommentaren. Große Überschriften, Code und Seiten in Serif oder Mono behalten ihre Schrift. Standard: die Schrift des Arbeitsbereichs oder Flowplans eigene. Seiten, die du teilst oder veröffentlichst, sehen andere ebenso. Gilt auf allen Geräten.",
+                  "Die Schrift von Menüs, Texten und Seiten, auch in Einträgen und Kommentaren. Große Überschriften, Code und Seiten in Serif oder Mono behalten ihre Schrift. Standard: die Schrift des Arbeitsbereichs oder die von IHSAAN Workspace. Seiten, die du teilst oder veröffentlichst, sehen andere ebenso. Gilt auf allen Geräten.",
                   "The typeface of menus, text and pages, also in records and comments. Large headings, code and pages set in serif or mono keep theirs. Default: the workspace's typeface or Flowplan's own. Pages you share or publish look the same to others. Applies on all devices.",
                 )}
               >
@@ -1233,7 +1233,7 @@ function LookChoiceRows({ boot, status, save }: { boot: Bootstrap; status: Retur
         anchor="workspace-look"
         label={label}
         description={t(
-          "Die Darstellung, die Eigentümer für ihren Arbeitsbereich gewählt haben, Flowplans eigene oder deine eigene Akzentfarbe mit Hintergrund – nur für dich, in allen Arbeitsbereichen und auf allen Geräten.",
+          "Die Darstellung, die Eigentümer für ihren Arbeitsbereich gewählt haben, die von IHSAAN Workspace oder deine eigene Akzentfarbe mit Hintergrund, nur für dich, in allen Arbeitsbereichen und auf allen Geräten.",
           "The look owners chose for their workspace, Flowplan's own, or your own accent colour and background – just for you, in every workspace and on all devices.",
         )}
       >

@@ -336,7 +336,7 @@ test("summaries on the device: one guided step, long text in parts, the rest cut
 
 test("prompts for the small model: short, in the interface's language, within the context", () => {
   const de = deviceWritePrompt({ action: "improve", text: "Das ist ein Text mit Fehlern und er ist nicht gut.", locale: "de" });
-  assert.match(de.instructions, /^Du bist der Schreibassistent von Flowplan\. Korrigiere/);
+  assert.match(de.instructions, /^Du bist der Schreibassistent von IHSAAN Workspace\. Korrigiere/);
   assert.match(de.instructions, /Antworte auf Deutsch\.$/);
   assert.match(de.prompt, /^Text:\nDas ist ein Text/);
   assert.equal(de.temperature, 0.1);

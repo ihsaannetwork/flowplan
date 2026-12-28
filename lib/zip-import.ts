@@ -248,7 +248,7 @@ function flowplanDays(nodes: Map<string, Node>, text: (path: string) => string) 
 const SUBPAGES = new RegExp(`\\n+## (?:${SUBPAGE_WORDS.join("|")})\\n+((?:- \\[[^\\n]*(?:\\n|$))+)\\s*$`);
 // Its README's first line, in every language: "Flowplan Markdown export",
 // "Export Markdown de Flowplan", "Экспорт Flowplan в Markdown" …
-const FLOWPLAN_README = /^\ufeff?(?=[^\n]*Flowplan)(?=[^\n]*Markdown)/;
+const FLOWPLAN_README = /^\ufeff?(?=[^\n]*(?:Flowplan|IHSAAN Workspace))(?=[^\n]*Markdown)/;
 // The CSV of a database in it. A record of one property without a value is
 // an empty line, and texts that start like a spreadsheet formula carry an
 // apostrophe the export put in front.

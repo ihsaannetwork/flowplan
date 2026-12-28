@@ -1,4 +1,4 @@
-// Templates that come with Flowplan: shown in the "Vorlagen" dialog and in
+// Templates that come with IHSAAN Workspace: shown in the "Vorlagen" dialog and in
 // the public gallery (/templates), grouped by category. Documents are HTML
 // in the editor's schema; databases bring fields, views and example
 // entries. Dates in examples are relative ("@+3" = in three days) so they
@@ -296,7 +296,7 @@ export const templateCatalog: Record<string, CatalogTemplate> = {
     category: "knowledge",
     icon: "🗂️",
     kind: "database",
-    description: "Karteikarten mit Vorder- und Rückseite, die Flowplan mit Wiederholung in Abständen abfragt – jede Person mit ihrem eigenen Lernstand.",
+    description: "Karteikarten mit Vorder- und Rückseite, die IHSAAN Workspace mit Wiederholung in Abständen abfragt, jede Person mit ihrem eigenen Lernstand.",
     fields: [
       { id: "title", name: "Vorderseite", type: "text" },
       { id: "back", name: "Rückseite", type: "text" },
@@ -326,7 +326,7 @@ export const templateCatalog: Record<string, CatalogTemplate> = {
     category: "personal",
     icon: "🔤",
     kind: "database",
-    description: "Wörter mit Übersetzung, Beispielsatz und Lektion – Flowplan fragt sie in beide Richtungen ab, du tippst die Antwort ein.",
+    description: "Wörter mit Übersetzung, Beispielsatz und Lektion, IHSAAN Workspace fragt sie in beide Richtungen ab, du tippst die Antwort ein.",
     fields: [
       { id: "title", name: "Wort", type: "text" },
       { id: "translation", name: "Übersetzung", type: "text" },
@@ -351,11 +351,11 @@ export const templateCatalog: Record<string, CatalogTemplate> = {
     ],
   },
   shortcuts: {
-    name: "Flowplan-Tastenkürzel",
+    name: "IHSAAN Workspace-Tastenkürzel",
     category: "knowledge",
     icon: "⌨️",
     kind: "database",
-    description: "Lernkarten zu Flowplans Tastenkürzeln: „Was macht ⌘ K?“ und umgekehrt, mit den Tasten für Mac und für Windows und Linux.",
+    description: "Lernkarten zu den Tastenkürzeln von IHSAAN Workspace: „Was macht ⌘ K?“ und umgekehrt, mit den Tasten für Mac und für Windows und Linux.",
     fields: [
       { id: "title", name: "Aktion", type: "text" },
       { id: "mac", name: "macOS", type: "text" },

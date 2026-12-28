@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Widget pushes (iOS 26 WidgetKit push updates) through the relay, type
 // "widgets": when something a person's widgets could show changes, the
 // instance tells their phones to reload the widgets. The push carries no
@@ -73,7 +74,7 @@ export const widgetMessage = (to: string): RelayMessage => ({
 // notification registration, encrypted to its key (nothing in it but that
 // the widgets should reload); FCM keeps only the newest ("widgets").
 export function androidWidgetMessage(to: string, publicKey: string, instance: string, now = Date.now()): RelayMessage {
-  const plaintext = plaintextJson({ title: "Flowplan", body: "", url: null, id: `widgets-${randomUUID()}`, category: null, data: { type: "widgets" }, sentAt: Math.floor(now / 1000) });
+  const plaintext = plaintextJson({ title: DEFAULT_APP_NAME, body: "", url: null, id: `widgets-${randomUUID()}`, category: null, data: { type: "widgets" }, sentAt: Math.floor(now / 1000) });
   return {
     to,
     type: "background",

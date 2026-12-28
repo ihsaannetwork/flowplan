@@ -49,3 +49,11 @@ Verified live on 2026-12-28. Never write tokens, passwords or secrets into this 
 
 - Never run `npm` or `npx` yourself; the user runs them via the `/build` command. Tell the user to run it — this includes `npm run regen:docs` mentioned above. Direct `node` equivalents are fine for agents (e.g. `node --import tsx --test …`, `node_modules/.bin/tsc`).
 - Follow `CLAUDE.md` for commit trailers on this branch (co-authored by Yannic Schuller and Claude; recent fork commits also carry the Grok Build trailer). Transfers, branch deletions and account switches are the user's calls — ask, then verify live before and after.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

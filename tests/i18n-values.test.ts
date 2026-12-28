@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { translate, LOCALES, type Locale } from "../lib/i18n";
+import { brandText, translate, LOCALES, type Locale } from "../lib/i18n";
 import { ensureCatalog } from "../lib/i18n-catalogs-server";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(`../locales/${path}`, import.meta.url), "utf8")) as Record<string, string>;
@@ -26,7 +26,7 @@ function wrong(locale: Locale, keys: string[], names: string[]) {
     const values = valuesFor(key, names);
     // The German of the call; English-only tables hand over the English.
     return (short[key] || [german[key] || key]).flatMap((de) => {
-      const shown = t(fill(de, values), fill(key, values)), expected = fill(catalog[key], values);
+      const shown = t(fill(de, values), fill(key, values)), expected = brandText(fill(catalog[key], values));
       return shown === expected ? [] : [`${fill(key, values)} → ${shown} (expected: ${expected})`];
     });
   });

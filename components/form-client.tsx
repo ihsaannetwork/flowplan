@@ -1,6 +1,7 @@
 "use client";
 import { serverMessage } from "@/lib/server-message";
 import { useT } from "./i18n";
+import { BrandWordmark } from "./brand-mark";
 import { useMemo, useRef, useState } from "react";
 import { formSuggestSource } from "./form-suggest-input";
 import { api } from "./ui";
@@ -110,7 +111,7 @@ export default function FormClient({
     return (
       <main className="public-page survey-page">
         <a href="/" className="public-brand">
-          flowplan
+          <BrandWordmark height={20} />
         </a>
         <div className="form-preview">
           {closed ? (
@@ -158,7 +159,7 @@ export default function FormClient({
   return (
     <main className="public-page">
       <a href="/" className="public-brand">
-        flowplan
+        <BrandWordmark height={20} />
       </a>
       <div className="form-preview">
         <div className="form-heading">

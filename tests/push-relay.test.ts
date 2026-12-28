@@ -406,7 +406,7 @@ test("a notification goes to the relay signed and end-to-end encrypted: no plain
   assert.deepEqual(Object.keys(sent).sort(), ["messages", "requestId"]);
   assert.match(sent.requestId, /^[A-Za-z0-9_-]{22}$/);
   assert.equal(Buffer.from(sent.requestId, "base64url").length, 16);
-  for (const secret of ["Quarterly", "confidential", "Flowplan", "relay-sender", notificationId, keys.publicKey, "/#"]) assert.ok(!text.includes(secret), secret);
+  for (const secret of ["Quarterly", "confidential", "IHSAAN Workspace", "relay-sender", notificationId, keys.publicKey, "/#"]) assert.ok(!text.includes(secret), secret);
   const [message] = messagesOf(request);
   assert.deepEqual(Object.keys(message).sort(), ["badge", "category", "collapseId", "liveActivity", "payload", "priority", "to", "ttl", "type"]);
   assert.equal(message.to, relay);
@@ -419,7 +419,7 @@ test("a notification goes to the relay signed and end-to-end encrypted: no plain
   assert.deepEqual(Object.keys(plain).sort(), ["body", "category", "data", "id", "sentAt", "title", "url"]);
   // MOBILE_PUSH_CONTENT unset: the text comes along, only the app reads it.
   assert.match(plain.body, /Quarterly numbers are confidential/);
-  assert.equal(plain.title, "Flowplan");
+  assert.equal(plain.title, "IHSAAN Workspace");
   assert.equal(plain.id, notificationId);
   assert.equal(new URL(plain.url).origin, INSTANCE);
   assert.equal(plain.category, "flowplan.read");

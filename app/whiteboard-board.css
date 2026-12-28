@@ -218,13 +218,13 @@ a.wb-mention:hover {
 /* The card stays white on the light canvas in dark mode: its document
    keeps the light colours. */
 [data-theme="dark"] .whiteboard:not(.wb-dark-canvas) .wb-pagecard-doc {
-  --bg: #fcfbf8;
-  --surface: #f6f4ef;
-  --hover: #ebe8e0;
-  --border: #e4e0d6;
-  --text: #1d1c22;
-  --muted: #6f6b78;
-  --secondary: #5e5a66;
+  --bg: #f6f4f0;
+  --surface: #eeece9;
+  --hover: #e2dde9;
+  --border: #dddbd9;
+  --text: #0a1a33;
+  --muted: #58616f;
+  --secondary: #455162;
   color: var(--paint-grey-25);
   color-scheme: light;
 }
@@ -374,7 +374,7 @@ a.wb-mention:hover {
 /* ---------- Groups, search, presenting ---------- */
 .wb-group-outline {
   fill: none;
-  stroke: var(--blue, #3b3fd8);
+  stroke: var(--blue, #0a3463);
   pointer-events: none;
 }
 /* Fingers get a larger target at the corners of a selection (#985). */
@@ -1184,13 +1184,13 @@ p.wb-frame-notes {
    colours along (globals.css [data-theme="dark"]), so the rules above and
    the parts inside read the same as in dark mode. */
 :root:not([data-theme="dark"]) :is(.whiteboard.wb-dark-canvas, .wb-static.wb-dark-canvas, .whiteboard-embed:has(.wb-static.wb-dark-canvas)) {
-  --bg: #16151b;
-  --surface: #1d1c23;
-  --hover: #29272f;
-  --border: #2e2c35;
-  --text: #ecebf1;
-  --muted: #8e8a98;
-  --secondary: #b3afbd;
+  --bg: #061629;
+  --surface: #0b2240;
+  --hover: #142c52;
+  --border: #1e2d42;
+  --text: #f4f1ea;
+  --muted: #a1a4a6;
+  --secondary: #b8babb;
   color: var(--text);
   color-scheme: dark;
 }

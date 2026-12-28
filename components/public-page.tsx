@@ -1,5 +1,6 @@
 import { PublicOutline } from "./document-outline";
 import { moduleOff, pageModule } from "@/lib/instance-modules";
+import { BrandWordmark } from "./brand-mark";
 import { instanceSettings } from "@/lib/instance-settings";
 import { EmbedPolicy } from "./consent-embed";
 import { coloredChoices } from "./option-chips";
@@ -144,7 +145,7 @@ export async function PublishedPage(props: PublishedPageProps) {
     return (
       <main className="public-page share-gate">
         <a href="/" className="public-brand">
-          {/* The host's or the instance's own logo (#1127), else Flowplan's name. */}
+          {/* The host's or the instance's own logo (#1127), else the IHSAAN wordmark. */}
           <PublicBrandLogo logo={(await requestBrand())?.logo ?? null} alt={t("Startseite", "Home")} /> <span className="muted">/ {t("Geteilte Seite", "Shared page")}</span>
         </a>
         <section className="share-gate-card">
@@ -212,7 +213,7 @@ async function renderPublishedPage({
     return (
       <main className="public-page">
         <a className="public-brand" href="/">
-          flowplan
+          <BrandWordmark height={20} />
         </a>
         <h1>{page.title || t("Ohne Titel", "Untitled")}</h1>
         <p>{t("Diese Seite ist nicht verfügbar: Seiten dieser Art sind auf dieser Instanz ausgeschaltet.", "This page is not available: pages of this kind are switched off on this instance.")}</p>
@@ -437,7 +438,7 @@ async function renderPublishedPage({
           </a>
         ) : (
           <a href="/" className="public-brand">
-            {customHost ? siteTitle : "flowplan"}{" "}
+            {customHost ? siteTitle : <BrandWordmark height={20} />}{" "}
             {!customHost && <span className="muted">/ {t("Geteilte Seite", "Shared page")}</span>}
           </a>
         )}
@@ -1014,9 +1015,9 @@ async function publicStudySection({
 }
 
 // The logo of a page before its content is known (a link's password or
-// end): the host's or the instance's own (#1127), else Flowplan's name.
+// end): the host's or the instance's own (#1127), else the IHSAAN wordmark.
 function PublicBrandLogo({ logo, alt }: { logo: string | null; alt: string }) {
-  if (!logo) return <>flowplan</>;
+  if (!logo) return <BrandWordmark height={20} />;
   // eslint-disable-next-line @next/next/no-img-element
   return <img className="public-brand-logo" src={logo} alt={alt} />;
 }

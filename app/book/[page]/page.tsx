@@ -7,6 +7,7 @@ import { PublicLegalFooter } from "@/components/legal-footer-server";
 import { bookingPage } from "@/lib/appointments/book";
 import { readEmbed } from "@/lib/appointments/embed";
 import { serverT } from "@/lib/i18n-server";
+import { DEFAULT_APP_NAME } from "@/lib/web-manifest";
 
 // A member's booking page (#1655, lib/appointments/) or a team's (#1656): the appointments they
 // offer. Not for search engines; one that is unknown, off or gone is a 404.
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ page: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await bookingPage((await params).page);
-  return { title: page?.name ?? "Flowplan", robots: { index: false, follow: false } };
+  return { title: page?.name ?? DEFAULT_APP_NAME, robots: { index: false, follow: false } };
 }
 
 export default async function Page({ params, searchParams }: Props) {

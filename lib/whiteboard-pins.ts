@@ -55,7 +55,7 @@ const HEX = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
 export function pinColor(item: Pick<WhiteboardItem, "fill" | "rowId">, optionColor?: unknown): string {
   if (isOptionColor(optionColor)) return PIN_COLORS[optionColor];
   if (typeof item.fill === "string" && HEX.test(item.fill)) return item.fill;
-  return item.rowId ? "#e0782c" : "#3b3fd8";
+  return item.rowId ? "#e0782c" : "#0a3463";
 }
 
 // What the marker shows: the target's own emoji or uploaded picture, else

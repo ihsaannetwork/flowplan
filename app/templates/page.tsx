@@ -1,4 +1,5 @@
 import { serverT } from "@/lib/i18n-server";
+import { BrandWordmark } from "@/components/brand-mark";
 import { publicTemplates } from "@/lib/public-templates";
 import { templateCategories, templateKindLabel } from "@/lib/template-categories";
 import { PageIcon } from "@/components/ui";
@@ -33,7 +34,7 @@ export default async function Templates({
   return (
     <main className="public-page template-gallery-page">
       <a href="/" className="public-brand">
-        flowplan <span className="muted">/ {t("Vorlagen", "Templates")}</span>
+        <BrandWordmark height={20} /> <span className="muted">/ {t("Vorlagen", "Templates")}</span>
       </a>
       <h1>{t("Vorlagengalerie", "Template gallery")}</h1>
       <p className="muted">

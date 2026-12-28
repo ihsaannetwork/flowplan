@@ -4,6 +4,7 @@
 // record itself; links inside its document to other pages and records are
 // removed (publishedHtml with the share's pages, none yet).
 import { coloredChoices } from "./option-chips";
+import { BrandWordmark } from "./brand-mark";
 import { LinkFileIcon } from "./link-cell";
 import { linkIconHref, showsLinkIcon } from "@/lib/cell-links";
 import { databaseSettings } from "@/lib/database-settings";
@@ -174,9 +175,9 @@ export async function renderPublicRecord(scope: RecordScope) {
         <a href="/" className={branding.logo ? "public-brand public-logo" : "public-brand"}>
           {branding.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={branding.logo} alt={branding.own ? branding.workspaceName : "flowplan"} />
+            <img src={branding.logo} alt={branding.own ? branding.workspaceName : "IHSAAN"} />
           ) : (
-            "flowplan"
+            <BrandWordmark height={20} />
           )}{" "}
           <span className="muted">
             / {scope.publication ? t("Veröffentlichter Eintrag", "Published record") : t("Geteilter Eintrag", "Shared record")}

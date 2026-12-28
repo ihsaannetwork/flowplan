@@ -23,6 +23,7 @@ import { notifyHtml } from "./notify-text";
 import { mapAsync } from "./each-async";
 import { leaderDuty } from "./cluster/leader";
 import { workersPaused } from "./instance-read-only";
+import { DEFAULT_APP_NAME } from "./web-manifest";
 
 export type MailConfig = {
   host: string;
@@ -50,7 +51,7 @@ export function mailConfig(): MailConfig | null {
     secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465,
     user: process.env.SMTP_USER || "",
     password: process.env.SMTP_PASSWORD || "",
-    from: process.env.SMTP_FROM || `Flowplan <${process.env.SMTP_USER || "flowplan@localhost"}>`,
+    from: process.env.SMTP_FROM || `${DEFAULT_APP_NAME} <${process.env.SMTP_USER || "flowplan@localhost"}>`,
     tlsCa: tlsCaOf(process.env.SMTP_TLS_CA),
     tlsServername: tlsServername("SMTP"),
     tlsRejectUnauthorized: !tlsVerifyOff("SMTP"),
@@ -134,7 +135,7 @@ function send(config: MailConfig, message: Message) {
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
-const instanceName = async () => (await instanceSettings()).name || "Flowplan";
+const instanceName = async () => (await instanceSettings()).name || DEFAULT_APP_NAME;
 
 // Plain, readable HTML: one column, the brand colour for the button.
 async function layout(
@@ -162,9 +163,12 @@ async function layout(
   ).replace("{url}", escape(appUrl()));
   const body = paragraphs.map((p) => `<p style="margin:0 0 14px">${p}</p>`).join("");
   const button = action
-    ? `<p style="margin:22px 0"><a href="${escape(action.url)}" style="background:#3b3fd8;color:#ffffff;padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block">${escape(action.label)}</a></p>`
+    ? `<p style="margin:22px 0"><a href="${escape(action.url)}" style="background:#0a3463;color:#ffffff;padding:11px 18px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block">${escape(action.label)}</a></p>`
     : "";
-  return `<!doctype html><html lang="${locale}"><body style="margin:0;background:#f6f4ef;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1d1c22"><div style="max-width:520px;margin:0 auto;padding:32px 20px"><p style="font-weight:700;font-size:15px;margin:0 0 20px;color:#3b3fd8">${escape(await instanceName())}</p><h1 style="font-size:21px;margin:0 0 16px">${escape(title)}</h1>${body}${button}<p style="margin:28px 0 0;font-size:12px;color:#8a8691">${footer}</p></div></body></html>`;
+  // The IHSAAN tokens on their light values (app/globals.css): surface
+  // ground, ink text, IHSAAN Blue for the brand line and the button,
+  // muted for the footer.
+  return `<!doctype html><html lang="${locale}"><body style="margin:0;background:#eeece9;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0a1a33"><div style="max-width:520px;margin:0 auto;padding:32px 20px"><p style="font-weight:700;font-size:15px;margin:0 0 20px;color:#0a3463">${escape(await instanceName())}</p><h1 style="font-size:21px;margin:0 0 16px">${escape(title)}</h1>${body}${button}<p style="margin:28px 0 0;font-size:12px;color:#58616f">${footer}</p></div></body></html>`;
 }
 
 // For other mail builders (lib/weekly-digest.ts).
@@ -173,7 +177,7 @@ export const mailEscape = escape;
 export const mailAppUrl = appUrl;
 
 // `fromName` replaces the display name of the sender (the address stays the
-// instance's): "<Name> via Flowplan (<instance>)" for the inactivity
+// instance's): "<Name> via IHSAAN Workspace (<instance>)" for the inactivity
 // message (#282, lib/dead-man-switch.ts).
 export type MailThreading = {
   // Reply-To, Message-ID ("<…@…>") and the earlier Message-IDs of the thread.
@@ -475,8 +479,8 @@ export async function queueNotificationDigests(now = Date.now()) {
             // A formatted message (#330) keeps its formatting and its own
             // links; the notification's link follows it (no link in a link).
             n.markup && !(await locked(n))
-              ? `<li style="margin:0 0 8px">${notifyHtml(n.markup, "color:#3b3fd8")} · <a href="${escape(link(n))}" style="color:#3b3fd8">${escape(t("Öffnen", "Open"))}</a></li>`
-              : `<li style="margin:0 0 8px"><a href="${escape(link(n))}" style="color:#3b3fd8">${escape(await body(n))}</a></li>`,
+              ? `<li style="margin:0 0 8px">${notifyHtml(n.markup, "color:#0a3463")} · <a href="${escape(link(n))}" style="color:#0a3463">${escape(t("Öffnen", "Open"))}</a></li>`
+              : `<li style="margin:0 0 8px"><a href="${escape(link(n))}" style="color:#0a3463">${escape(await body(n))}</a></li>`,
           ))
             .join("")}${more > 0 ? `<li>${andMore}</li>` : ""}</ul>`,
         ],

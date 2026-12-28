@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "../../web-manifest";
 // notify.person (docs/specs/workflows.md §6.4): a notification of the kind
 // "workflow" (or, for the database rules, "automation" with their old
 // wording) – in the app and, as chosen per node, by push, e-mail and chat
@@ -245,7 +246,7 @@ export const notifyChat: NodeImpl = async (ctx) => {
     title,
     text,
     url: recordUrl(page?.id || ctx.run.pageId),
-    actor: ctx.runner?.name || "Flowplan",
+    actor: ctx.runner?.name || DEFAULT_APP_NAME,
     runId: ctx.run.id,
   });
   if (!id) throw new StepError("Der Chat-Webhook gibt es nicht oder er ist nicht für Workflows freigegeben.", "validation");

@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Notifications to chat apps (#63): Telegram, Gotify, ntfy and Matrix next
 // to push and e-mail. Each person connects at most one target per service
 // (Settings → Benachrichtigungen → Chat-Apps) and switches the channel per
@@ -105,7 +106,7 @@ const resolveHost = (host: string) =>
   runtime.flowplanMessengerResolve ? runtime.flowplanMessengerResolve(host) : lookup(host, { all: true }).then((list) => list.map((a) => a.address));
 
 const appUrl = () => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
-const instanceName = async () => (await instanceSettings()).name || "Flowplan";
+const instanceName = async () => (await instanceSettings()).name || DEFAULT_APP_NAME;
 
 /* ---------- Instance configuration ---------- */
 

@@ -182,7 +182,7 @@ export async function weeklyDigestMail(name: string, digest: WeeklyDigest, summa
   }
   const list = (items: { label: string; href: string; note?: string }[]) =>
     `<ul style="padding-left:18px;margin:0">${items
-      .map((i) => `<li style="margin:0 0 6px"><a href="${e(i.href)}" style="color:#3b3fd8">${e(i.label)}</a>${i.note ? ` <span style="color:#8a8691">${e(i.note)}</span>` : ""}</li>`)
+      .map((i) => `<li style="margin:0 0 6px"><a href="${e(i.href)}" style="color:#0a3463">${e(i.label)}</a>${i.note ? ` <span style="color:#58616f">${e(i.note)}</span>` : ""}</li>`)
       .join("")}</ul>`;
   const section = (title: string, items: { label: string; href: string; note?: string }[]) => {
     if (!items.length) return;

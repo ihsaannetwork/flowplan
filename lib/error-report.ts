@@ -225,7 +225,7 @@ function issueFields(r: PublicErrorReport, frames: string[], message: string): G
   const recent = r.inRange !== r.count ? ` (${r.inRange}${r.rangeLabel ? ` in ${r.rangeLabel}` : " recently"})` : "";
   return {
     what: [
-      `The error monitoring of a Flowplan instance recorded this server error (status ${r.status}) ${r.count} ${r.count === 1 ? "time" : "times"} between ${r.firstSeen} and ${r.lastSeen}${recent}.`,
+      `The error monitoring of an IHSAAN Workspace instance recorded this server error (status ${r.status}) ${r.count} ${r.count === 1 ? "time" : "times"} between ${r.firstSeen} and ${r.lastSeen}${recent}.`,
       "",
       `**${r.name}**${message ? `: ${message}` : ""}`,
       "",
@@ -238,7 +238,7 @@ function issueFields(r: PublicErrorReport, frames: string[], message: string): G
     expected: "No server error.",
     // The template's "Installation details" (#630): what the error report
     // knows of the server – the version and commit, no instance details.
-    diagnostics: `Flowplan ${versionLine(r)}`,
+    diagnostics: `IHSAAN Workspace ${versionLine(r)}`,
     logs: stackLines(frames).join("\n"),
   };
 }

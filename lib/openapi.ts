@@ -6,6 +6,7 @@
 // /api/openapi.json, readable at /api/docs; tests/openapi.test.ts keeps the
 // routes, the command actions and the SDKs in step with it.
 import { COLLECT_DEFAULT_DAYS, COLLECT_EMAIL_DAYS, COLLECT_LIMITS, COLLECT_STATES, collectOptions } from "./collect-config";
+import { brandText } from "./i18n";
 import { APPOINTMENT_LIMITS, PLACE_KINDS, QUESTION_KINDS, WEEKDAYS } from "./appointments/shared";
 import { WORKSPACE_PLACES } from "./workspace-navigation";
 import { workspaceSetupSchema } from "./workspace-setup";
@@ -3262,7 +3263,7 @@ export const commandActions: ActionDoc[] = [
     action: "appointments.create",
     summary: "Add an appointment type",
     description:
-      "Since 0.17.0. One kind of appointment on your booking page. `duration` in minutes; `weekly`: free times per weekday (`1` Monday to `7` Sunday) as `[from, to]` in `timeZone` (IANA), `exceptions`: other times on single days (none: nothing is free); `bufferBefore`/`bufferAfter`, `notice` in minutes, `horizon` in days, `perDay` (0: no limit). `place.kind`: `call` (a Flowplan call with a guest link, needs calls and guest links), `link`, `phone` (without a number the visitor is asked for theirs) or `address`; `value` is only told once the appointment is firm. `roomId`: a meeting room booked with it. `questions`: up to ten. `confirm`: firm only after the click in the e-mail (default true), the time is held for 15 minutes. `reminders`: e-mails to the visitor, minutes before the start. `enabled`: true, on the page (default), `\"link\"`, only one-time links (`appointments.link`) open it and its public address does not exist, or false, off. `teamId`: a type of a team page you manage, `together`: booked with all of its `hosts` at once instead of the next free one in turn, `hosts`: members of the page with a `priority` (0 later, 1 normal, 2 first; everybody when left out). `contact`: `{ pageId }` of a database with an e-mail property you may write to, in which visitors are entered once each by their e-mail address, with the rights of whoever has the appointment (null, the default: nobody is entered). What is left out has its default; `slug` is made from the name.",
+      "Since 0.17.0. One kind of appointment on your booking page. `duration` in minutes; `weekly`: free times per weekday (`1` Monday to `7` Sunday) as `[from, to]` in `timeZone` (IANA), `exceptions`: other times on single days (none: nothing is free); `bufferBefore`/`bufferAfter`, `notice` in minutes, `horizon` in days, `perDay` (0: no limit). `place.kind`: `call` (an IHSAAN Workspace call with a guest link, needs calls and guest links), `link`, `phone` (without a number the visitor is asked for theirs) or `address`; `value` is only told once the appointment is firm. `roomId`: a meeting room booked with it. `questions`: up to ten. `confirm`: firm only after the click in the e-mail (default true), the time is held for 15 minutes. `reminders`: e-mails to the visitor, minutes before the start. `enabled`: true, on the page (default), `\"link\"`, only one-time links (`appointments.link`) open it and its public address does not exist, or false, off. `teamId`: a type of a team page you manage, `together`: booked with all of its `hosts` at once instead of the next free one in turn, `hosts`: members of the page with a `priority` (0 later, 1 normal, 2 first; everybody when left out). `contact`: `{ pageId }` of a database with an e-mail property you may write to, in which visitors are entered once each by their e-mail address, with the rights of whoever has the appointment (null, the default: nobody is entered). What is left out has its default; `slug` is made from the name.",
     input: z.object({ action: z.literal("appointments.create"), workspaceId: uuid, teamId: uuid.optional(), together: z.boolean().optional(), hosts: teamHosts.optional(), name: z.string().min(1).max(120), slug: z.string().max(60).optional(), enabled: typeOpen.optional(), ...appointmentConfig }),
     result: teamType,
   },
@@ -4750,6 +4751,18 @@ function operation(o: Op): Json {
 }
 
 // `exactVersion: false` for readers without a session (lib/instance-disclosure.ts).
+// The served document names the app as it shows itself (lib/i18n.ts
+// brandText), as translate() does for the interface; header names and
+// addresses inside it are untouched there.
+const brandDeep = (value: unknown): unknown =>
+  typeof value === "string"
+    ? brandText(value)
+    : Array.isArray(value)
+      ? value.map(brandDeep)
+      : value && typeof value === "object"
+        ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, brandDeep(v)]))
+        : value;
+
 export function openApiDocument(options: { exactVersion?: boolean } = {}): Json {
   const paths: Record<string, Json> = {};
   for (const { path, method, op } of operations) (paths[path] ||= {})[method] = operation(op);
@@ -4772,12 +4785,12 @@ export function openApiDocument(options: { exactVersion?: boolean } = {}): Json 
     { name: "Displays", description: "TVs and tablets paired as devices (#1473), with a token of their own (`fpt_…`). Every shape, event and error `code`: docs/specs/displays.md in the repository." },
     { name: "Mobile widgets", description: "Widgets, Live Activities and Shortcuts of the mobile apps: configurable per widget instance, signed in with the app's device token (`fpd_…`), never with a personal API token." },
   ];
-  return {
+  const document = {
     openapi: "3.1.0",
     info: {
       title: "Flowplan API",
       version: disclosedVersion(buildInfo().version, options.exactVersion !== false),
-      summary: "The HTTP API of a Flowplan instance for scripts, integrations and the generated SDKs.",
+      summary: "The HTTP API of an IHSAAN Workspace instance for scripts, integrations and the generated SDKs.",
       description: [
         "Every request carries a personal API token (`Authorization: Bearer fp_…`, created under Settings → API & AI assistants) and acts with the rights of the person who created it. Read tokens may only call GET endpoints and the Markdown export; write tokens also `POST /api/command`, uploads, imports and webhooks. Tokens never get administration rights and cannot create further tokens.",
         "",
@@ -4826,4 +4839,5 @@ export function openApiDocument(options: { exactVersion?: boolean } = {}): Json 
       },
     },
   };
+  return brandDeep(document) as Json;
 }

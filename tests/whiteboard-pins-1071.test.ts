@@ -50,7 +50,7 @@ test("colour, glyph and label of a pin", () => {
   assert.equal(pins.pinColor({ fill: "#123456", rowId: "r" }, "teal"), pins.PIN_COLORS.teal);
   assert.equal(pins.pinColor({ fill: "#123456", rowId: "r" }, "rainbow"), "#123456");
   assert.equal(pins.pinColor({ fill: "url(#x)", rowId: "r" }), "#e0782c");
-  assert.equal(pins.pinColor({}), "#3b3fd8");
+  assert.equal(pins.pinColor({}), "#0a3463");
   assert.deepEqual(pins.pinGlyph("🏰"), { kind: "emoji", text: "🏰" });
   assert.deepEqual(pins.pinGlyph("/api/files/abc-1"), { kind: "image", src: "/api/files/abc-1" });
   // Symbols of the library and the kinds' defaults: a dot.

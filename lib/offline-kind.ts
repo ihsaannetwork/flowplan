@@ -23,7 +23,15 @@ export function offlineKind(
   // Windows of a large database and its CSV export (lib/row-window.ts):
   // never kept – each window and query would be an entry of its own.
   if (/^\/api\/pages\/[^/]+\/rows$/.test(path)) return null;
-  if (path.startsWith("/_next/static/") || path.startsWith("/icons/") || path === "/fonts.css" || path.startsWith("/fonts/")) return "static";
+  if (
+    path.startsWith("/_next/static/") ||
+    path.startsWith("/icons/") ||
+    path === "/icon.svg" ||
+    path === "/favicon.ico" ||
+    path === "/fonts.css" ||
+    path.startsWith("/fonts/")
+  )
+    return "static";
   if (path === "/api/bootstrap" || path.startsWith("/api/pages/") || path.startsWith("/api/files/")) return "data";
   return null;
 }

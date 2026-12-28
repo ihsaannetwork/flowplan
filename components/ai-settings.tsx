@@ -722,7 +722,7 @@ export function AdminAi({ onError, onChange, part = "provider" }: { onError: (me
             id="ai-instructions"
             title={t("Eigene Anweisungen", "Custom instructions")}
             description={t(
-              "Klartext, den Flowplan bei jeder KI-Anfrage mit dem Anbieter der Instanz nach seinen eigenen Anweisungen mitschickt – etwa Sprache, Schreibweise oder Ton („Schreibe immer europäisches Portugiesisch“). Er passt Stil und Sprache an, hebt aber Flowplans Regeln nicht auf. Gilt nicht für eigene Anbieter der Personen und nicht für die KI auf dem Gerät.",
+              "Klartext, den Flowplan bei jeder KI-Anfrage mit dem Anbieter der Instanz nach seinen eigenen Anweisungen mitschickt, etwa Sprache, Schreibweise oder Ton („Schreibe immer europäisches Portugiesisch“). Er passt Stil und Sprache an, hebt aber die Regeln von IHSAAN Workspace nicht auf. Gilt nicht für eigene Anbieter der Personen und nicht für die KI auf dem Gerät.",
               "Plain text Flowplan sends with every AI request to the instance provider, after its own instructions – e.g. language, spelling or tone (“Always write European Portuguese”). It adjusts style and language but does not lift Flowplan's rules. Not used with people's own providers or with on-device AI.",
             )}
           >
@@ -1203,11 +1203,11 @@ function MyInstructions({ view, onSaved }: { view: UserView; onSaved: () => Prom
       description={
         view.instance.instructions
           ? t(
-              "Klartext, den Flowplan bei jeder deiner KI-Anfragen nach seinen eigenen Anweisungen und denen der Administration mitschickt – etwa Sprache, Schreibweise oder Ton. Er passt Stil und Sprache an, hebt aber Flowplans Regeln nicht auf. Gilt mit jedem Anbieter, nicht für die KI auf dem Gerät.",
+              "Klartext, den Flowplan bei jeder deiner KI-Anfragen nach seinen eigenen Anweisungen und denen der Administration mitschickt, etwa Sprache, Schreibweise oder Ton. Er passt Stil und Sprache an, hebt aber die Regeln von IHSAAN Workspace nicht auf. Gilt mit jedem Anbieter, nicht für die KI auf dem Gerät.",
               "Plain text Flowplan sends with each of your AI requests, after its own instructions and the administration's – e.g. language, spelling or tone. It adjusts style and language but does not lift Flowplan's rules. Applies with every provider, not to on-device AI.",
             )
           : t(
-              "Klartext, den Flowplan bei jeder deiner KI-Anfragen nach seinen eigenen Anweisungen mitschickt – etwa Sprache, Schreibweise oder Ton. Er passt Stil und Sprache an, hebt aber Flowplans Regeln nicht auf. Gilt mit jedem Anbieter, nicht für die KI auf dem Gerät.",
+              "Klartext, den Flowplan bei jeder deiner KI-Anfragen nach seinen eigenen Anweisungen mitschickt, etwa Sprache, Schreibweise oder Ton. Er passt Stil und Sprache an, hebt aber die Regeln von IHSAAN Workspace nicht auf. Gilt mit jedem Anbieter, nicht für die KI auf dem Gerät.",
               "Plain text Flowplan sends with each of your AI requests, after its own instructions – e.g. language, spelling or tone. It adjusts style and language but does not lift Flowplan's rules. Applies with every provider, not to on-device AI.",
             )
       }

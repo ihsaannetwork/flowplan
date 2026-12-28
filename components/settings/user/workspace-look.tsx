@@ -37,8 +37,8 @@ import { BrandAssetRow, uploadBrandFile } from "../brand-assets";
 
 // Flowplan's own colours (app/globals.css), for the preview of the default.
 const DEFAULT_COLOURS: Record<Mode, { text: string; muted: string; blue: string; blueLight: string; onAccent: string }> = {
-  light: { text: "#1d1c22", muted: "#6f6b78", blue: "#3b3fd8", blueLight: "#ecebfc", onAccent: "#ffffff" },
-  dark: { text: "#ecebf1", muted: "#8e8a98", blue: "#959bff", blueLight: "#2a2a55", onAccent: "#121117" },
+  light: { text: "#0a1a33", muted: "#58616f", blue: "#0a3463", blueLight: "#e1d7eb", onAccent: "#ffffff" },
+  dark: { text: "#f4f1ea", muted: "#a1a4a6", blue: "#e1d7eb", blueLight: "#2b2a55", onAccent: "#061629" },
 };
 
 const sameTheme = (a: WorkspaceTheme | null, b: WorkspaceTheme | null) => JSON.stringify(normalizeTheme(a ?? {})) === JSON.stringify(normalizeTheme(b ?? {}));
@@ -106,11 +106,11 @@ export default function WorkspaceLookSection() {
         description={
           owner
             ? t(
-                "Gilt für alle in diesem Arbeitsbereich, für seine veröffentlichten Seiten und Formulare. Hell oder dunkel wählt jede Person selbst, und jede kann für sich Flowplans eigene Darstellung oder eigene Farben wählen.",
+                "Gilt für alle in diesem Arbeitsbereich, für seine veröffentlichten Seiten und Formulare. Hell oder dunkel wählt jede Person selbst, und jede kann für sich die Darstellung von IHSAAN Workspace oder eigene Farben wählen.",
                 "Applies to everyone in this workspace and to its published pages and forms. Light or dark stays each person's choice, and anyone can choose Flowplan's own look or their own colours for themselves.",
               )
             : t(
-                "Nur Eigentümer ändern das Erscheinungsbild. Für dich selbst kannst du unter Darstellung & Sprache Flowplans eigene Darstellung oder eigene Farben wählen.",
+                "Nur Eigentümer ändern das Erscheinungsbild. Für dich selbst kannst du unter Darstellung & Sprache die Darstellung von IHSAAN Workspace oder eigene Farben wählen.",
                 "Only owners change the appearance. For yourself, you can choose Flowplan's own look or your own colours under Appearance & language.",
               )
         }
@@ -196,7 +196,7 @@ function LogoColorRow({ draft, owner, onChange }: { draft: WorkspaceTheme; owner
   const own = draft.logoColor ?? null;
   const shown = logoColorOf(draft);
   const colours = shown ? logoColors(shown) : DEFAULT_LOGO;
-  const preview = { "--logo-from": colours.from, "--logo-to": colours.to, "--logo-ink": colours.ink, "--logo-glow": `${colours.from}59` } as CSSProperties;
+  const preview = { "--logo-from": colours.from, "--logo-to": colours.to, "--logo-ink": colours.ink } as CSSProperties;
   const label = t("Logo-Farbe", "Logo colour");
   return (
     <SettingRow label={label} description={t("Für das Logo oben in der Seitenleiste und im Browser-Tab.", "For the logo at the top of the sidebar and in the browser tab.")} wide>
@@ -238,7 +238,7 @@ function LogoColorRow({ draft, owner, onChange }: { draft: WorkspaceTheme; owner
         </div>
         {pickerOpen && owner && (
           <div className="look-picker">
-            <ColorPicker value={own ?? shown ?? "#3b3fd8"} onChange={(c) => onChange(c)} />
+            <ColorPicker value={own ?? shown ?? "#0a3463"} onChange={(c) => onChange(c)} />
           </div>
         )}
       </div>
@@ -482,7 +482,7 @@ function WorkspaceBranding({ workspaceId, owner }: { workspaceId: string; owner:
         slot="logo"
         anchor="look-branding-logo"
         label={t("Logo", "Logo")}
-        description={t("SVG, PNG oder WebP bis 1 MB. Ersetzt Flowplans Zeichen in der Seitenleiste und im Kopf geteilter Seiten.", "SVG, PNG or WebP up to 1 MB. Replaces Flowplan's mark in the sidebar and in the header of shared pages.")}
+        description={t("SVG, PNG oder WebP bis 1 MB. Ersetzt das Zeichen von IHSAAN Workspace in der Seitenleiste und im Kopf geteilter Seiten.", "SVG, PNG or WebP up to 1 MB. Replaces Flowplan's mark in the sidebar and in the header of shared pages.")}
         url={assets.logo}
         editable={owner}
         onUpload={upload("logo")}

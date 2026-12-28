@@ -126,7 +126,7 @@ test("the combined print view follows the options", async () => {
   assert.match(clean, /\.chapter:first-of-type \{ page-break-before: auto;/);
   // The workspace's typefaces: Flowplan's own (fonts.css) by default.
   assert.match(clean, /<link rel="stylesheet" href="\/fonts\.css">/);
-  assert.match(clean, /\.print-book \{ font-family: "Instrument Sans"/);
+  assert.match(clean, /\.print-book \{ font-family: "Poppins"/);
 });
 
 test("presets: everyone keeps their own; only owners change the workspace's, guests never", async () => {

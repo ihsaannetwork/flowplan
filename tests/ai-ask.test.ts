@@ -486,7 +486,7 @@ test("the Flowplan help answers questions about using Flowplan", async () => {
   assert.ok(help.every((s) => s.url?.startsWith("https://docs.flowplan.org/de/") && s.pageId === ""));
   assert.ok(help.some((s) => /sign-in|administration/.test(s.url!)), help.map((s) => s.url).join(" "));
   const prompt = how.messages.at(-1)!.content;
-  assert.match(prompt, /<quelle nr="\d+" art="hilfe" titel="Flowplan-Hilfe: /);
+  assert.match(prompt, /<quelle nr="\d+" art="hilfe" titel="IHSAAN Workspace-Hilfe: /);
   // Only the help: no pages of the workspace.
   const only = await ask(ben, "Betriebsausflug Hamburg Zwei-Faktor", { scope: { kind: "help" } });
   assert.ok(only.sources.length && only.sources.every((s) => s.kind === "help"));

@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "../web-manifest";
 // The end of a ring (#955): phones stop ringing at once – not only when the
 // ring's 60 s are over – when the call was answered on another device, the
 // person declined it (on any of their devices), the caller hung up before
@@ -100,7 +101,7 @@ export async function ringEndMessages(call: { id: string; context: string }, use
       continue;
     }
     const plaintext = plaintextJson({
-      title: "Flowplan",
+      title: DEFAULT_APP_NAME,
       body: "",
       url: null,
       id: `call-end-${call.id}`,

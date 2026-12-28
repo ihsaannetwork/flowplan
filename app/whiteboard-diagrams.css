@@ -401,7 +401,7 @@
   opacity: 0.35;
 }
 .wb-player-bar button:focus-visible {
-  outline: 2px solid #959bff;
+  outline: 2px solid #e1d7eb;
 }
 .wb-player-stage {
   flex: 1;
@@ -432,8 +432,8 @@
 .wb-hotspot:hover,
 .wb-hotspot:focus-visible,
 .wb-player-stage.hint .wb-hotspot {
-  fill: color-mix(in srgb, var(--accent, #3b3fd8) 14.902%, transparent);
-  stroke: var(--accent, #3b3fd8);
+  fill: color-mix(in srgb, var(--accent, var(--blue)) 14.902%, transparent);
+  stroke: var(--accent, var(--blue));
 }
 .wb-hotspot.broken:hover,
 .wb-player-stage.hint .wb-hotspot.broken {

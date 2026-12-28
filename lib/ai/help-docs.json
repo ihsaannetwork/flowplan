@@ -18320,6 +18320,15 @@
    ]
   },
   {
+   "slug": "sessions",
+   "page": "Angemeldet bleiben",
+   "heading": "Google-Anmeldung mit Zugangsliste",
+   "anchor": "google-anmeldung-mit-zugangsliste",
+   "paragraphs": [
+    "Mit Google als Anbieter (OIDC_ISSUER=https://accounts.google.com, OIDC_SCOPES=openid profile email) nennst du, wer hinein darf: OIDC_ADMIN_EMAILS für Admins und OIDC_ALLOWED_EMAILS für Mitglieder, mit Komma getrennt. Sobald eine der beiden jemanden nennt, kommen nur gelistete Personen hinein, und nur mit einem Konto, das sich schon mit Google angemeldet hat. Admins fügen unter Einstellungen → Instanz → Anmeldung & SSO → Wer sich anmelden darf weitere hinzu und entfernen sie; wer entfernt wird, verliert sofort den Zugang, auch für Apps, API-Tokens sowie Kalender- und WebDAV-Passwörter. Öffentliche Freigabelinks bleiben; damit auch keine E-Mail-Benachrichtigungen mehr kommen, sperre das Konto. Ein früher mit Passwort angelegtes Konto wird bei der ersten Google-Anmeldung durch Bestätigen dieses Passworts verbunden, setze FLOWPLAN_LOCAL_LOGIN=false also erst danach. Auch wer vom Admin zum Mitglied wird, ist abgemeldet. Die Einträge aus den Servereinstellungen lassen sich nur dort ändern."
+   ]
+  },
+  {
    "slug": "settings",
    "page": "Einführung und Einstellungen",
    "heading": "",
@@ -40653,6 +40662,15 @@
     "– Shorter times apply from the next sign-in; longer ones extend sessions that stay signed in the next time they are used. Turning “Stay signed in” or the apps' staying signed in off stops the extending; running sessions then end at their next expiry.",
     "Settings → Account & security → Account actions gathers two-factor sign-in, Signed-in devices and Sign out (for this device), just above the danger zone. {since=0.16.0} Signed-in devices lists all your own sessions with device, last use and end; Sign out ends a single one, Sign out all other devices all but the current one.",
     "Signing out on this device – from the account menu, for this device under Signed-in devices, on the two-factor screen or by deleting your account – cleans the device up: it removes the offline copy, the tab's Ask AI conversation and the titles of its history. Whatever has not reached the server yet – offline changes, uploads, flashcard ratings, recordings, journal text – stays on the device for that account until it signs in there again. {since=0.11.5}"
+   ]
+  },
+  {
+   "slug": "sessions",
+   "page": "Stay signed in",
+   "heading": "Google sign-in with an access list",
+   "anchor": "google-sign-in-with-an-access-list",
+   "paragraphs": [
+    "With Google as the provider (OIDC_ISSUER=https://accounts.google.com, OIDC_SCOPES=openid profile email), name the people who may get in: OIDC_ADMIN_EMAILS for administrators and OIDC_ALLOWED_EMAILS for members, comma-separated. Once either names anyone, only listed people get in, and only through an account that has signed in with Google. Administrators add and remove others under Settings → Instance → Sign-in & SSO → Who may sign in; whoever is removed loses access at once, including apps, API tokens and calendar and WebDAV passwords. Public share links stay; to stop e-mail notifications too, block the account. An account made with a password before connects at its first Google sign-in by confirming that password, so set FLOWPLAN_LOCAL_LOGIN=false only after that. An admin made a member is signed out as well. The entries from the server settings can only be changed there."
    ]
   },
   {

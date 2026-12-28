@@ -27,7 +27,7 @@ import { OfflineStatus } from "./offline-status";
 import { UnsentNote } from "./unsent-note";
 import { useUnsentSync } from "./unsent-sync";
 import { SaveStatusBadge, useSaveStatusStore } from "./save-status-badge";
-import { BrandMark } from "./brand-mark";
+import { BrandMark, BrandWordmark } from "./brand-mark";
 import { BrandLogo, useBrand } from "./brand-logo";
 import { clearPlaceholders } from "./image-placeholder";
 import { holdViewTransitions, transitionView, withoutViewTransition } from "@/lib/view-transition";
@@ -7332,13 +7332,17 @@ export default function WorkspaceApp({
             }}
           >
             {/* The workspace's own logo (#1127), else the host's or the
-                instance's, else Flowplan's mark and name. */}
+                instance's, else the IHSAAN mark and wordmark. */}
             {boot.branding?.logo || brandLogo ? (
               <BrandLogo size={28} logo={boot.branding?.logo} alt={boot.workspace.name} />
             ) : (
+              // The wordmark (the mountain is part of it) with its label;
+              // the mark alone replaces it where the sidebar is too narrow
+              // for the wordmark (app/globals.css, sidebar-top container).
               <>
                 <BrandMark size={28} />
-                <span>flowplan</span>
+                <BrandWordmark height={20} />
+                <span className="brand-workspace">Workspace</span>
               </>
             )}
             {boot.instance?.name && (

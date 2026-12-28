@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "../web-manifest";
 // A notebook as PDF: one page per sheet – the imported PDF page (copied with
 // its vectors and text) or the paper drawn as vectors – with the ink on top
 // as vectors (lib/ink/pdf-export.ts). Runs in the browser ("Export as PDF")
@@ -101,7 +102,7 @@ export async function notebookPdf(
 ): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   if (title) pdf.setTitle(title);
-  pdf.setCreator("Flowplan");
+  pdf.setCreator(DEFAULT_APP_NAME);
   const context = inkPdfContext(pdf, { loadImage });
   const embeddedPages = new Map<string, Promise<PDFEmbeddedPage | null>>();
   const sources = new Map<string, Promise<PDFDocument | null>>();

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { BookingFrame } from "@/components/appointments/booking-frame";
 import { BookingManage } from "@/components/appointments/booking-manage";
 import { PublicLegalFooter } from "@/components/legal-footer-server";
+import { DEFAULT_APP_NAME } from "@/lib/web-manifest";
 
 // A visitor's link to their appointment (#1655), from its e-mails.
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Flowplan", robots: { index: false, follow: false }, referrer: "no-referrer" };
+export const metadata: Metadata = { title: DEFAULT_APP_NAME, robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

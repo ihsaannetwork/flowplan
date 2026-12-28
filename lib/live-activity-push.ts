@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Live Activities (iOS) updated by push through the relay (PROTOCOL.md §3,
 // type "liveactivity"): the focus session and the running timer, whose
 // state the instance changes itself (lib/live-activity-queue.ts marks the
@@ -54,7 +55,7 @@ const clock = (ms: number, labels: LiveLabels, hours: ClockHours = null) =>
   new Intl.DateTimeFormat(labels.locale, withClock({ hour: "2-digit", minute: "2-digit", timeZone: labels.timeZone }, hours ?? languageHours(labels.locale))).format(new Date(ms));
 
 // Texts for an end without the app's labels (shown for no time at all).
-const NO_LABELS: LiveLabels = { locale: "en", timeZone: "UTC", focus: { focus: "Flowplan", break: "Flowplan", until: "{time}", stop: "End" }, timer: { label: "Flowplan" } };
+const NO_LABELS: LiveLabels = { locale: "en", timeZone: "UTC", focus: { focus: DEFAULT_APP_NAME, break: DEFAULT_APP_NAME, until: "{time}", stop: "End" }, timer: { label: DEFAULT_APP_NAME } };
 
 export function parseLiveLabels(raw: string | null | undefined): LiveLabels | null {
   if (!raw) return null;

@@ -298,7 +298,7 @@ test("image occlusion: masks, groups, pixels, the learning state and the export"
   assert.equal(out.notes, 2);
   const pkg = await readAnkiPackage(out.bytes);
   const nt = [...pkg.notetypes.values()][0];
-  assert.equal(nt.name, "Image Occlusion (Flowplan)");
+  assert.equal(nt.name, "Image Occlusion (IHSAAN Workspace)");
   assert.equal(ankiKind(nt), "occlusion");
   assert.deepEqual(nt.fields, ["Occlusion", "Image", "Header", "Back Extra", "Comments"]);
   const note = pkg.notes.find((n) => n.fields[2] === "Das Herz")!;

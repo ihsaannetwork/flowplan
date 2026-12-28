@@ -1,4 +1,4 @@
-// The templates that come with Flowplan as marketplace packages
+// The templates that come with IHSAAN Workspace as marketplace packages
 // (scripts/marketplace-official.mjs): every document and database template
 // of the catalog (lib/template-catalog.ts, English texts from
 // lib/template-catalog-en.ts), the whiteboard gallery
@@ -94,10 +94,10 @@ async function envelope(m: Meta, version: string, previews: Map<string, Buffer>)
   const key = `${m.kind}-${m.id}`;
   const file = key.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
   const language = m.language ?? "de";
-  const descriptionDe = `${m.description?.de ?? m.summary.de}\n\nDiese Vorlage gehört zu Flowplan und ist gemeinfrei (CC0).`;
+  const descriptionDe = `${m.description?.de ?? m.summary.de}\n\nDiese Vorlage gehört zu IHSAAN Workspace und ist gemeinfrei (CC0).`;
   const descriptionEn = m.description
-    ? `${m.description.en}\n\nThis template comes with Flowplan and is in the public domain (CC0).${language === "de" ? " Its content is in German." : ""}`
-    : `${m.summary.en}\n\nThis template comes with Flowplan and is in the public domain (CC0). Its content is in German.`;
+    ? `${m.description.en}\n\nThis template comes with IHSAAN Workspace and is in the public domain (CC0).${language === "de" ? " Its content is in German." : ""}`
+    : `${m.summary.en}\n\nThis template comes with IHSAAN Workspace and is in the public domain (CC0). Its content is in German.`;
   const manifest = {
     format: MARKETPLACE_FORMAT,
     kind: m.kind,

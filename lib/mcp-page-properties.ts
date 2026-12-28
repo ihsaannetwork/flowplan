@@ -69,7 +69,7 @@ export async function setPageProperties(
   for (const [key, raw] of Object.entries(args.properties ?? {})) {
     const def = defs.find((d) => d.id === key) ?? defs.find((d) => foldName(d.name) === foldName(key));
     if (!def)
-      throw new HttpError(400, `Unknown property: ${key}. Nothing was changed. Properties of this page: ${nameList(defs)}. New properties are created in Flowplan.`);
+      throw new HttpError(400, `Unknown property: ${key}. Nothing was changed. Properties of this page: ${nameList(defs)}. New properties are created in IHSAAN Workspace.`);
     let value = raw;
     if (def.type === "person" && typeof raw === "string" && raw) {
       const wanted = raw.trim().toLocaleLowerCase();

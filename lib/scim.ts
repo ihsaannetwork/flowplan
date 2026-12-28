@@ -680,7 +680,7 @@ const resourceTypes = () => [
     id: "User",
     name: "User",
     endpoint: "/Users",
-    description: "Flowplan account",
+    description: "IHSAAN Workspace account",
     schema: USER_SCHEMA,
     schemaExtensions: [
       { schema: ENTERPRISE_SCHEMA, required: false },

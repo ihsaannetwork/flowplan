@@ -26,7 +26,7 @@ type DomainState = {
   } | null;
   theme: Theme;
 };
-const DEFAULT_ACCENT = "#3b3fd8";
+const DEFAULT_ACCENT = "#0a3463";
 
 export function PublicationDomain({
   pageId,

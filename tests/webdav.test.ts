@@ -94,7 +94,7 @@ test("switched off nothing answers, and nobody makes an app password", async () 
 test("sign-in: only with an app password that is valid", async () => {
   const open = await davRequest(server.port, "PROPFIND", "/api/webdav/", { headers: { depth: "0" } });
   assert.equal(open.status, 401);
-  assert.match(open.headers["www-authenticate"]!, /^Basic realm="Flowplan"/);
+  assert.match(open.headers["www-authenticate"]!, /^Basic realm="IHSAAN Workspace"/);
   const options = await davRequest(server.port, "OPTIONS", "/api/webdav/");
   assert.equal(options.status, 200);
   assert.equal(options.headers.dav, "1, 2");

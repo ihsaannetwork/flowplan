@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Folders as a network drive (#1663): WebDAV, class 1 and 2 (RFC 4918), at
 // /api/webdav/ – for Finder, the Windows Explorer, davfs2 and GNOME, rclone
 // and whatever else speaks it. What it shows is in lib/webdav-tree.ts, who
@@ -935,7 +936,7 @@ async function entriesAt(ctx: Context, spot: Spot, children: boolean): Promise<E
     const version = (await asideContent(spot.file.id, spot.aside.version!)) ?? refuse(404);
     return [{ ...fileEntry(here, spot.file, spot, here.at(-1)), size: Number(version.size), type: version.mime, etag: `"${version.content_key}"`, resource: "" }];
   }
-  if (spot.kind === "root") return [topEntry([], "Flowplan", null), ...(children ? (await spacesOf(ctx)).map((s) => topEntry([ctx.windows ? shownName(s.name, s.id, true) : s.name], s.name, null)) : [])];
+  if (spot.kind === "root") return [topEntry([], DEFAULT_APP_NAME, null), ...(children ? (await spacesOf(ctx)).map((s) => topEntry([ctx.windows ? shownName(s.name, s.id, true) : s.name], s.name, null)) : [])];
   const place: Place = { space: spot.space, folders: spot.folders, folder: spot.kind === "folder" ? spot.folder : null };
   const self = spot.kind === "folder" ? folderEntry(here, spot.folder, place) : topEntry(here, spot.space.name, place);
   if (!children) return [self];
@@ -1082,7 +1083,7 @@ const said = async (ctx: Context, message: string) => localizedMessage(message, 
 const QUOTA_FULL = /^(?:Speicherkontingent|Dein Speicher)/;
 const statusOf = (error: HttpError) => (error.status === 413 && QUOTA_FULL.test(error.message) ? 507 : error.message === NAME_TAKEN ? 412 : error.status === 409 || error.status === 423 ? 403 : error.status);
 
-const CHALLENGE = { "WWW-Authenticate": 'Basic realm="Flowplan", charset="UTF-8"' };
+const CHALLENGE = { "WWW-Authenticate": 'Basic realm="IHSAAN Workspace", charset="UTF-8"' };
 export async function handleWebdav(req: Request): Promise<Response> {
   if (!(await webdavOn())) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
   const method = (req.method === "POST" && req.headers.get(WEBDAV_METHOD_HEADER)) || req.method;

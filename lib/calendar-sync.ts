@@ -515,7 +515,7 @@ export const addDays = (date: string, days: number) => Temporal.PlainDate.from(d
 export { htmlToText, normalizeText };
 export const minute = (instant: Temporal.Instant) => `${instant.round({ smallestUnit: "minute", roundingMode: "floor" }).toString().slice(0, 16)}Z`;
 // The link back to the record at the end of a description.
-const FOOTER = /\s*— Flowplan: \S+\s*$/;
+const FOOTER = /\s*\u2014 (?:Flowplan|IHSAAN Workspace): \S+\s*$/;
 export const stripFooter = (text: string) => normalizeText(text.replace(FOOTER, ""));
 const textToHtml = (text: string) =>
   normalizeText(text)
@@ -644,7 +644,7 @@ function toGoogle(event: EventContent, zone: string, rowId: string, link: string
     extendedProperties: { private: { flowplanRow: rowId } },
   };
 }
-export const describe = (text: string, link: string) => `${normalizeText(text)}${text.trim() ? "\n\n" : ""}— Flowplan: ${link}`;
+export const describe = (text: string, link: string) => `${normalizeText(text)}${text.trim() ? "\n\n" : ""}\u2014 IHSAAN Workspace: ${link}`;
 export const GOOGLE = "https://www.googleapis.com/calendar/v3";
 export const googleEvents = (calendarId: string) => `${GOOGLE}/calendars/${encodeURIComponent(calendarId)}/events`;
 const google: Adapter = {

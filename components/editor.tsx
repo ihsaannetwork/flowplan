@@ -2881,7 +2881,7 @@ function DocumentEditor({
         editor
           ?.chain()
           .focus()
-          .insertContent({ type: "functionPlot", attrs: { plot: JSON.stringify({ functions: [{ expr: "x²", color: "#3b3fd8" }] }) } })
+          .insertContent({ type: "functionPlot", attrs: { plot: JSON.stringify({ functions: [{ expr: "x²", color: "#0a3463" }] }) } })
           .run(),
     },
     // The query block (#808): pages and records of a collection or filter,

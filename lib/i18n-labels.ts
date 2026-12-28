@@ -2,7 +2,7 @@
 // chart options, formats …). The tables stay German because server code and
 // tests use them; the client translates them where they are shown.
 import { currencies } from "./currencies";
-import { translate, type Locale } from "./i18n";
+import { brandText, translate, type Locale } from "./i18n";
 
 const labels: Record<string, string> = {
   // relative dates
@@ -167,12 +167,12 @@ const currencyNames = new Map(
 const displayNames: Partial<Record<Locale, Intl.DisplayNames>> = {};
 
 export function translateLabel(text: string, locale: Locale) {
-  if (locale === "de") return text;
+  if (locale === "de") return brandText(text);
   if (labels[text]) return translate(locale)(text, labels[text]);
   const code = currencyNames.get(text);
   if (code) {
     const names = (displayNames[locale] ??= new Intl.DisplayNames([locale], { type: "currency" }));
     return `${names.of(code) || code} (${code})`;
   }
-  return text;
+  return brandText(text);
 }

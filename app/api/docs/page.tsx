@@ -3,6 +3,7 @@ import { currentUser } from "@/lib/auth";
 import { serverT } from "@/lib/i18n-server";
 import { apiDocsAllowed } from "@/lib/instance-disclosure";
 import { openApiDocument } from "@/lib/openapi";
+import { BrandWordmark } from "@/components/brand-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -119,7 +120,7 @@ export default async function ApiDocs() {
     return (
       <main className="public-page api-docs">
         <a href="/" className="public-brand">
-          flowplan
+          <BrandWordmark height={20} />
         </a>
         <h1>{t("API-Dokumentation", "API documentation")}</h1>
         <p>{t("Melde dich an, um die API-Dokumentation dieser Instanz zu lesen.", "Sign in to read the API documentation of this instance.")}</p>
@@ -154,7 +155,7 @@ export default async function ApiDocs() {
     <main className="public-page api-docs">
       <style>{css}</style>
       <a href="/" className="public-brand">
-        flowplan <span className="muted">/ API</span>
+        <BrandWordmark height={20} /> <span className="muted">/ API</span>
       </a>
       <h1>{String(info.title)}</h1>
       <p className="muted">

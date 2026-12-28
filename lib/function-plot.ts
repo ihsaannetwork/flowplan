@@ -25,7 +25,7 @@ export type PlotCamera = { yaw: number; pitch: number; zoom: number };
 export type PlotConfig = { functions: PlotFunction[]; view?: PlotView | null; camera?: PlotCamera | null };
 const DEFAULT_CAMERA: PlotCamera = { yaw: -120, pitch: 25, zoom: 1 };
 
-export const PLOT_COLORS = ["#3b3fd8", "#e03131", "#2f9e44", "#f08c00", "#9c36b5", "#1098ad"];
+export const PLOT_COLORS = ["#0a3463", "#e03131", "#2f9e44", "#f08c00", "#9c36b5", "#1098ad"];
 const W = 640,
   H = 380,
   PAD = 8;

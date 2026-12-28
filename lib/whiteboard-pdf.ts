@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // PDF export of a whiteboard: the whole board on one page, or one page per
 // frame in presentation order. The browser draws each page (the board's own
 // rendering, components/whiteboard/board-export.ts) and pdf-lib – the
@@ -53,8 +54,8 @@ export async function boardPdf(pictures: PdfPicture[], title: string) {
   const { PDFDocument } = await import("pdf-lib");
   const pdf = await PDFDocument.create();
   pdf.setTitle(title || "Whiteboard");
-  pdf.setCreator("Flowplan");
-  pdf.setProducer("Flowplan");
+  pdf.setCreator(DEFAULT_APP_NAME);
+  pdf.setProducer(DEFAULT_APP_NAME);
   for (const picture of pictures) {
     const image = await pdf.embedPng(picture.png);
     const size = pageSize(picture.width, picture.height);

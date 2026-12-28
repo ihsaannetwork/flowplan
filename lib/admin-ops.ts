@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Administration → Operations: what an operator checks first. Refused
 // requests (failed sign-ins, 429s, anonymous uploads over budget – counted in
 // lib/ops-events.ts), storage per workspace against its quota, the mail
@@ -417,7 +418,7 @@ async function deliver(config: { url: string; plainSecret: string; instance?: st
     title: alertTitle(event),
     detail,
     ...extra,
-    instance: config.instance ?? ((await instanceSettings()).name || "Flowplan"),
+    instance: config.instance ?? ((await instanceSettings()).name || DEFAULT_APP_NAME),
     url: process.env.APP_URL || "",
     at: new Date(now).toISOString(),
   });
@@ -520,7 +521,7 @@ export type AlertWebhook = { url: string; plainSecret: string; instance: string 
 export async function alertWebhook(event: AlertEvent): Promise<AlertWebhook | null> {
   const config = await storedAlerts();
   if (!config?.plainSecret || !config.events.includes(event)) return null;
-  return { url: config.url, plainSecret: config.plainSecret, instance: (await instanceSettings()).name || "Flowplan" };
+  return { url: config.url, plainSecret: config.plainSecret, instance: (await instanceSettings()).name || DEFAULT_APP_NAME };
 }
 export const sendWarningDirectly = (webhook: AlertWebhook, detail: string, extra: Record<string, string>, now = Date.now()) => deliver(webhook, "server_warning", detail, now, extra);
 

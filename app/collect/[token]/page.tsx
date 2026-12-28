@@ -8,6 +8,7 @@ import { SharePasswordForm } from "@/components/share-password-form";
 import { SHARE_COOKIE } from "@/lib/share-access";
 import { collectPage } from "@/lib/collect-visits";
 import { serverT } from "@/lib/i18n-server";
+import { DEFAULT_APP_NAME } from "@/lib/web-manifest";
 
 // Sending files through a link (#1661, lib/collect-visits.ts), without an
 // account. A link that takes nothing – ended, paused, full, its folder gone,
@@ -21,7 +22,7 @@ const viewOf = async (params: Props["params"]) => {
 };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { view } = await viewOf(params);
-  return { title: view.state === "open" ? view.page.title : "Flowplan", robots: { index: false, follow: false }, referrer: "no-referrer" };
+  return { title: view.state === "open" ? view.page.title : DEFAULT_APP_NAME, robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 
 export default async function Page({ params }: Props) {

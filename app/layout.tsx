@@ -145,7 +145,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // Open Graph wants language_REGION: "zh-Hant-TW" → "zh_TW".
     locale: localeTag(locale).replace(/-(?:[A-Za-z]{4}-)?/, "_"),
     // With an own icon (#1127) the preview shows it instead of Flowplan's picture.
-    images: brand?.icons ? [{ url: brand.icons.png512, width: 512, height: 512, alt: appName }] : [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Flowplan" }],
+    images: brand?.icons ? [{ url: brand.icons.png512, width: 512, height: 512, alt: appName }] : [{ url: "/opengraph-image", width: 1200, height: 630, alt: appName }],
   },
   twitter: brand?.icons ? { card: "summary", title, description, images: [brand.icons.png512] } : { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
   manifest: "/manifest.webmanifest",
@@ -162,9 +162,15 @@ export async function generateMetadata(): Promise<Metadata> {
         apple: brand.icons.png180,
       }
     : {
+        // As on the IHSAAN public website: the ICO and the PNG are the
+        // light mark for older browsers; the SVGs follow the colour scheme
+        // (lib/theme.ts syncThemeIcon sets the same for browsers that ignore
+        // the media attribute).
         icon: [
-          { url: "/icon.svg", type: "image/svg+xml" },
+          { url: "/favicon.ico", type: "image/x-icon", sizes: "16x16 32x32 48x48" },
           { url: "/icons/icon-192.png", type: "image/png", sizes: "192x192" },
+          { url: "/icon.svg", type: "image/svg+xml", media: "(prefers-color-scheme: light)" },
+          { url: "/icon-dark.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" },
         ],
         apple: "/icons/apple-touch-icon.png",
       },
@@ -177,8 +183,8 @@ export const viewport: Viewport = {
   // (safe areas in globals.css), the iOS app shows it full screen.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fcfbf8" },
-    { media: "(prefers-color-scheme: dark)", color: "#16151b" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f4f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#061629" },
   ],
 };
 export default async function RootLayout({
@@ -223,7 +229,7 @@ export default async function RootLayout({
         {catalog && <script nonce={nonce} src={`/i18n/${locale}?v=${catalog.version}`} />}
         <link
           rel="preload"
-          href="/fonts/instrument-sans-latin-standard-normal.woff2"
+          href="/fonts/poppins-latin-400-normal.woff2"
           as="font"
           type="font/woff2"
           crossOrigin=""

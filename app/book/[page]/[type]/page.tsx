@@ -5,6 +5,7 @@ import { BookingFrame } from "@/components/appointments/booking-frame";
 import { PublicLegalFooter } from "@/components/legal-footer-server";
 import { bookingOffer } from "@/lib/appointments/book";
 import { readEmbed } from "@/lib/appointments/embed";
+import { DEFAULT_APP_NAME } from "@/lib/web-manifest";
 
 // Booking one kind of appointment (#1655). The free times come from
 // /api/book/slots once the browser knows the visitor's time zone.
@@ -16,7 +17,7 @@ const offerOf = async (params: Props["params"]) => {
 };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const offer = await offerOf(params);
-  return { title: offer ? `${offer.type.name} · ${offer.page.name}` : "Flowplan", robots: { index: false, follow: false }, referrer: "no-referrer" };
+  return { title: offer ? `${offer.type.name} · ${offer.page.name}` : DEFAULT_APP_NAME, robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 
 export default async function Page({ params, searchParams }: Props) {

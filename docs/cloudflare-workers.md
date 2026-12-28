@@ -164,7 +164,7 @@ else: upstream's number of worker threads. The Worker sets it to `0`.)
 | `lib/push.ts`, `lib/mail.ts`, `lib/webhooks.ts`, `lib/messengers.ts` | `dispatchPush`, `dispatchMail`, `dispatchWebhooks`, `dispatchMessengers` do nothing. What is queued stays in the database. |
 | `lib/mcp-files.ts`, `lib/mcp-upload-links.ts` | MCP `upload_file`, `upload_file_version` and `create_upload_link` are refused (`501`). |
 | `wrangler.example.jsonc` | `FLOWPLAN_WORKFLOWS=off`, `FLOWPLAN_OCR=0`, `FLOWPLAN_WORKERS=0`, `FLOWPLAN_SOURCE_URL`. A workflow switch stored in the administration would win over the variable: leave it off. |
-| `lib/local-auth.ts` | No first account without `FLOWPLAN_SETUP_TOKEN`. |
+| `lib/sign-in-access.ts` | Google sign-in only, see "Sign-in: Google only". With local login on, no first account without `FLOWPLAN_SETUP_TOKEN` (`lib/local-auth.ts`). |
 | `lib/client-address.ts` | The client address is `CF-Connecting-IP`. |
 | `app/opengraph-image.tsx` | No page picture (it needs `sharp`). |
 
@@ -339,11 +339,35 @@ deployment. No secret belongs in that file.
 cf deploy --prebuilt --no-provision --profile <profile> --secrets-file <file outside the repository>
 ```
 
-The secrets file holds `FLOWPLAN_SETUP_TOKEN` (random, at least 16 characters)
-and `FLOWPLAN_SECRETS_KEY` (`openssl rand -base64 32`; keep a copy). Without
-the key, two-step sign-in, unlocked share links and stored API keys fail.
+The secrets file holds `FLOWPLAN_SECRETS_KEY` (`openssl rand -base64 32`; keep a
+copy), `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ADMIN_EMAILS` and, if
+wanted, `OIDC_ALLOWED_EMAILS`. Without the key, two-step sign-in, unlocked share
+links and stored API keys fail.
 OpenNext copies the values of `.env` files into the Worker: build in a checkout
 without them. Do not paste secrets into chat or commit them.
+
+### Sign-in: Google only
+
+`wrangler.example.jsonc` sets `FLOWPLAN_LOCAL_LOGIN=false` (no passwords, no
+passkeys, no sign-up) and Google as the OpenID Connect provider.
+
+1. In Google Cloud, create an OAuth client of type "Web application" with the
+   redirect URI `<APP_URL>/api/auth/callback`.
+2. `OIDC_ADMIN_EMAILS` and `OIDC_ALLOWED_EMAILS` are comma-separated. They name
+   the administrators and members that are fixed in the server settings.
+   Administrators add and remove others under **Settings → Instance → Sign-in &
+   SSO → Who may sign in**.
+3. The list is on once either variable names anyone. Without both, any Google
+   account gets an account: always set `OIDC_ADMIN_EMAILS`.
+
+`lib/sign-in-access.ts` checks the list at every sign-in and on every session,
+device, API, DAV and calendar-feed credential, by the account's Google identity.
+Removing a person ends their access at their next request; public share links
+stay, and e-mail notifications stop only when the account is blocked.
+
+An account made with a password before the switch gets nothing until it has a
+Google identity. Sign in with Google while `FLOWPLAN_LOCAL_LOGIN` is still unset,
+confirm the password once, then set it to `false`.
 
 ### Proof
 

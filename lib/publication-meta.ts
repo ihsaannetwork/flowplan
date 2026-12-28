@@ -181,7 +181,7 @@ export async function publicBranding(workspaceId: string) {
     previewImage: (icons ?? host?.icons)?.png512 ?? null,
     logo: own?.logo ?? host?.logo ?? null,
     // The workspace's name with its own branding; else the host's or the instance's.
-    siteName: (own && workspace?.name) || host?.name || host?.appName || "Flowplan",
+    siteName: (own && workspace?.name) || host?.name || host?.appName || DEFAULT_APP_NAME,
     workspaceName: workspace?.name ?? "",
     own: !!own,
     // Any look but Flowplan's own; an instance that only has a name is not one.

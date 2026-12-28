@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Two-way sync between a database and the issues of a GitHub, GitLab or
 // Forgejo/Gitea repository (lib/git-integration.ts only links commits and
 // pull requests). Forgejo and Gitea share one REST API (/api/v1) and are one
@@ -1500,7 +1501,7 @@ async function pushComments(ctx: Context, rowId: string, number: number) {
     MAX_COMMENTS,
   );
   for (const c of comments) {
-    const posted = await ctx.api.comment(number, `**${c.name || "Flowplan"}** (Flowplan):\n\n${c.body}`);
+    const posted = await ctx.api.comment(number, `**${c.name || DEFAULT_APP_NAME}** (${DEFAULT_APP_NAME}):\n\n${c.body}`);
     await transaction(async () =>
       await run("INSERT INTO issue_comment_links(comment_id,page_id,provider,repo,remote_id) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING", c.id, ctx.page.id, ctx.connection.provider, ctx.repo.repo, posted.id),
     );

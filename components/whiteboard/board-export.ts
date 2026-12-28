@@ -44,7 +44,7 @@ export const EXPORT_CSS =
   ".wb-table-grid{display:grid;width:100%;height:100%;font-family:system-ui,sans-serif;color:#1f2937}.wb-cell{border:1px solid #dee2e6;padding:4px 6px;overflow:hidden;white-space:pre-wrap}.wb-cell.head{font-weight:600;background:#f1f3f5}" +
   ".wb-emoji-glyph{display:flex;align-items:center;justify-content:center;height:100%}" +
   ".wb-tags{display:flex;gap:4px;overflow:hidden}.wb-tag{border-radius:9px;padding:1px 7px;font:600 11px system-ui,sans-serif;white-space:nowrap}" +
-  ".wb-link-badge{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#3b3fd8;color:#fff}" +
+  ".wb-link-badge{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#0a3463;color:#fff}" +
   ".wb-embed{display:flex;flex-direction:column;height:100%;color:#fff;font:13px system-ui,sans-serif;align-items:center;justify-content:center;text-align:center;gap:6px;padding:10px;box-sizing:border-box}.wb-embed button,.wb-embed-note{display:none}" +
   ".wb-pdf{display:flex;flex-direction:column;height:100%;font:12px system-ui,sans-serif;color:#1f2937}.wb-embed-bar{display:flex;gap:6px;align-items:center;padding:4px 8px;height:28px;box-sizing:border-box}.wb-pdf-nav{display:none}.wb-pdf img{width:100%;flex:1;object-fit:contain}" +
   // Tables (#455): colours of rows and columns, links and link previews in cells.

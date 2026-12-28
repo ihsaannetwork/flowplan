@@ -3278,7 +3278,7 @@ export default function Whiteboard({
     const box = newPageCard(center(), visibleRect());
     let id = "";
     change(() => {
-      id = addItem({ type: "card", pageId: made.id, ...box, fill: "#3b3fd8" });
+      id = addItem({ type: "card", pageId: made.id, ...box, fill: "#0a3463" });
     });
     setSelection(new Set([id]));
     openBeside(made.id);
@@ -6135,10 +6135,10 @@ export default function Whiteboard({
                     h: 80,
                     fill:
                       p.kind === "whiteboard"
-                        ? "#7048e8"
+                        ? "#65408a"
                         : p.kind === "database"
                           ? "#2f9e44"
-                          : "#3b3fd8",
+                          : "#0a3463",
                   });
                 });
                 setSelection(new Set([id]));

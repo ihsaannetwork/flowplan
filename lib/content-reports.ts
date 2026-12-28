@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // "Inhalt melden" – reports of content on public pages, a notice-and-action
 // mechanism in the spirit of the EU Digital Services Act (Art. 16/17):
 // visitors of a published page, a share link, a shared or published record,
@@ -293,7 +294,7 @@ async function dispatch() {
   } catch {}
 }
 async function instanceLabel() {
-  return (await instanceSettings()).name || "Flowplan";
+  return (await instanceSettings()).name || DEFAULT_APP_NAME;
 }
 // Where the person who published, and the notifier, can turn to.
 async function contactLine(say: (de: string, en: string) => string) {

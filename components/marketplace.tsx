@@ -1034,7 +1034,7 @@ function ImportDialog({
             {preview.kind === "appearance" && (
               <p className="marketplace-look">
                 {c?.accent && <span className="marketplace-swatch" style={{ background: c.accent }} aria-hidden />}
-                {c?.accent ? t(`Akzentfarbe ${c.accent}`, `Accent colour ${c.accent}`) : t("Flowplans Akzentfarbe", "Flowplan's accent colour")}
+                {c?.accent ? t(`Akzentfarbe ${c.accent}`, `Accent colour ${c.accent}`) : t("Akzentfarbe von IHSAAN Workspace", "Flowplan's accent colour")}
                 {c?.fonts?.length ? ` · ${t(`Schriften: ${c.fonts.join(", ")}`, `Typefaces: ${c.fonts.join(", ")}`)}` : ""}
               </p>
             )}

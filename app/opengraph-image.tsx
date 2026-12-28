@@ -3,10 +3,9 @@ import { join } from "node:path";
 import { renderShareImage, shareImageResponse, SHARE_IMAGE_SIZE } from "@/lib/share-image";
 
 // The preview image for links to the app (sign-in, templates), drawn once
-// by the build, in the design of every Flowplan site (#1547).
-// The picture is docs/public/screenshots/document-light.webp, copied because
-// the image build has no docs folder.
-export const alt = "Flowplan – open-source workspace";
+// by the build, in the design of every IHSAAN Workspace site (#1547).
+// The picture is a screenshot of this app's home page (1360x850).
+export const alt = "IHSAAN Workspace: open-source workspace";
 export const size = SHARE_IMAGE_SIZE;
 export const contentType = "image/png";
 

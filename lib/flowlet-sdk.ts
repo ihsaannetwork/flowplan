@@ -33,22 +33,22 @@ export const FLOWLET_TOKENS: Record<string, string> = {
 export const FLOWLET_SDK_CSS = `/* Flowplan Flowlet SDK 1 – base styles on the app's design tokens. */
 :root {
   color-scheme: light;
-  --fp-bg: #fcfbf8;
-  --fp-surface: #f6f4ef;
-  --fp-hover: #ebe8e0;
-  --fp-border: #e4e0d6;
-  --fp-text: #1d1c22;
-  --fp-muted: #6f6b78;
-  --fp-accent: #3b3fd8;
-  --fp-accent-soft: #ecebfc;
-  --fp-accent-strong: #2c2fb5;
+  --fp-bg: #f6f4f0;
+  --fp-surface: #eeece9;
+  --fp-hover: #e2dde9;
+  --fp-border: #dddbd9;
+  --fp-text: #0a1a33;
+  --fp-muted: #58616f;
+  --fp-accent: #0a3463;
+  --fp-accent-soft: #e1d7eb;
+  --fp-accent-strong: #061629;
   --fp-on-accent: #ffffff;
-  --fp-focus-ring: #3b3fd81a;
+  --fp-focus-ring: #0a34631a;
   --fp-danger: #b42318;
   --fp-ok: #3f6d52;
-  --fp-warn: #bf6a17;
+  --fp-warn: #b36212;
   --fp-radius: 6px;
-  --fp-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fp-font: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 :root[data-theme="dark"] { color-scheme: dark; }
 html, body { margin: 0; padding: 0; background: transparent; color: var(--fp-text); font: 14px/1.5 var(--fp-font); }

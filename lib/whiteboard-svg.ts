@@ -266,7 +266,7 @@ function shape(item: WhiteboardItem, items: Map<string, WhiteboardItem>, ctx: Wh
         return card("#e0782c", record?.database || page?.title || ctx.label("Datenbank", "Database"), record?.title ?? ctx.label("Eintrag nicht verfügbar", "Record not available"));
       }
       return card(
-        "#3b3fd8",
+        "#0a3463",
         page?.kind === "database" ? ctx.label("Datenbank", "Database") : page?.kind === "whiteboard" ? "Whiteboard" : ctx.label("Seite", "Page"),
         page?.title || ctx.label("Seite nicht verfügbar", "Page not available"),
       );
@@ -341,7 +341,7 @@ export function whiteboardSvg(raw: WhiteboardItem[], ctx: WhiteboardSvgContext, 
     (title ? `<title>${text(title)}</title>\n` : "") +
     `<style>${STYLE}</style>\n` +
     `<defs><filter id="wb-shadow" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.16"/></filter>` +
-    `<pattern id="wb-cover-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#3b3fd8"/><rect width="4" height="10" fill="#4a4ee6"/></pattern>${RACK_DEFS}</defs>\n` +
+    `<pattern id="wb-cover-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#0a3463"/><rect width="4" height="10" fill="#4c78b8"/></pattern>${RACK_DEFS}</defs>\n` +
     // A white sheet, so the drawing stays readable in dark viewers.
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>\n` +
     [...frames, ...others].map((item) => shape(item, map, ctx)).filter(Boolean).join("\n") +

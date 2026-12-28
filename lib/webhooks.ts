@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Webhooks: workspace owners (in the settings, or with a write API token,
 // e.g. the n8n community node) register an address that receives a POST for
 // selected events (new, changed or finished records, form answers, new
@@ -569,7 +570,7 @@ export async function testWebhook(user: Identity, input: unknown) {
   await ensureCatalog(lang);
   const deliveryId = await queueDelivery(hook, b.workspaceId, "test", { workspace: workspace?.name || "" }, () => ({
     ...sampleNotice("test", lang),
-    title: workspace?.name || "Flowplan",
+    title: workspace?.name || DEFAULT_APP_NAME,
     url: appBase(),
     actor: user.name,
   }));
@@ -603,7 +604,7 @@ export async function processDigests(now = Date.now()) {
       title: "",
       page: "",
       url: hook.page_id ? recordUrl(hook.page_id) : appBase(),
-      actor: "Flowplan",
+      actor: DEFAULT_APP_NAME,
       at: new Date(now).toISOString(),
       changes: [],
       items: items.map(({ title, page, due, url, overdue }) => ({ title, page, due, url, overdue })),

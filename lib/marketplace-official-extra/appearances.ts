@@ -1,5 +1,5 @@
 // Workspace looks of the marketplace (see ./types.ts): an accent, one of
-// the curated background tints and typefaces Flowplan bundles – never
+// the curated background tints and typefaces IHSAAN Workspace bundles, never
 // uploaded fonts. Every accent is readable as picked in light mode; dark
 // mode derives its lighter variant (lib/workspace-theme.ts, checked in
 // tests/marketplace-official-extra.test.ts).

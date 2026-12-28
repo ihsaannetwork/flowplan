@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Sharing one page (document, database, whiteboard …) with a person without
 // making them a member of the whole workspace: they become a guest of the
 // workspace, who sees only what is shared with them, with a grant on this
@@ -103,7 +104,7 @@ export async function sharePage(user: Identity, raw: unknown) {
     await run("INSERT INTO grants(resource_id,user_id,group_id,role,resource_kind,workspace_id) VALUES(?,?,?,?,'page',?)", page.id, target.id, "", b.role, page.workspace_id);
     const workspace = await one<{ name: string }>("SELECT name FROM workspaces WHERE id=?", page.workspace_id);
     // The e-mail goes out right away; the summary then leaves this one out.
-    const mailed = mailAllowed(email) && await queueShareMail({ userId: target.id, inviter: user.name, pageId: page.id, page: page.title, workspace: workspace?.name || "Flowplan" });
+    const mailed = mailAllowed(email) && await queueShareMail({ userId: target.id, inviter: user.name, pageId: page.id, page: page.title, workspace: workspace?.name || DEFAULT_APP_NAME });
     await run(
       `INSERT INTO notifications(id,user_id,body,page_id,kind,emailed_at,${NOTIFICATION_FIELDS}) VALUES(?,?,?,?,'share',?,${NOTIFICATION_FIELD_VALUES})`,
       id(),
@@ -145,7 +146,7 @@ export async function sharePage(user: Identity, raw: unknown) {
     mail: {
       email,
       inviter: user.name,
-      workspace: workspace?.name || "Flowplan",
+      workspace: workspace?.name || DEFAULT_APP_NAME,
       guest: true,
       page: page.title,
       token: (await one<{ token: string | null }>("SELECT token FROM invites WHERE workspace_id=? AND email=?", page.workspace_id, email))?.token || undefined,

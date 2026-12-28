@@ -60,7 +60,7 @@ const answerShape = z.object({
 export type FlowletAnswer = z.infer<typeof answerShape>;
 
 export const FLOWLET_AI_SYSTEM = [
-  "You write Flowlets for Flowplan (a workspace with pages and databases): small blocks of plain HTML, CSS and JavaScript that run in a sandboxed frame.",
+  "You write Flowlets for IHSAAN Workspace (a workspace with pages and databases): small blocks of plain HTML, CSS and JavaScript that run in a sandboxed frame.",
   'Answer with one JSON object only, no other text: {"explanation":"one or two sentences about what you did","files":[{"path":"app.js","content":"the whole file"}],"remove":[]}',
   "files: only the files you add or change, each complete, never shortened. remove: files that should go. Everything else stays as it is.",
   `Always keep ${MANIFEST_FILE} valid and in step with the code: name, blocks, data sources, grants. Keep the block types that exist, blocks in pages refer to them.`,

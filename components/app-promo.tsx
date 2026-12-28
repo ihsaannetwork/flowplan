@@ -58,17 +58,17 @@ export function AppPromo({ paused, firstSession = false }: { paused: boolean; fi
       open
       sheet
       onClose={close}
-      title={t("Flowplan gibt es auch als App", "Flowplan is an app, too")}
+      title={t("Es gibt auch die Flowplan-App", "There is a Flowplan app, too")}
     >
       <p>
         {ios
           ? t(
-              "Für iPhone und iPad gibt es Flowplan als App – mit Widgets, Mitteilungen, Siri und Kurzbefehlen, Teilen aus jeder App und einer Offline-Kopie. Du bekommst sie im App Store.",
-              "Flowplan is an app for iPhone and iPad – with widgets, notifications, Siri and Shortcuts, sharing from any app and an offline copy. It is available on the App Store.",
+              "Für iPhone und iPad gibt es die Flowplan-App, mit Widgets, Mitteilungen, Siri und Kurzbefehlen, Teilen aus jeder App und einer Offline-Kopie. Du bekommst sie im App Store.",
+              "The Flowplan app is available for iPhone and iPad, with widgets, notifications, Siri and Shortcuts, sharing from any app and an offline copy. It is available on the App Store.",
             )
           : t(
-              "Für Android gibt es Flowplan als App – mit Widgets, Mitteilungen mit Knöpfen, Schnellerfassung als Kachel und Teilen aus jeder App. Du lädst sie direkt von flowplan.org, ohne Play Store; neue Versionen findet sie selbst.",
-              "Flowplan is an app for Android – with widgets, notifications with buttons, quick capture as a tile and sharing from any app. You get it straight from flowplan.org, without the Play Store; it finds new versions by itself.",
+              "Für Android gibt es die Flowplan-App, mit Widgets, Mitteilungen mit Knöpfen, Schnellerfassung als Kachel und Teilen aus jeder App. Du lädst sie direkt von flowplan.org, ohne Play Store; neue Versionen findet sie selbst.",
+              "The Flowplan app is available for Android, with widgets, notifications with buttons, quick capture as a tile and sharing from any app. You get it straight from flowplan.org, without the Play Store; it finds new versions by itself.",
             )}
       </p>
       <p className="muted">

@@ -51,7 +51,7 @@ export default function BrandingSettings() {
         id="branding"
         title={t("Branding der Instanz", "Instance branding")}
         description={t(
-          "Eigenes Logo, App-Symbol und Anmeldeseite statt Flowplans. Ohne eigene Bilder gilt Flowplans Darstellung. Rechte und Anmeldung ändern sich dadurch nicht; „Mit Flowplan“ bleibt im Fuß geteilter Seiten.",
+          "Eigenes Logo, App-Symbol und Anmeldeseite statt der von IHSAAN Workspace. Ohne eigene Bilder gilt die Darstellung von IHSAAN Workspace. Rechte und Anmeldung ändern sich dadurch nicht; „Mit IHSAAN Workspace“ bleibt im Fuß geteilter Seiten.",
           "Your own logo, app icon and sign-in page instead of Flowplan's. Without your own pictures Flowplan's look applies. Permissions and sign-in do not change; “Made with Flowplan” stays in the footer of shared pages.",
         )}
       >
@@ -233,7 +233,7 @@ function BrandingTexts({ view, onCall, workspaces }: { view: View; onCall: (body
         <input className="control-lg" maxLength={45} value={draft.appName ?? ""} placeholder="Flowplan" onChange={(e) => set("appName", e.target.value)} />
       </SettingRow>
       <SettingRow label={t("Kurzname", "Short name")} description={t("Unter dem Symbol auf dem Startbildschirm (bis 15 Zeichen); leer: der Name der App.", "Under the icon on the home screen (up to 15 characters); empty: the app name.")} id={`${id}-short`}>
-        <input className="control-md" maxLength={15} value={draft.shortName ?? ""} placeholder="Flowplan" onChange={(e) => set("shortName", e.target.value)} />
+        <input className="control-md" maxLength={15} value={draft.shortName ?? ""} placeholder="IHSAAN" onChange={(e) => set("shortName", e.target.value)} />
       </SettingRow>
       <SettingRow
         label={t("Akzentfarbe der Anmeldung", "Sign-in accent colour")}
@@ -241,7 +241,7 @@ function BrandingTexts({ view, onCall, workspaces }: { view: View; onCall: (body
         id={`${id}-accent`}
       >
         <span className="branding-accent">
-          <input type="color" value={draft.accent || "#3b3fd8"} onChange={(e) => set("accent", e.target.value)} aria-label={t("Akzentfarbe", "Accent colour")} />
+          <input type="color" value={draft.accent || "#0a3463"} onChange={(e) => set("accent", e.target.value)} aria-label={t("Akzentfarbe", "Accent colour")} />
           <code>{draft.accent || t("Standard", "Default")}</code>
           {draft.accent && (
             <button type="button" className="button compact" onClick={() => set("accent", null)}>

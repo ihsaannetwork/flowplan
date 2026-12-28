@@ -63,7 +63,7 @@ const O = await phone(owner),
   A = await phone(admin);
 
 test("theme: Flowplan's one blue, the instance branding's accent as theme.instance, also on refused refreshes and the summary", async () => {
-  assert.deepEqual(FLOWPLAN_THEME, { accent: "#4146e6", accentDark: "#8f93ff", onAccent: "#ffffff", onAccentDark: "#121117" });
+  assert.deepEqual(FLOWPLAN_THEME, { accent: "#0a3463", accentDark: "#e1d7eb", onAccent: "#ffffff", onAccentDark: "#061629" });
   // No branding accent: instance null.
   assert.equal((await widgets(O.device, [{ kind: "time" }]))[0].theme.instance, null);
   await run("INSERT INTO brandings(id,kind,settings,updated_at) VALUES('instance','instance',?,?)", JSON.stringify({ accent: "#0a7f5a" }), Date.now());
@@ -121,7 +121,7 @@ test("inbox: unread notifications (all or mentions), newest first, readable only
   assert.equal(typeof first.at, "number");
   assert.ok(first.link.startsWith("/#page="));
   // No page: the line is the title.
-  assert.deepEqual({ title: all.items[2].title, text: all.items[2].text }, { title: "Welcome to Flowplan", text: undefined });
+  assert.deepEqual({ title: all.items[2].title, text: all.items[2].text }, { title: "Welcome to IHSAAN Workspace", text: undefined });
   const mentions = await one_(O.device, "inbox", { filter: "mentions", max: 1 });
   assert.equal(mentions.unread, 2);
   assert.deepEqual(mentions.items.map((i: { id: string }) => i.id), [mention]);

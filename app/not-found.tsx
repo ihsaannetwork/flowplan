@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandWordmark } from "@/components/brand-mark";
 import { serverT } from "@/lib/i18n-server";
 import { currentUser } from "@/lib/auth";
 import { HistoryBackLink } from "@/components/history-back-link";
@@ -31,7 +31,7 @@ export default async function NotFound() {
     <main className="not-found">
       <ThemeOnMount />
       <a className="not-found-brand" href="/">
-        <BrandMark size={22} /> flowplan
+        <BrandWordmark height={17} /> <span className="muted">{t("Arbeitsbereich", "Workspace")}</span>
       </a>
       <section className="not-found-body" aria-labelledby="not-found-title">
         <p className="not-found-code" aria-hidden="true">

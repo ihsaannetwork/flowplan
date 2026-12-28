@@ -6,6 +6,7 @@ import { activeUser, HttpError } from "@/lib/auth";
 import { getForm } from "@/lib/forms";
 import { formPrefill } from "@/lib/feedback";
 import FormClient from "@/components/form-client";
+import { BrandWordmark } from "@/components/brand-mark";
 import { surveyClosed } from "@/lib/survey";
 import { one } from "@/lib/db";
 import { workspaceLook } from "@/lib/workspace-fonts";
@@ -39,7 +40,7 @@ export default async function FormPage({
     return (
       <main className="public-page">
         <a className="public-brand" href="/">
-          flowplan
+          <BrandWordmark height={20} />
         </a>
         <h1>{t("Formular", "Form")}</h1>
         <p>{t("Dieses Formular ist nicht verfügbar: Formulare sind auf dieser Instanz ausgeschaltet.", "This form is not available: forms are switched off on this instance.")}</p>
@@ -79,7 +80,7 @@ export default async function FormPage({
     return (
       <main className="public-page">
         <a className="public-brand" href="/">
-          flowplan
+          <BrandWordmark height={20} />
         </a>
         <h1>{t("Formular", "Form")}</h1>
         <p>

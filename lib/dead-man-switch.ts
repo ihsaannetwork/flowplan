@@ -3,7 +3,7 @@
 // addresses (no account needed). When the account – or, if chosen, this
 // workspace – has not been used for the chosen period (30 to 365 days),
 // Flowplan sends the note once to each address: a plain e-mail from the
-// instance, sender "<Name> via Flowplan (<instance>)", a footer that says
+// instance, sender "<Name> via IHSAAN Workspace (<instance>)", a footer that says
 // what this is, nothing from the workspace but the note, no tracking.
 //
 // Safeguards:
@@ -56,6 +56,7 @@ import { allow } from "./action-limits";
 import { instanceSettings } from "./instance-settings";
 import { signValue, validSignature } from "./secret-box";
 import { mailAppUrl, mailConfig, mailEscape, mailLayout, queueMail } from "./mail";
+import { DEFAULT_APP_NAME } from "./web-manifest";
 import { userLocale } from "./user-locale";
 import { translate, type Locale } from "./i18n";
 import { leaderDuty } from "./cluster/leader";
@@ -462,7 +463,7 @@ export async function hereWithToken(token: string, now = Date.now()) {
 async function recipientMail(holder: Person, note: string, periodDays: number, locale: Locale, reason: "inactive" | "deletion") {
   const t = translate(locale);
   const host = instanceHost();
-  const from = `${holder.name} via Flowplan (${host})`;
+  const from = `${holder.name} via ${DEFAULT_APP_NAME} (${host})`;
   const subject = t(`Eine Nachricht von ${holder.name}`, `A message from ${holder.name}`);
   const footer =
     reason === "deletion"
@@ -479,7 +480,7 @@ async function recipientMail(holder: Person, note: string, periodDays: number, l
     .split(/\n{2,}/)
     .map((p) => `<p style="margin:0 0 14px;white-space:pre-wrap">${mailEscape(p)}</p>`)
     .join("");
-  const html = `<!doctype html><html lang="${locale}"><body style="margin:0;background:#ffffff;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1d1c22"><div style="max-width:560px;margin:0 auto;padding:28px 20px"><h1 style="font-size:19px;margin:0 0 16px">${mailEscape(subject)}</h1>${paragraphs}<p style="margin:28px 0 0;padding-top:14px;border-top:1px solid #e4e1da;font-size:12px;color:#6f6b76">${mailEscape(footer)}</p></div></body></html>`;
+  const html = `<!doctype html><html lang="${locale}"><body style="margin:0;background:#ffffff;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0a1a33"><div style="max-width:560px;margin:0 auto;padding:28px 20px"><h1 style="font-size:19px;margin:0 0 16px">${mailEscape(subject)}</h1>${paragraphs}<p style="margin:28px 0 0;padding-top:14px;border-top:1px solid #e4e1da;font-size:12px;color:#6f6b76">${mailEscape(footer)}</p></div></body></html>`;
   return { from, subject, text, html };
 }
 

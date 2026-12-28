@@ -99,7 +99,7 @@ export const createFoldersInput = z.object({
   parentId: z.uuid().optional().describe("The page the folders go below; without it the space itself"),
   paths: z.array(z.string().min(1).max(10_000)).min(1).max(500).describe("Folders, / between the names"),
 });
-// Links to collect files (#1661). A password is set in Flowplan, never
+// Links to collect files (#1661). A password is set in IHSAAN Workspace, never
 // through a conversation.
 const collectFields = {
   title: z.string().trim().min(1).max(COLLECT_LIMITS.title).describe("What visitors read as the title. The folder's name is never shown: do not put it here unless the person wants that"),
@@ -141,10 +141,10 @@ const folderFilesInput = z.object({
 });
 
 export const UPLOAD_FILE_DESCRIPTION =
-  "Uploads a file (screenshot, picture, PDF, attachment) to a page, like an upload in Flowplan, and returns its address and a ready `markdown` snippet to put into the page with update_page, append_to_page or create_record: `![alt](/api/files/…)` for pictures, a link with the file's name for other files. " +
+  "Uploads a file (screenshot, picture, PDF, attachment) to a page, like an upload in IHSAAN Workspace, and returns its address and a ready `markdown` snippet to put into the page with update_page, append_to_page or create_record: `![alt](/api/files/…)` for pictures, a link with the file's name for other files. " +
   "Give the file as base64 `content` with its `name`, or as a public https `url` to download (no internal addresses, at most three redirects). " +
   `The MCP request is limited to ${MCP_MAX_BODY / 1_000_000} MB, so content takes files up to about ${contentMb} MB; use url for larger ones, or create_upload_link for a file on the computer you run commands on. ` +
-  "The same limits as in Flowplan apply: your largest upload, your storage and the workspace's quota. The type is checked against the content: SVG, HTML and other types a browser could run are stored as a plain download (not shown as a picture); photos lose their location. " +
+  "The same limits as in IHSAAN Workspace apply: your largest upload, your storage and the workspace's quota. The type is checked against the content: SVG, HTML and other types a browser could run are stored as a plain download (not shown as a picture); photos lose their location. " +
   "The file belongs to the page (`pageId`, needs edit rights; not locked or encrypted pages): whoever can read that page can open it, so put the snippet into that page. With a folder as `pageId` (create_page kind folder) the file lies in the folder, under a free name; see list_folder. With asFilePage the file becomes a page of its own (in spaceId and/or below parentId), as when uploading into the sidebar; PDFs, videos and Office files show as a card there.";
 
 // A name from the answer's Content-Disposition, else the address's last part.
@@ -284,7 +284,7 @@ export const fileTools: FileTool[] = [
     description: UPLOAD_FILE_DESCRIPTION,
     input: uploadFileInput,
     write: true,
-    // A url is downloaded from outside Flowplan.
+    // A url is downloaded from outside IHSAAN Workspace.
     openWorld: true,
     run: (async (user: Identity, args: UploadFileArgs) => await uploadFile(user, args)) as FileTool["run"],
   },
@@ -302,7 +302,7 @@ export const fileTools: FileTool[] = [
     name: "rename_file",
     title: "Rename a file",
     description:
-      "Renames an uploaded file (as Rename in Flowplan): downloads, the media library, search, file cards and exports show the new name. The extension stays – give the name without it, or with the file's own extension (`Booking confirmation` or `Booking confirmation.pdf` for a PDF). Content, id, address and links do not change. Needs edit rights on the file's page (not locked, not encrypted). The file's id is the uuid in its address /api/files/<id>.",
+      "Renames an uploaded file (as Rename in IHSAAN Workspace): downloads, the media library, search, file cards and exports show the new name. The extension stays, give the name without it, or with the file's own extension (`Booking confirmation` or `Booking confirmation.pdf` for a PDF). Content, id, address and links do not change. Needs edit rights on the file's page (not locked, not encrypted). The file's id is the uuid in its address /api/files/<id>.",
     input: renameFileInput,
     write: true,
     run: (async (user: Identity, args: z.infer<typeof renameFileInput>) =>
@@ -367,7 +367,7 @@ export const fileTools: FileTool[] = [
     name: "create_collect_link",
     title: "Make a link to collect files",
     description:
-      "Makes a public link through which anybody who has it can send files into a folder without an account, and returns its address. Visitors never see the folder, only the title, the text and what they send. The files count against the storage of the person you act for. Make one only when the person asked for it. A password can only be set in Flowplan.",
+      "Makes a public link through which anybody who has it can send files into a folder without an account, and returns its address. Visitors never see the folder, only the title, the text and what they send. The files count against the storage of the person you act for. Make one only when the person asked for it. A password can only be set in IHSAAN Workspace.",
     input: createCollectInput,
     write: true,
     run: (async (user: Identity, { pageId, ...args }: z.infer<typeof createCollectInput>) => await command(user, { action: "collect.create", pageId, ...collectBody(args) })) as FileTool["run"],

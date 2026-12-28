@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Chat notifications for outgoing webhooks (lib/webhooks.ts): one event
 // model ("notice") rendered per platform – Slack (Block Kit), Matrix (HTML
 // subset plus plain body), Microsoft Teams (Adaptive Card) and Discord
@@ -446,7 +447,7 @@ export function fillTemplate(template: string, notice: Notice, lang: Locale) {
   const say = translate(lang);
   const values: Record<string, string> = {
     title: escapeMarkdown(cap(notice.title || say("Ohne Titel", "Untitled"), CAP.title)),
-    actor: escapeMarkdown(cap(notice.actor || "Flowplan", CAP.actor)),
+    actor: escapeMarkdown(cap(notice.actor || DEFAULT_APP_NAME, CAP.actor)),
     page: escapeMarkdown(cap(notice.page, CAP.page)),
     url: notice.url,
     text: escapeMarkdown(cap(notice.text || "", CAP.text)).replace(/\n/g, " "),
@@ -472,7 +473,7 @@ export function messageMarkdown(notice: Notice, options: RenderOptions = {}) {
 
 const unix = (iso: string) => Math.floor(new Date(iso).getTime() / 1000);
 const contextLine = (notice: Notice, lang: Locale, timeZone?: string) =>
-  `${cap(notice.actor || "Flowplan", CAP.actor)} · ${formatDate(notice.at, lang, timeZone)}`;
+  `${cap(notice.actor || DEFAULT_APP_NAME, CAP.actor)} · ${formatDate(notice.at, lang, timeZone)}`;
 const header = (notice: Notice, lang: Locale) =>
   notice.page && notice.event !== "digest.due" && notice.event !== "test" ? `${notice.event === "workflow.message" && notice.title ? notice.title : eventLabel(notice.event, lang)} · ${notice.page}` : eventLabel(notice.event, lang);
 
@@ -498,7 +499,7 @@ export function renderSlack(notice: Notice, options: RenderOptions = {}) {
     elements: [
       {
         type: "mrkdwn",
-        text: `${slackEscape(cap(notice.actor || "Flowplan", CAP.actor))} · <!date^${unix(notice.at)}^{date_short_pretty} {time}|${slackEscape(when)}>`,
+        text: `${slackEscape(cap(notice.actor || DEFAULT_APP_NAME, CAP.actor))} · <!date^${unix(notice.at)}^{date_short_pretty} {time}|${slackEscape(when)}>`,
       },
     ],
   });
@@ -547,14 +548,14 @@ export function renderDiscord(notice: Notice, options: RenderOptions = {}) {
   const embed: Record<string, unknown> = {
     title: cap(header(notice, lang), 256),
     description: cap(toDiscord(markdown), 2500),
-    color: 0x4f6bed,
-    footer: { text: cap(notice.actor || "Flowplan", CAP.actor) },
+    color: 0x0a3463,
+    footer: { text: cap(notice.actor || DEFAULT_APP_NAME, CAP.actor) },
     timestamp: new Date(notice.at).toISOString(),
   };
   if (notice.url) embed.url = notice.url;
   if (structured)
     embed.fields = notice.changes.slice(0, CAP.changes).map((c) => ({ name: cap(c.name, CAP.name), value: cap(c.value || "–", CAP.value), inline: true }));
-  return { username: "Flowplan", embeds: [embed], allowed_mentions: { parse: [] } };
+  return { username: DEFAULT_APP_NAME, embeds: [embed], allowed_mentions: { parse: [] } };
 }
 
 // The body a webhook of the given format receives. JSON webhooks get the

@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Git for the scheduled Markdown export: Flowplan keeps a working copy of a
 // repository (Forgejo, Gitea, GitHub, GitLab …), writes every exported page
 // into its own folder, commits and pushes. Optionally it first takes over
@@ -53,7 +54,7 @@ export function gitConfig(): GitConfig | null {
 }
 
 const dir = () => resolve(process.env.FLOWPLAN_DATA_DIR || "./data", "git-export");
-const author = () => ({ name: process.env.EXPORT_GIT_AUTHOR || "Flowplan", email: process.env.EXPORT_GIT_EMAIL || "flowplan@localhost" });
+const author = () => ({ name: process.env.EXPORT_GIT_AUTHOR || DEFAULT_APP_NAME, email: process.env.EXPORT_GIT_EMAIL || "flowplan@localhost" });
 export type GitRun = { at: number; commit: string | null; pushed: boolean; imported: number; error: string | null };
 
 // Where a working copy lives and how it reaches its remote. The instance

@@ -356,7 +356,7 @@ test("sync: the event carries the properties, changes go out, edits come back wi
   const file = item.event_id.split("/").pop()!;
   const pushed = unfold(mock.event("work", file)!.ics);
   assert.match(pushed, /SUMMARY:\[POST\\, Review\] Shooting\r\n/);
-  assert.ok(pushed.includes(`DESCRIPTION:Status: POST\\nKunde: ACME\\n\\nKamera mitnehmen\\n\\n— Flowplan: ${link(task)}`));
+  assert.ok(pushed.includes(`DESCRIPTION:Status: POST\\nKunde: ACME\\n\\nKamera mitnehmen\\n\\n\u2014 IHSAAN Workspace: ${link(task)}`));
   // Quiet when nothing changed.
   result = await sync.syncCalendarMapping(mapping);
   assert.deepEqual([result.updated, result.pushed, result.conflicts], [0, 0, 0]);
@@ -413,7 +413,7 @@ test("sync: the event carries the properties, changes go out, edits come back wi
   assert.equal(result.pushed, 2);
   const plain = unfold(mock.event("work", file)!.ics);
   assert.match(plain, /SUMMARY:Nur Titel\r\n/);
-  assert.ok(plain.includes(`DESCRIPTION:Kamera mitnehmen\\n\\n— Flowplan: ${link(task)}`));
+  assert.ok(plain.includes(`DESCRIPTION:Kamera mitnehmen\\n\\n\u2014 IHSAAN Workspace: ${link(task)}`));
   await act({ action: "row.update", pageId: clients, rowId: acme, version: await version(acme), cells: { title: "ACME" } });
 });
 

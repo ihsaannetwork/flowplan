@@ -184,7 +184,7 @@ test("exports show the content inline, at most two levels deep, and never loop",
   const loop = await expandPageEmbeds(anna, d, await stored(d));
   assert.ok(loop.includes("<p>a</p>") && loop.includes("<p>b</p>") && !loop.includes("<p>c</p>"));
   // Unexpanded (Word, Jira, Confluence fall back to a note).
-  assert.match(documentXhtml(embed(handbook), { link: () => null } as never), /Eingebettete Seite \(nur in Flowplan\)/);
+  assert.match(documentXhtml(embed(handbook), { link: () => null } as never), /Eingebettete Seite \(nur in IHSAAN Workspace\)/);
 });
 
 test("Markdown: Obsidian's ![[Title#Section]], which the Obsidian import reads back", () => {
@@ -195,7 +195,7 @@ test("Markdown: Obsidian's ![[Title#Section]], which the Obsidian import reads b
     embed: (pageId) => (pageId === handbook ? { title: "Handbuch" } : null),
   });
   assert.match(md, /^!\[\[Handbuch#Einrichtung\]\]$/m);
-  assert.match(md, /\*Eingebettete Seite \(nur in Flowplan\)\*/);
+  assert.match(md, /\*Eingebettete Seite \(nur in IHSAAN Workspace\)\*/);
   assert.deepEqual(parseEmbedSyntax("![[Handbuch#Einrichtung]]"), { title: "Handbuch", heading: "Einrichtung" });
 });
 

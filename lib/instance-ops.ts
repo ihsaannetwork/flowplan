@@ -342,7 +342,7 @@ export async function prometheusMetrics() {
   const table = await processTable();
   if (table) {
     const rows = table.filter((p) => p.role !== "supervisor");
-    gauge("host_processes", "Flowplan processes the supervisor runs on this host (FLOWPLAN_PROCESSES).", rows.length);
+    gauge("host_processes", "IHSAAN Workspace processes the supervisor runs on this host (FLOWPLAN_PROCESSES).", rows.length);
     gauge("host_processes_running", "Of them running now.", rows.filter((p) => p.running).length);
     const of = (p: (typeof table)[number]) => ({ process: String(p.index), role: p.role });
     metric("host_process_resident_memory_bytes", "Resident memory of each process of the host (0: the supervisor).", "gauge", table.filter((p) => p.rss !== null).map((p) => [of(p), p.rss!]));

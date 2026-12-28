@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "../web-manifest";
 // Scheduled meetings (#953, epic #956): an appointment in the calendar with
 // a join link (the call context "meeting", lib/scheduling/call-context.ts),
 // invitations by e-mail with an iCalendar file, answers, a reminder, an
@@ -195,7 +196,7 @@ function icsFor(m: MeetingRow, to: IcsAttendee, change: Change, organizer: strin
     description: m.agenda,
     url: meetingLink(m.id),
     ...(room ? { location: room } : {}),
-    organizer: { name: organizer || "Flowplan", email: config ? senderAddress(config) : "flowplan@localhost" },
+    organizer: { name: organizer || DEFAULT_APP_NAME, email: config ? senderAddress(config) : "flowplan@localhost" },
     attendees: [to],
     stamp: Date.now(),
     ...(change.occurrence !== undefined ? { occurrence: change.occurrence } : {}),

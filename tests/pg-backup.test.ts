@@ -361,5 +361,5 @@ test("the TOC check: only Flowplan's own objects, in the instance's schema", () 
   ])
     assert.throws(() => backup.checkTocList([...own, bad].join("\n")), backup.ForeignObjectsError, bad);
   // A second schema: not a Flowplan dump at all.
-  assert.throws(() => backup.checkTocList([...own, line(30, "TABLE", "other", "users")].join("\n")), /not a Flowplan database dump/);
+  assert.throws(() => backup.checkTocList([...own, line(30, "TABLE", "other", "users")].join("\n")), /not an IHSAAN Workspace database dump/);
 });

@@ -1,10 +1,15 @@
 // The web app manifest (app/manifest.ts) for one branding (#1127,
 // lib/branding.ts): name, short name, theme colour and icons of a domain
-// profile, the instance or Flowplan's own. Pure: tests/branding.test.ts.
+// profile, the instance or IHSAAN Workspace's own. Pure:
+// tests/branding.test.ts.
 import type { MetadataRoute } from "next";
 import type { Brand } from "./branding";
 
-export const DEFAULT_APP_NAME = "Flowplan";
+// The app's own name where no branding says otherwise: the tab title, the
+// installed app and the default sender of mails. A host profile's or the
+// instance's appName (#1127) always wins over these.
+export const DEFAULT_APP_NAME = "IHSAAN Workspace";
+export const DEFAULT_SHORT_NAME = "IHSAAN";
 type Translate = (de: string, en: string) => string;
 
 export function webManifest(t: Translate, brand: Pick<Brand, "appName" | "shortName" | "accent" | "icons"> | null): MetadataRoute.Manifest {
@@ -12,12 +17,12 @@ export function webManifest(t: Translate, brand: Pick<Brand, "appName" | "shortN
   const icon = [{ src: icons?.png192 ?? "/icons/icon-192.png", sizes: "192x192", type: "image/png" }];
   return {
     name: brand?.appName || DEFAULT_APP_NAME,
-    short_name: brand?.shortName || DEFAULT_APP_NAME,
+    short_name: brand?.shortName || DEFAULT_SHORT_NAME,
     description: t("Dein Arbeitsbereich für Notizen und Projekte", "Your workspace for notes and projects"),
     start_url: "/",
     display: "standalone",
-    background_color: "#fcfbf8",
-    theme_color: brand?.accent || "#3b3fd8",
+    background_color: "#f6f4f0",
+    theme_color: brand?.accent || "#0a3463",
     icons: icons
       ? [
           { src: icons.png192, sizes: "192x192", type: "image/png", purpose: "any" },
@@ -27,6 +32,7 @@ export function webManifest(t: Translate, brand: Pick<Brand, "appName" | "shortN
       : [
           { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
           { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
     id: "/",
     scope: "/",

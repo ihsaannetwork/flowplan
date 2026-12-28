@@ -7,7 +7,7 @@ export const MAX_TAGS = 12;
 export const MAX_TAG_LENGTH = 40;
 // Pairs of chip background and text colour, readable on every note colour.
 export const tagPalette: [string, string][] = [
-  ["#3b3fd8", "#ffffff"],
+  ["#0a3463", "#ffffff"],
   ["#2f9e44", "#ffffff"],
   ["#e8590c", "#ffffff"],
   ["#c2255c", "#ffffff"],

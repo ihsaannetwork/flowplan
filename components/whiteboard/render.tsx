@@ -478,7 +478,7 @@ function ShapeBody({
         return (
           <g transform={transform}>
             <rect width={item.w} height={item.h} rx={10} fill={colors.fill("#ffffff")} stroke={colors.line("#dee2e6")} filter="url(#wb-shadow)" />
-            <rect width={6} height={item.h} rx={3} fill={colors.fill(item.fill || "#3b3fd8")} />
+            <rect width={6} height={item.h} rx={3} fill={colors.fill(item.fill || "#0a3463")} />
             <foreignObject x={14} y={0} width={Math.max(1, item.w - 20)} height={item.h}>
               <div className="wb-card-body wb-pagecard">
                 <div className="wb-pagecard-head">
@@ -508,7 +508,7 @@ function ShapeBody({
             width={6}
             height={item.h}
             rx={3}
-            fill={colors.fill(item.fill || "#3b3fd8")}
+            fill={colors.fill(item.fill || "#0a3463")}
           />
           <foreignObject
             x={14}
@@ -772,8 +772,8 @@ export function WhiteboardDefs() {
         patternUnits="userSpaceOnUse"
         patternTransform="rotate(45)"
       >
-        <rect width="10" height="10" fill="#3b3fd8" />
-        <rect width="4" height="10" fill="#4a4ee6" />
+        <rect width="10" height="10" fill="#0a3463" />
+        <rect width="4" height="10" fill="#4c78b8" />
       </pattern>
     </defs>
   );

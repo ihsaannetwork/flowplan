@@ -4,6 +4,7 @@ import { LOCALE_TAG } from "@/lib/locale-tag";
 import { useState } from "react";
 import { serverMessage } from "@/lib/server-message";
 import { useT } from "./i18n";
+import { BrandWordmark } from "./brand-mark";
 import type { customerTicket } from "@/lib/service-desk";
 
 type Ticket = Awaited<ReturnType<typeof customerTicket>>;
@@ -21,7 +22,7 @@ export default function TicketClient({ token, initial }: { token: string; initia
   return (
     <main className="public-page ticket-page">
       <a href="/" className="public-brand">
-        flowplan
+        <BrandWordmark height={20} />
       </a>
       <p className="ticket-kicker">{ticket.title}</p>
       <h1>{ticket.subject || t("Deine Anfrage", "Your request")}</h1>

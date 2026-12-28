@@ -239,9 +239,9 @@ test("published: the still picture, never state, bindings or text; a placeholder
   await command(owner, { action: "page.publish", pageId: doc, enabled: true });
   const before = await published(doc);
   clean(before.html);
-  assert.match(before.html, /flowlet-snapshot is-empty.*Task list.*Nur in Flowplan/);
+  assert.match(before.html, /flowlet-snapshot is-empty.*Task list.*Nur in IHSAAN Workspace/);
   // In the reader's language.
-  assert.match((await published(doc, "en")).html, /Only in Flowplan/);
+  assert.match((await published(doc, "en")).html, /Only in IHSAAN Workspace/);
   await save(editor);
   const after = await published(doc);
   clean(after.html);
@@ -316,7 +316,7 @@ test("exports: Word, Markdown and its ZIP show the picture, escaped", async () =
   // Without one: the name, "only in Flowplan" and the member's own search text.
   await save(editor, { snapshot: null });
   const bare = String((await exportMarkdown(editor, { pageId: doc, format: "markdown", includeSubpages: false, queryResults: true })).bytes);
-  assert.match(bare, /Task list \(Nur in Flowplan\)/);
+  assert.match(bare, /Task list \(Nur in IHSAAN Workspace\)/);
   assert.match(bare, /TEXT-SECRET/);
   await save(editor);
 });

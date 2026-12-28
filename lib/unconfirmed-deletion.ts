@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Accounts whose e-mail address was never confirmed, marked for deletion
 // (#436): spam sign-ups and mistyped addresses go, real people keep their
 // account by confirming.
@@ -183,7 +184,7 @@ const dateText = (due: number, locale: Locale) =>
 async function warningMail(c: Pick<Candidate, "id" | "name" | "email">, due: number, now: number, reminder: boolean) {
   const locale = await userLocale(c.id);
   const t = translate(locale);
-  const instance = (await instanceSettings()).name || "Flowplan";
+  const instance = (await instanceSettings()).name || DEFAULT_APP_NAME;
   const date = dateText(due, locale);
   const url = await issueKeepLink(c.id, due, now);
   return await queueLinkMail({

@@ -11,7 +11,7 @@ import { ColorPicker } from "../../ink/color-picker";
 import { BACKGROUND_PRESETS, derivePalette, type BackgroundId } from "@/lib/workspace-theme";
 
 // A few accents to start from; any other colour through the picker.
-export const SWATCHES = ["#3b3fd8", "#2563eb", "#0e7490", "#0f766e", "#15803d", "#a16207", "#c2410c", "#be123c", "#be185d", "#7c3aed", "#475569"];
+export const SWATCHES = ["#0a3463", "#2563eb", "#0e7490", "#0f766e", "#15803d", "#a16207", "#c2410c", "#be123c", "#be185d", "#7c3aed", "#475569"];
 
 type Say = (de: string, en: string) => string;
 export function backgroundName(id: string, t: Say) {

@@ -2,33 +2,34 @@
   --desktop-titlebar-inset-right: 0px;
   /* The app's styles arrived (the check in lib/stale-copy.ts, #61). */
   --flowplan-styles: 1;
-  /* Paper and ink: warm neutrals, one confident ultramarine accent. */
-  --bg: #fcfbf8;
-  --surface: #f6f4ef;
-  --sidebar: #f3f1eb;
-  --hover: #ebe8e0;
-  --border: #e4e0d6;
-  --text: #1d1c22;
+  /* IHSAAN: off-white paper, deep navy ink, IHSAAN Blue as the one accent
+     and purple (signal) for rare brand moments (DESIGN.md "Farben"). */
+  --bg: #f6f4f0;
+  --surface: #eeece9;
+  --sidebar: #ece7f2;
+  --hover: #e2dde9;
+  --border: #dddbd9;
+  --text: #0a1a33;
   /* Captions and hints: at least 4.5:1 on the page and sidebar backgrounds. */
-  --muted: #6f6b78;
-  --secondary: #5e5a66;
-  --blue: #3b3fd8;
-  --blue-light: #ecebfc;
-  --accent-strong: #2c2fb5;
+  --muted: #58616f;
+  --secondary: #455162;
+  --blue: #0a3463;
+  --blue-light: #e1d7eb;
+  --accent-strong: #061629;
   --on-accent: #ffffff;
   /* Focus of fields and the selected table cells: from the accent too, so
      a workspace's own accent (#196, lib/workspace-theme.ts) changes them. */
-  --focus-border: #8ab4f4;
-  --focus-ring: #3b3fd81a;
+  --focus-border: #4c78b8;
+  --focus-ring: #0a34631a;
   /* Every disabled control, whatever it is (#1354, DESIGN.md "Zustände"). */
   --disabled-opacity: 0.45;
-  --cell-selection: #3b3fd81f;
+  --cell-selection: #0a34631f;
   /* A selected row, column or block of cells (#240): clearly marked. */
-  --cell-selection-strong: #3b3fd833;
+  --cell-selection-strong: #0a346333;
   /* The hovered primary button darkens the same hue (DESIGN.md), as a
      workspace's own accent does (lib/workspace-theme.ts). */
   --primary-hover: var(--accent-strong);
-  --signal: #f0663a;
+  --signal: #65408a;
   /* Destructive actions and errors (#678): --danger for text and lines
      (4.5:1 and more on --bg, --surface and --hover), --danger-solid for
      filled buttons with --on-danger on them (4.5:1 and more), --danger-soft
@@ -46,7 +47,9 @@
   /* "Almost full" (#739): the fill of a usage bar or ring at 80 % and
      more, between the accent and --danger's "full" – 3:1 and more as a
      bar on --surface and on its --hover track. Not for text. */
-  --warn: #bf6a17;
+  /* Darkened from #bf6a17: on the new --hover track it is 3.37:1 (IHSAAN
+     --hover), not 2.98:1. Still a fill, never text. */
+  --warn: #b36212;
   /* Warnings and notices as text on a tinted surface, and success behind a
      mark: opaque, so nothing shows through a floating note. */
   --warn-text: #6f5b22;
@@ -59,14 +62,14 @@
      the colour darker than Notion's #eb5757 for 4.5:1 on every background
      preset (tests/workspace-theme.test.ts). Highlight without a colour:
      the palette's yellow (lib/text-marks.ts). */
-  --code-inline-fg: #bd2931;
+  --code-inline-fg: #ae262d;
   --code-inline-bg: rgba(135, 131, 120, 0.15);
   --mark-bg: #ffec99;
   --mark-fg: var(--text);
   /* The current match of find on the page (components/find-in-page.tsx). */
   --find-current-bg: #f59e0b;
   --find-current-fg: #1c1917;
-  --shadow: 0 12px 40px #1d1a1414;
+  --shadow: 0 12px 40px #0a1a3314;
   /* The layers that have to stay in order (#683): dialogs, the image and
      PDF viewers, the presentation, and the toast above them all – it reports
      errors and offers undo whatever covers the workspace. */
@@ -95,24 +98,25 @@
   /* Captions under icons side by side: they stay small on phones too, or they
      would touch each other. */
   --caption-text: 11px;
-  --font-ui: "Instrument Sans", ui-sans-serif, system-ui, -apple-system,
+  --font-ui: "Poppins", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
     "Noto Sans SC", sans-serif;
-  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, "Songti SC",
-    "Noto Serif SC", serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans SC", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, "PingFang SC",
     monospace;
   /* Pages set in "Serif"; a workspace's heading face takes its place. */
   --font-page-serif: Georgia, serif;
-  /* The display face's weight: Flowplan's serif speaks at 400; a theme
+  /* The display face's weight: Poppins speaks at ExtraBold (800); a theme
      with a sans display face sets it bold (lib/ui-theme-css.ts). */
-  --font-display-weight: 400;
+  --font-display-weight: 800;
   /* Every other table row with "Zeilen abwechselnd hinterlegen": between
      the page and --surface (the hover), so a hovered row still shows. */
-  --row-stripe: #f9f8f3;
+  --row-stripe: #f2f0eb;
   /* Default avatars (components/ui.tsx Avatar): four pastels by name, the
      initials in --avatar-text. */
-  --avatar-tint-0: #e5edff;
+  --avatar-tint-0: #ece7f2;
   --avatar-tint-1: #f1e8fb;
   --avatar-tint-2: #e6f2ed;
   --avatar-tint-3: #fcebcf;
@@ -170,7 +174,7 @@
   --page-title-base: 38px;
   --page-title-narrow: 31px;
   --body-text-size: 14px;
-  --page-title-weight: 650;
+  --page-title-weight: 800;
   --page-title-tracking: -0.028em;
   /* The width of the list pages (My tasks, Inbox, Meetings, Trash, Tags …):
      one value, so switching between them keeps the column (#1354). */
@@ -180,7 +184,6 @@
      the dark theme's does (#1354). */
   --count-emphasis: color-mix(in srgb, var(--blue) 16%, var(--bg));
   font-family: var(--font-ui);
-  font-feature-settings: "ss01", "cv05";
   color-scheme: light;
   /* iOS enlarges text it thinks is too small for a wide block ("text
      autosizing") – in landscape and wherever a line runs wider than the
@@ -1825,8 +1828,8 @@ a.icon-button {
   display: flex;
   align-items: center;
   padding-left: 21px;
-  color: var(--paint-violet-55);
-  background: var(--paint-violet-95);
+  color: var(--blue);
+  background: var(--sidebar);
 }
 .illustration-1 {
   background: var(--paint-green-95);
@@ -1837,8 +1840,8 @@ a.icon-button {
   color: var(--paint-yellow-70-2);
 }
 .illustration-3 {
-  background: var(--paint-violet-95);
-  color: var(--paint-violet-65);
+  background: var(--blue-light);
+  color: var(--signal);
 }
 .recent-illustration > svg {
   z-index: 1;
@@ -9514,37 +9517,37 @@ input:is([type="date"], [type="datetime-local"], [type="time"])::-webkit-date-an
   margin-top: 20px;
 }
 [data-theme="dark"] {
-  --bg: #16151b;
-  --surface: #1d1c23;
-  --sidebar: #121117;
-  --hover: #29272f;
-  --border: #2e2c35;
-  --text: #ecebf1;
-  --muted: #8e8a98;
-  --secondary: #b3afbd;
-  --blue: #959bff;
-  --blue-light: #2a2a55;
+  --bg: #061629;
+  --surface: #0b2240;
+  --sidebar: #04101f;
+  --hover: #142c52;
+  --border: #1e2d42;
+  --text: #f4f1ea;
+  --muted: #a1a4a6;
+  --secondary: #b8babb;
+  --blue: #e1d7eb;
+  --blue-light: #2b2a55;
   --count-emphasis: var(--blue-light);
-  --row-stripe: #1a1920;
-  --accent-strong: #b9bcff;
+  --row-stripe: #081c33;
+  --accent-strong: #f4f1ea;
   /* Hovered primary buttons: the lighter lavender of --accent-strong,
      declared again so a dark element inside a light page resolves it here. */
   --primary-hover: var(--accent-strong);
-  --on-accent: #121117;
-  --signal: #ff8a5c;
-  --code-inline-fg: #e9695e;
+  --on-accent: #061629;
+  --signal: #b79bd6;
+  --code-inline-fg: #ec7b71;
   --code-inline-bg: rgba(255, 255, 255, 0.055);
   --mark-bg: rgba(230, 190, 20, 0.3);
   --mark-fg: var(--text);
   --find-current-bg: #e3a008;
-  --find-current-fg: #121117;
+  --find-current-fg: #061629;
   --shadow: 0 12px 50px #0007;
   /* The light theme's alphas hardly show on the dark page: the ring and
      the selection at those of a workspace's dark accent
      (lib/workspace-theme.ts derivePalette). */
-  --focus-ring: #959bff33;
-  --cell-selection: #959bff33;
-  --cell-selection-strong: #959bff52;
+  --focus-ring: #e1d7eb33;
+  --cell-selection: #e1d7eb33;
+  --cell-selection-strong: #e1d7eb52;
   --danger: #ff8f96;
   --danger-solid: #c62f33;
   --danger-solid-hover: #ad272b;
@@ -9557,7 +9560,7 @@ input:is([type="date"], [type="datetime-local"], [type="time"])::-webkit-date-an
   --warn-soft: #3a2c14;
   --warn-border: #5a4720;
   --ok-soft: #18352a;
-  --raised: #3a3842;
+  --raised: #1d3d68;
   --avatar-tint-0: #2c3350;
   --avatar-tint-1: #362c48;
   --avatar-tint-2: #263a33;
@@ -9576,8 +9579,8 @@ input:is([type="date"], [type="datetime-local"], [type="time"])::-webkit-date-an
   color-scheme: dark;
 }
 [data-theme="dark"] .recent-illustration {
-  background: var(--paint-blue-25);
-  color: var(--paint-blue-70-2);
+  background: var(--surface);
+  color: var(--blue);
 }
 [data-theme="dark"] .illustration-1 {
   background: var(--paint-grey-25-3);
@@ -9588,8 +9591,8 @@ input:is([type="date"], [type="datetime-local"], [type="time"])::-webkit-date-an
   color: var(--paint-orange-75);
 }
 [data-theme="dark"] .illustration-3 {
-  background: var(--paint-violet-25);
-  color: var(--paint-violet-70);
+  background: var(--blue-light);
+  color: var(--signal);
 }
 [data-theme="dark"] .mini-document,
 [data-theme="dark"] .mini-board i {
@@ -20075,7 +20078,7 @@ html[data-view-fade="page"] .split-primary > .main-scroll {
 
 /* ---------- Charts (components/charts.tsx, components/sparkline.tsx) ----------
    Categorical colours in fixed order, validated for colour-blind separation
-   against both page backgrounds (light: #fcfbf8, dark: #16151b). Axis text
+   against both page backgrounds (light: #f6f4f0, dark: #061629). Axis text
    and grid lines have their own tokens so they stay readable in dark mode.
    --chart-accent (#590) colours charts of one colour – sparklines, charts
    of a single series, usage rings and meters: a workspace's accent (--accent,
@@ -20084,24 +20087,24 @@ html[data-view-fade="page"] .split-primary > .main-scroll {
    else --chart-1. Charts of several series keep the palette. */
 :root {
   --chart-accent: var(--accent, var(--chart-1));
-  --chart-1: #3b3fd8;
+  --chart-1: #0a3463;
   --chart-2: #eb6834;
   --chart-3: #1baf7a;
   --chart-4: #eda100;
   --chart-5: #e87ba4;
   --chart-other: #a29fab;
-  --chart-grid: #ebe8e0;
-  --chart-text: #6f6b78;
+  --chart-grid: #e2dde9;
+  --chart-text: #58616f;
   --chart-wash: 0.12;
 }
 [data-theme="dark"] {
-  --chart-1: #7a80f5;
+  --chart-1: #4c78b8;
   --chart-2: #d95926;
   --chart-3: #199e70;
   --chart-4: #c98500;
   --chart-5: #d55181;
   --chart-other: #6d6a77;
-  --chart-grid: #2e2c35;
+  --chart-grid: #1e2d42;
   --chart-text: #aeaab8;
   --chart-wash: 0.2;
 }
@@ -21305,22 +21308,30 @@ pre,
 .brand-mark {
   display: block;
   flex-shrink: 0;
-  border-radius: 28%;
-  box-shadow: 0 1px 2px var(--shade-14), 0 4px 12px -4px var(--logo-glow, #4146e659);
 }
 /* A workspace's accent (#277, lib/workspace-theme.ts logoColors); CSS wins
-   over the SVG's presentation attributes, the fallbacks equal them. */
+   over the SVG's presentation attributes, the fallbacks equal them: the
+   blue badge with a white mountain by day, the white badge with a blue
+   mountain by night (the approved variants, docs/IHSAAN-DESIGN.md §4).
+   An accent sets --logo-* itself, so it recolours the badge in both
+   themes and only the fallbacks differ. */
 .brand-mark .brand-mark-from {
-  stop-color: var(--logo-from, #4146e6);
+  stop-color: var(--logo-from, var(--blue));
 }
 .brand-mark .brand-mark-to {
-  stop-color: var(--logo-to, #6a3fe0);
+  stop-color: var(--logo-to, var(--blue));
 }
 .brand-mark path.brand-mark-ink {
-  fill: var(--logo-ink, #fff);
+  fill: var(--logo-ink, var(--white));
 }
-.brand-mark g.brand-mark-ink {
-  stroke: var(--logo-ink, #fff);
+[data-theme="dark"] .brand-mark .brand-mark-from {
+  stop-color: var(--logo-from, var(--white));
+}
+[data-theme="dark"] .brand-mark .brand-mark-to {
+  stop-color: var(--logo-to, var(--white));
+}
+[data-theme="dark"] .brand-mark path.brand-mark-ink {
+  fill: var(--logo-ink, #0a3463);
 }
 .brand,
 .login-brand {
@@ -21370,9 +21381,7 @@ pre,
   color: var(--signal);
 }
 .login {
-  background:
-    radial-gradient(60rem 30rem at 85% -10%, var(--blue-light), transparent 70%),
-    var(--surface);
+  background: var(--surface);
 }
 @container main (max-width: 700px) {
   .home-greeting h1 {
@@ -21824,9 +21833,7 @@ th[data-field-drop] {
   text-align: left;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(28rem 10rem at 100% 0%, var(--blue-light), transparent 70%),
-    var(--bg);
+  background: var(--bg);
   transition:
     border-color var(--motion-base) var(--ease-out),
     box-shadow var(--motion-base) var(--ease-out);
@@ -24587,7 +24594,7 @@ button.task-assignee {
 }
 /* Covered whiteboard cards */
 .wb-cover-card {
-  stroke: #2c2fb5;
+  stroke: #061629;
   stroke-width: 1;
 }
 .wb-cover-label {
@@ -25966,13 +25973,13 @@ h3 .block-reactions {
     --secondary: #333333;
     --muted: #666666;
     --border: #d8d8d8;
-    --blue: #1f3fbf;
-    --blue-light: #eef0fb;
+    --blue: #0a3463;
+    --blue-light: #ece7f2;
     --count-emphasis: color-mix(in srgb, var(--blue) 16%, var(--bg));
     --row-stripe: #f7f7f5;
     /* Inline code and highlights as on the light page (also when printed
        from the dark theme). */
-    --code-inline-fg: #bd2931;
+    --code-inline-fg: #ae262d;
     --code-inline-bg: rgba(135, 131, 120, 0.15);
     --mark-bg: #ffec99;
     --mark-fg: var(--text);
@@ -37862,7 +37869,7 @@ td.ai-filled {
 }
 /* The head shrinks with the sidebar (#1196): dragged narrow, or with the
    desktop app's traffic lights on its left (88 px, app/desktop-chrome.css),
-   first the instance's name goes, then the word "flowplan" gets smaller,
+   first the instance's name goes, then the wordmark gets smaller,
    then it goes too; the mark (or the own logo) and the hide button always
    show in full, clear of the resize handle. The steps are the room the
    parts take (mark 28, word 80 or 69, "Hosted" 33, gaps, button 30): with
@@ -37878,7 +37885,13 @@ td.ai-filled {
   min-width: 0;
 }
 .sidebar-top .brand > .brand-mark {
+  display: none;
   flex-shrink: 0;
+}
+.sidebar-top .brand-workspace {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted);
 }
 .sidebar-top .brand > :is(span, .instance-name) {
   min-width: 0;
@@ -37894,8 +37907,9 @@ td.ai-filled {
   min-width: 0;
   object-position: left center;
 }
-@container sidebar-top (width < 197px) {
-  .sidebar-top .instance-name {
+@container sidebar-top (width < 207px) {
+  .sidebar-top .instance-name,
+  .sidebar-top .brand-workspace {
     display: none;
   }
 }
@@ -37906,9 +37920,20 @@ td.ai-filled {
   .sidebar-top .brand > span:first-of-type {
     font-size: var(--text-lg);
   }
+  /* The wordmark is artwork (components/brand-mark.tsx): it shrinks by
+     height instead of font size, about the old text step's width. */
+  .sidebar-top .brand > .brand-wordmark img {
+    height: 15px !important;
+  }
 }
 @container sidebar-top (width < 141px) {
-  .sidebar-top .brand > span:first-of-type {
+  /* Too narrow for the wordmark: the mark alone (it is part of the
+     wordmark, so nothing is lost but width). */
+  .sidebar-top .brand > .brand-mark {
+    display: block;
+  }
+  .sidebar-top .brand > .brand-wordmark,
+  .sidebar-top .brand > .brand-workspace {
     display: none;
   }
 }
@@ -48445,18 +48470,17 @@ html.native-app body {
    of the thumb. From 960 px a panel in Flowplan's colours takes the left
    45 % with the logo and one line; the column sits centred on the right. */
 :root {
-  --auth-panel: linear-gradient(160deg, #3b3fd8, #6b4fe0 60%, #8f6cf0);
+  --auth-panel: linear-gradient(160deg, #0a3463, #061629);
 }
 [data-theme="dark"] {
-  --auth-panel: linear-gradient(160deg, #24267a, #3a2c8c 60%, #5b42b0);
+  --auth-panel: linear-gradient(160deg, #0b2240, #04101f);
 }
 .login.auth-split {
   /* .login's glow, from the window's height: the strip below repeats it. */
-  --auth-glow-x: 85%;
   flex-direction: row;
   align-items: stretch;
   padding: 0;
-  background: radial-gradient(60rem 30rem at var(--auth-glow-x) -10dvh, var(--blue-light), transparent 70%), var(--surface);
+  background: var(--surface);
 }
 .auth-panel {
   display: none;
@@ -48483,7 +48507,7 @@ html.native-app body {
   align-self: stretch;
   height: var(--safe-top, 0px);
   margin: calc(-1 * var(--auth-pad-top)) calc(-1 * var(--auth-pad-x)) calc(var(--auth-pad-top) - var(--safe-top, 0px));
-  background: radial-gradient(60rem 30rem at var(--auth-glow-x) -10dvh, var(--blue-light), transparent 70%), var(--surface);
+  background: var(--surface);
   pointer-events: none;
 }
 .login-column {
@@ -48497,10 +48521,9 @@ html.native-app body {
   margin-top: clamp(16px, 9vh, 96px);
   text-align: center;
 }
-.login-head-mark .brand-mark {
-  margin: 0 auto 22px;
-  border-radius: 24%;
-}
+  .login-head-mark .brand-mark {
+    margin: 0 auto 22px;
+  }
 .login-head h1 {
   margin: 0;
   font-family: var(--font-display);
@@ -48764,8 +48787,12 @@ html.native-app body {
     font-weight: 620;
     letter-spacing: -0.035em;
   }
-  .auth-panel-brand .brand-mark {
-    box-shadow: 0 0 0 2px var(--light-25);
+  .auth-panel-workspace {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.8;
   }
   .auth-panel-instance {
     font-weight: 500;
@@ -48786,7 +48813,6 @@ html.native-app body {
   }
   /* The same glow, seen from the column beside the panel (45 %). */
   .auth-side::before {
-    --auth-glow-x: 72.73%;
   }
   /* The panel carries the logo and the instance's name. */
   .auth-split .login-brand,

@@ -1,6 +1,6 @@
 // The app is a private workspace: search engines and AI crawlers only see
 // the doors (sign-in, sign-up) and the public template gallery. What
-// Flowplan is lives on the website and in the documentation.
+// IHSAAN Workspace is lives on the website and in the documentation.
 import { catalogFor } from "./template-catalogs";
 import { publicTemplates } from "./public-templates";
 
@@ -18,13 +18,13 @@ export async function publicPaths() {
 
 export function llmsText() {
   return [
-    "# Flowplan (app)",
+    "# IHSAAN Workspace (app)",
     "",
-    "> This is a Flowplan instance: the open-source workspace (AGPL-3.0) for documents, databases, whiteboards and a daily journal. Workspaces are private and need an account; only sign-in, sign-up and the template gallery are public.",
+    "> This is an IHSAAN Workspace instance: the open-source workspace (AGPL-3.0) for documents, databases, whiteboards and a daily journal. Workspaces are private and need an account; only sign-in, sign-up and the template gallery are public.",
     "",
     "## Links",
     "",
-    `- [What Flowplan is](${WEBSITE_URL}/llms.txt)`,
+    `- [What IHSAAN Workspace is](${WEBSITE_URL}/llms.txt)`,
     `- [Documentation](${DOCS_URL}/llms.txt)`,
     `- [Template gallery](${siteUrl()}/templates)`,
     `- [Source code](${GITHUB_URL})`,

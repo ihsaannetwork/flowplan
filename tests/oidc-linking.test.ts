@@ -189,7 +189,7 @@ test("interstitial: a proof for another account is refused; a separate account o
   assert.equal(await ids.identityOwner(ISSUER, "dana-sub"), null);
   process.env.OIDC_NEW_ACCOUNTS = "false";
   assert.equal((await link.pendingLinkInfo(token))?.separate, false);
-  await assert.rejects(async () => await link.separateFromPending(await link.requirePending(token, "de"), "de"), /kein Flowplan-Konto/);
+  await assert.rejects(async () => await link.separateFromPending(await link.requirePending(token, "de"), "de"), /kein IHSAAN Workspace-Konto/);
   delete process.env.OIDC_NEW_ACCOUNTS;
   const separate = await link.separateFromPending(await link.requirePending(token, "de"), "de");
   assert.notEqual(separate.userId, dana.id);

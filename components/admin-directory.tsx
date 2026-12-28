@@ -319,7 +319,7 @@ function AdminProxyAuth({ status }: { status: ProxyAuthStatus }) {
             description={
               status.wideProxies.length
                 ? t(
-                    `Nicht nur dieser Rechner: Wer Flowplans Port von ${status.wideProxies.join(", ")} aus erreicht, kann sich als beliebige Person ausgeben. Stelle sicher, dass der Port nur über den Proxy erreichbar ist.`,
+                    `Nicht nur dieser Rechner: Wer den Port von ${status.wideProxies.join(", ")} aus erreicht, kann sich als beliebige Person ausgeben. Stelle sicher, dass der Port nur über den Proxy erreichbar ist.`,
                     `Not only this machine: anyone who reaches Flowplan's port from ${status.wideProxies.join(", ")} can pose as anyone. Make sure the port is reachable only through the proxy.`,
                   )
                 : t("Nur Verbindungen von diesem Rechner (AUTH_PROXY_TRUSTED_PROXIES).", "Only connections from this machine (AUTH_PROXY_TRUSTED_PROXIES).")

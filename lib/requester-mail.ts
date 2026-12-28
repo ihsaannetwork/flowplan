@@ -1,3 +1,4 @@
+import { DEFAULT_APP_NAME } from "./web-manifest";
 // Replies to requesters by e-mail (#1093, part of the ticket building blocks
 // of #1064). A record that came in by e-mail (lib/inbound-mail.ts) keeps the
 // sender's address in an e-mail property (the address's "requester
@@ -398,9 +399,9 @@ export async function queueReply(user: Identity, ctx: ReplyContext, commentId: s
   }
   const note = left.length ? `\n\n(${ct("Nicht angehängt (zu groß)", "Not attached (too large)")}: ${left.join(", ")})` : "";
   const text = `${body.trim()}${note}\n`;
-  const instance = (await instanceSettings()).name || "Flowplan";
+  const instance = (await instanceSettings()).name || DEFAULT_APP_NAME;
   const workspace = (await one<{ name: string }>("SELECT name FROM workspaces WHERE id=?", ctx.page.workspace_id))?.name || instance;
-  const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1d1c22">${content ? commentMailHtml(content) : body.split(/\n{2,}/).map((p) => `<p>${mailEscape(p).replace(/\n/g, "<br>")}</p>`).join("")}${note ? `<p><em>${mailEscape(note.trim())}</em></p>` : ""}</body></html>`;
+  const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0a1a33">${content ? commentMailHtml(content) : body.split(/\n{2,}/).map((p) => `<p>${mailEscape(p).replace(/\n/g, "<br>")}</p>`).join("")}${note ? `<p><em>${mailEscape(note.trim())}</em></p>` : ""}</body></html>`;
   const replyTo = replyAddress(thread.token!, ticket);
   for (const to of ctx.requesters)
     await queueMail(to, subject, text, html, {

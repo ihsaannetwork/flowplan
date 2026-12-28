@@ -227,7 +227,7 @@ test("Google: records go out, events come in, changes and deletions both ways", 
   assert.equal(pushed.start.dateTime, `${day}T08:00:00Z`);
   assert.equal(pushed.start.timeZone, "Europe/Berlin");
   assert.equal(pushed.extendedProperties.private.flowplanRow, planning);
-  assert.ok(pushed.description.endsWith(`— Flowplan: https://flowplan.test/#page=${pageId}&row=${planning}`));
+  assert.ok(pushed.description.endsWith(`\u2014 IHSAAN Workspace: https://flowplan.test/#page=${pageId}&row=${planning}`));
 
   // Our own changes coming back change nothing; a second run is quiet.
   result = await sync.syncCalendarMapping(mapping);

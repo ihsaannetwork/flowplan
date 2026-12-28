@@ -126,8 +126,37 @@ export const englishText = (en: string) => {
   return at < 0 ? en : en.slice(0, at);
 };
 
+// The name the app shows itself by ("IHSAAN Workspace", short name
+// "IHSAAN"): every text that reaches the screen through translate() or
+// translateLabel() has the old product name replaced by it here, in every
+// language, so the catalogues keep their keys. The phrases that name
+// separately shipped upstream software, the phone and desktop apps, the
+// marketplace, the upstream project, stay as they are: calling those
+// "IHSAAN Workspace" would be false. Headers (X-Flowplan-…), identifiers
+// (FlowplanApp) and addresses (flowplan.org) never match: the name must
+// stand alone or with a following compound, not next to a hyphen or a
+// letter on its left.
+const BRAND_NAME = "IHSAAN Workspace";
+const PROTECTED_BRAND = /Flowplan(?:[-\s](?:apps?|App|Apps|desktop|Desktop(?:-App)?|Marketplace|Projekt|project))(?![A-Za-z])/g;
+
+export function brandText(text: string): string {
+  if (!text.includes("Flowplan")) return text;
+  const kept: string[] = [];
+  const out = text
+    .replace(PROTECTED_BRAND, (m) => {
+      kept.push(m);
+      return `\u0000${kept.length - 1}\u0000`;
+    })
+    // The German genitive ("Flowplans Regeln") drops its ending here; the
+    // sentences that need it read properly in their source instead.
+    .replace(/(^|[^\w-])Flowplans(?![\w-])/g, `$1${BRAND_NAME}`)
+    .replace(/(^|[^\w-])Flowplan-([A-ZÄÖÜ][^\s.,;:!?)\]}"'”]*)/g, `$1${BRAND_NAME}-$2`)
+    .replace(/(^|[^\w-])Flowplan('s|’s)?(?=$|[^\w-])/g, (_m, pre: string, poss?: string) => `${pre}${BRAND_NAME}${poss || ""}`);
+  return out.replace(/\u0000(\d+)\u0000/g, (_m, n: string) => kept[Number(n)]);
+}
+
 export const translate = (locale: Locale) => {
   // Texts missing from the American catalogue are the same in both.
   const lang = locale === "en-US" ? locale : textLocale(locale);
-  return (de: string, en: string) => (lang === "de" ? de : englishText(lang === "en" ? en : translateCatalog(lang, en, de)));
+  return (de: string, en: string) => brandText(lang === "de" ? de : englishText(lang === "en" ? en : translateCatalog(lang, en, de)));
 };

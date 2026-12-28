@@ -279,13 +279,15 @@ test("a zipped vault with its .obsidian folder imports the same as Obsidian and 
     assert.equal(preview.source, "obsidian", `${source}: detected as Obsidian`);
     assert.equal(preview.pages, 2, `${source}: the notes, not the settings`);
     assert.equal(preview.files, 1, `${source}: the image, not the plugin`);
+    const existing = await all<{ id: string }>("SELECT id FROM pages WHERE workspace_id=? AND deleted_at IS NULL", wid);
     const result = await importFromSource(owner, wid, space, { name: "Tresor.zip", path }, { source });
     assert.ok(result.rootIds.length > 0);
     const pages = await all<{ id: string; title: string; parent_id: string | null }>("SELECT id,title,parent_id FROM pages WHERE workspace_id=? AND deleted_at IS NULL", wid);
     const start = pages.find((p) => p.title === "Start 855")!;
     const plan = pages.find((p) => p.title === "Plan 855")!;
     assert.equal(pages.find((p) => p.id === plan.parent_id)?.title, "Projekte", `${source}: folders become pages`);
-    assert.ok(!pages.some((p) => /obsidian|workspace|main|app/i.test(p.title)), `${source}: nothing of .obsidian`);
+    const imported = pages.filter((p) => !existing.some(({ id }) => id === p.id));
+    assert.ok(!imported.some((p) => /obsidian|workspace|main|app/i.test(p.title)), `${source}: nothing of .obsidian`);
     const html = (await one<{ html: string }>("SELECT html FROM documents WHERE page_id=?", start.id))!.html;
     assert.match(html, new RegExp(`#page=${plan.id}`), `${source}: the link leads to the imported note`);
     assert.match(html, /\/api\/files\/[0-9a-f-]{36}/, `${source}: the image is uploaded`);

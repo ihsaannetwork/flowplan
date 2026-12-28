@@ -3,10 +3,11 @@ import { CollectFrame } from "@/components/collect-frame";
 import { PublicLegalFooter } from "@/components/legal-footer-server";
 import { ThemeOnMount } from "@/components/theme-on-mount";
 import { serverT } from "@/lib/i18n-server";
+import { DEFAULT_APP_NAME } from "@/lib/web-manifest";
 
 // Every address under /collect that takes no files (#1661): one text for
 // all, so nobody learns which of them exist, or why one is closed.
-export const metadata: Metadata = { title: "Flowplan", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: DEFAULT_APP_NAME, robots: { index: false, follow: false } };
 
 export default async function NotFound() {
   const t = await serverT();

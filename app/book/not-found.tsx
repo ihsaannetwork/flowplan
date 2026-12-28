@@ -3,11 +3,12 @@ import { BookingFrame } from "@/components/appointments/booking-frame";
 import { PublicLegalFooter } from "@/components/legal-footer-server";
 import { ThemeOnMount } from "@/components/theme-on-mount";
 import { serverT } from "@/lib/i18n-server";
+import { DEFAULT_APP_NAME } from "@/lib/web-manifest";
 
 // Every address under /book where nothing can be booked (#1655, #1667): a
 // page that never was, one switched off, a one-time link that is used,
 // held, over or withdrawn. One text for all, so none can be told apart.
-export const metadata: Metadata = { title: "Flowplan", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: DEFAULT_APP_NAME, robots: { index: false, follow: false } };
 
 export default async function NotFound() {
   const t = await serverT();

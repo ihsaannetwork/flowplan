@@ -337,7 +337,7 @@ export const disk: Rule = (x, t) => {
   if (x.disk.versions >= 50_000) extras.push(say([n(x.disk.versions), " alte Versionen"], [n(x.disk.versions), " old versions"]));
   if (x.disk.trashedPages >= 1000) extras.push(say([n(x.disk.trashedPages), " Seiten im Papierkorb"], [n(x.disk.trashedPages), " pages in the trash"]));
   const head = soon
-    ? say(["Wachsen Flowplans Daten weiter um ", size(growthPerDay!), " pro Tag, ist der Speicherplatz in etwa ", n(Math.max(0, Math.floor(daysLeft!))), " Tagen voll (", pct(used), " belegt)"], ["If Flowplan's data keeps growing by ", size(growthPerDay!), " a day, the disk is full in about ", n(Math.max(0, Math.floor(daysLeft!))), " days (", pct(used), " used)"])
+    ? say(["Wachsen die Daten von IHSAAN Workspace weiter um ", size(growthPerDay!), " pro Tag, ist der Speicherplatz in etwa ", n(Math.max(0, Math.floor(daysLeft!))), " Tagen voll (", pct(used), " belegt)"], ["If Flowplan's data keeps growing by ", size(growthPerDay!), " a day, the disk is full in about ", n(Math.max(0, Math.floor(daysLeft!))), " days (", pct(used), " used)"])
     : say(["Der Speicherplatz ist zu ", pct(used), " belegt (", size(free), " frei)"], ["The disk is ", pct(used), " used (", size(free), " free)"]);
   return make(
     "disk",

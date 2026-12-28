@@ -75,7 +75,7 @@ export default function SheetEditor(props: OfficeEditorProps) {
     const stops: (() => void)[] = [];
     void (async () => {
       try {
-        const [book] = await Promise.all([loadEngine().then(() => ("state" in start ? unpackState(start.state) : openFile(new Uint8Array(start.file)))), document.fonts?.load('14px "Instrument Sans"').catch(() => null)]);
+        const [book] = await Promise.all([loadEngine().then(() => ("state" in start ? unpackState(start.state) : openFile(new Uint8Array(start.file)))), document.fonts?.load('14px "Poppins"').catch(() => null)]);
         if (!current) return;
         const { kept, unseen, losses } = book;
         const trouble = (error: unknown) => {

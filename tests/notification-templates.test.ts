@@ -247,7 +247,7 @@ test("chat webhooks render at delivery; record done, comments and the test messa
   assert.deepEqual(result, { ok: true, status: 200, error: null });
   const test = JSON.parse(received.at(-1)!.body);
   assert.equal(test.embeds[0].title, "Testnachricht");
-  assert.match(test.embeds[0].description, /^Flowplan ist verbunden: \[Team\]\(https:\/\/flowplan\.example\.test\)$/);
+  assert.match(test.embeds[0].description, /^IHSAAN Workspace ist verbunden: \[Team\]\(https:\/\/flowplan\.example\.test\)$/);
 });
 
 test("JSON webhooks keep the signed envelope; Matrix uses the client API with a sealed token", async () => {
