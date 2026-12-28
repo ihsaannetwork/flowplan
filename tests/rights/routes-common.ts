@@ -25,6 +25,8 @@ process.env.APP_URL ??= "https://flowplan.example.test";
 // Everything on this thread: only it sees what an open transaction wrote.
 process.env.FLOWPLAN_WORKERS = "0";
 process.env.FLOWPLAN_UPDATE_CHECK = "off";
+// GET /api/changes answers only where change checks are on (#3).
+process.env.FLOWPLAN_CHANGE_CHECK = "1";
 const ORIGIN = new URL(process.env.APP_URL).origin;
 const { adminGroup, cookieName, createSession, HttpError } = await import("../../lib/auth");
 const { readExportZip } = await import("../helpers/read-export-zip");

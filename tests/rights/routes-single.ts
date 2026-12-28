@@ -21,6 +21,8 @@ export const singleRoutes: Routes = {
   "GET space-cards": { as: MEMBERS, query: "space=[space]", noHidden: "the members of the workspace get no values of a space they do not see; its own case follows", noMixed: "one id" },
   "GET spaces/[space]/library": { as: MEMBERS, shows: "Shown document", noMixed: "one id" },
   "GET spaces/[space]/git-export": mine({ ownerSeesNothingPrivate: "switched off on this instance; says so" }),
+  // Only a stamp of versions: members of the workspace, guests among them.
+  "GET changes": { as: MEMBERS, query: "workspace=[workspace]", noMixed: "one id" },
   "GET offline/assets": mine({ ownerSeesNothingPrivate: "the files of the app" }),
   "GET pages/[deck]/study": [read(undefined, { shows: "Shown front" }), read("offline=1", { name: "offline", shows: "Shown front" })],
   "GET pages/[deck]/study/export": [read("format=csv", { shows: "Shown front" }), read("format=apkg", { name: "for Anki" })],
