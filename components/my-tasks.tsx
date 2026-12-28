@@ -228,6 +228,7 @@ import { dueLabel, dueState, localToday } from "@/lib/task-due";
 import { dueCells } from "@/lib/due-move";
 import { dueGroupName, groupByDue } from "@/lib/due-groups";
 import { DUE_RANGES, type DueRange } from "@/lib/due-range";
+import { viewCache } from "@/lib/view-cache";
 import { docTaskShown, MY_TASKS_DEFAULTS, myRecordsUrl, myTasksUrl, recordsFilter, wantsRecords, type MyTasksFilters, type TaskPerson, type TaskSource } from "@/lib/my-tasks-filter";
 import { isClosedStatus, statusName, type TaskStatus } from "@/lib/task-status";
 import { TaskStatusIcon } from "./task-status-menu";
@@ -562,6 +563,7 @@ export function MyTasks({
     setTasks(null);
     setRecords(null);
     setOthers([]);
+    tasksShown.current = recordsShown.current = "";
     // The database, search and saved view belong to one workspace.
     setDatabase("");
     setQuery("");
@@ -714,21 +716,36 @@ export function MyTasks({
   everywhereNow.current = everywhere;
   const tasksAsked = useRef(false);
   const recordsAsked = useRef(false);
+  // The request whose answer is on screen: a kept answer is only shown for
+  // another one, never over what a reload of the same one is replacing.
+  const tasksShown = useRef("");
+  const recordsShown = useRef("");
   const loadTasks = useCallback(async () => {
     if (!ready) return;
     try {
       // The first list may have been asked for ahead (the sidebar's tab
       // hovered, lib/tab-prefetch.ts); every later one asks the server.
       const url = myTasksUrl(workspaceId, done);
-      const ask = () => api<{ tasks: Task[]; others?: Others; personal?: Personal; unassigned?: boolean }>(url);
+      type Answer = { tasks: Task[]; others?: Others; personal?: Personal; unassigned?: boolean };
+      const ask = () => api<Answer>(url);
+      const show = (answer: Answer) => {
+        tasksShown.current = url;
+        setTasks(answer.tasks);
+        setOthers(answer.others || []);
+        if (answer.personal) setPersonal(answer.personal);
+        setUnassigned(answer.unassigned === true);
+      };
+      const kept = tasksShown.current === url ? undefined : viewCache.get<Answer>(url);
+      if (kept) show(kept);
       const first = !tasksAsked.current;
       tasksAsked.current = true;
-      const result = await (first ? prefetchedOr(url, ask) : ask());
+      const result = await (first ? prefetchedOr(url, ask) : ask()).catch((error) => {
+        viewCache.drop(url);
+        throw error;
+      });
+      viewCache.keep(url, result);
       if (everywhereNow.current) return;
-      setTasks(result.tasks);
-      setOthers(result.others || []);
-      if (result.personal) setPersonal(result.personal);
-      setUnassigned(result.unassigned === true);
+      show(result);
       const now = [...result.tasks, ...(result.others || []).flatMap((w) => w.tasks)].filter((task) => task.fresh).map(taskKey);
       if (now.length) setFresh((current) => new Set([...current, ...now]));
       // Opened: what was new counts as seen from now on (once per opening) –
@@ -759,10 +776,22 @@ export function MyTasks({
     try {
       const url = myRecordsUrl(workspaceId, { person, range, done }, today(), { databases: database ? [database] : [], query, zone: deviceZone() });
       const ask = () => api<RecordsResult>(url);
+      const kept = recordsShown.current === url ? undefined : viewCache.get<RecordsResult>(url);
+      if (kept) {
+        recordsShown.current = url;
+        setRecords(kept);
+      }
       const first = !recordsAsked.current;
       recordsAsked.current = true;
-      const result = await (first ? prefetchedOr(url, ask) : ask());
-      if (turn === recordsTurn.current && !everywhereNow.current) setRecords(result);
+      const result = await (first ? prefetchedOr(url, ask) : ask()).catch((error) => {
+        viewCache.drop(url);
+        throw error;
+      });
+      viewCache.keep(url, result);
+      if (turn === recordsTurn.current && !everywhereNow.current) {
+        recordsShown.current = url;
+        setRecords(result);
+      }
     } catch (e) {
       if (turn === recordsTurn.current) onError((e as Error).message);
     }
@@ -782,18 +811,28 @@ export function MyTasks({
     try {
       // Without the database and the search (they belong to one workspace).
       const { databases: _databases, query: _query, ...filter } = recordsFilter({ person, range, done }, today(), { zone: deviceZone() });
-      const result = await api<AllResult>(
+      const url =
         `/api/tasks/all?workspace=${workspaceId}${done ? "&done=1" : ""}&records=${wantRecords ? 1 : 0}` +
-          `&workspaces=${chosenKey}&filter=${encodeURIComponent(JSON.stringify(filter))}`,
-      );
+        `&workspaces=${chosenKey}&filter=${encodeURIComponent(JSON.stringify(filter))}`;
+      const show = (answer: AllResult) => {
+        tasksShown.current = recordsShown.current = url;
+        setTasks(answer.tasks);
+        setOthers([]);
+        setRecords({ records: answer.records, databases: [], limited: answer.limited, views: [], properties: answer.properties, statuses: answer.statuses });
+        setAllWorkspaces(answer.workspaces);
+        setAllLimits({ tasks: !!answer.tasksLimited, workspaces: !!answer.workspacesLimited });
+        if (answer.personal) setPersonal(answer.personal);
+        setUnassigned(answer.unassigned === true);
+      };
+      const kept = tasksShown.current === url ? undefined : viewCache.get<AllResult>(url);
+      if (kept) show(kept);
+      const result = await api<AllResult>(url).catch((error) => {
+        viewCache.drop(url);
+        throw error;
+      });
+      viewCache.keep(url, result);
       if (turn !== allTurn.current || !everywhereNow.current) return;
-      setTasks(result.tasks);
-      setOthers([]);
-      setRecords({ records: result.records, databases: [], limited: result.limited, views: [], properties: result.properties, statuses: result.statuses });
-      setAllWorkspaces(result.workspaces);
-      setAllLimits({ tasks: !!result.tasksLimited, workspaces: !!result.workspacesLimited });
-      if (result.personal) setPersonal(result.personal);
-      setUnassigned(result.unassigned === true);
+      show(result);
       const now = result.tasks.filter((task) => task.fresh).map(taskKey);
       if (now.length) setFresh((current) => new Set([...current, ...now]));
       if (!seen.current) {

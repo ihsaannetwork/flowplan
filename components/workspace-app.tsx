@@ -176,6 +176,7 @@ import { PageBreadcrumb } from "./page-breadcrumb";
 import { ancestorIds, journalFoldKey, journalFolds, spaceFoldChanges } from "@/lib/sidebar-folds";
 import { branchPath, branchUp, leavesBranch, readBranch, writeBranch } from "@/lib/sidebar-branch";
 import type { UndoPlan } from "@/lib/undo";
+import { viewCache } from "@/lib/view-cache";
 import { appCache, bootKey, clearAppCache, DOCUMENT_PERSIST_BYTES, pageCachePolicy, pageKey } from "@/lib/swr-cache";
 import { announceLock } from "@/lib/unlock-signal";
 import { useUnlockWatch } from "./use-unlock-watch";
@@ -3664,6 +3665,11 @@ export default function WorkspaceApp({
   // Encrypted titles are decrypted here, in the browser, once unlocked.
   // Above describeStep: the settings' back arrow calls it while rendering.
   const titledPages = useDecryptedTitles(boot.pages, boot.spaces);
+  // Before any list screen below renders: kept lists go with lost access.
+  useMemo(
+    () => viewCache.access(`${boot.workspace.id}|${boot.workspace.role}|${!!boot.workspace.guest}`, [...boot.spaces.map((s) => s.id), ...boot.pages.filter((p) => !p.deleted_at).map((p) => p.id)]),
+    [boot.workspace, boot.spaces, boot.pages],
+  );
   // How a place of the back and forward lists reads (components/history-
   // buttons.tsx): pages with their icon and current title, records with
   // their title (remembered while they were open) and their database,

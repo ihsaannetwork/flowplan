@@ -14,6 +14,7 @@ import { CalendarDots } from "@phosphor-icons/react";
 import { useT } from "./i18n";
 import { api } from "./ui";
 import { useMedia } from "./use-media";
+import { viewCache } from "@/lib/view-cache";
 import DatabaseCalendar from "./database-calendar";
 import { meetingHash, type MeetingListItem } from "./scheduling/meeting-format";
 import { PHONE_MEDIA } from "@/lib/phone-media";
@@ -61,18 +62,32 @@ export default function AllCalendarsScreen({ workspaceId, userId, meetings, navi
   const [listOpen, setListOpen] = useState<boolean | null>(null);
   const asked = useRef(0);
   const hiddenPages = prefs.hidden.filter((id) => id !== MEETINGS_CALENDAR).join(",");
+  // The request whose answer is on screen (kept answers: lib/view-cache.ts).
+  const shownKey = useRef("");
   const load = useCallback(async () => {
     if (!range) return;
     const ask = ++asked.current;
     const at = (day: string) => String(new Date(`${day}T00:00:00`).getTime());
+    const request = `calendars:${JSON.stringify([workspaceId, range, browserZone(), hiddenPages, meetings])}`;
+    type Kept = { data: AllCalendars; planned: MeetingListItem[] };
+    const kept = shownKey.current === request ? undefined : viewCache.get<Kept>(request);
+    if (kept) {
+      shownKey.current = request;
+      setData(kept.data);
+      setPlanned(kept.planned);
+      setFailed(false);
+    }
     const [found, list] = await Promise.allSettled([
       api<AllCalendars>("/api/home/calendars", { workspaceId, ...range, zone: browserZone(), hidden: hiddenPages ? hiddenPages.split(",") : [] }),
       meetings
         ? api<{ meetings: MeetingListItem[] }>(`/api/scheduling/meetings?${new URLSearchParams({ workspace: workspaceId, from: at(range.from), to: at(addDays(range.to, 1)) })}`)
         : Promise.resolve({ meetings: [] }),
     ]);
+    if (found.status === "fulfilled" && list.status === "fulfilled") viewCache.keep<Kept>(request, { data: found.value, planned: list.value.meetings });
+    else viewCache.drop(request);
     // A later range or choice was asked for meanwhile.
     if (ask !== asked.current) return;
+    shownKey.current = request;
     if (found.status === "fulfilled") setData(found.value);
     if (list.status === "fulfilled") setPlanned(list.value.meetings);
     setFailed(found.status === "rejected" || list.status === "rejected");
