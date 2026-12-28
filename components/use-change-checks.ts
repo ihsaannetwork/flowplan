@@ -1,8 +1,8 @@
 // The open tab's cheap change checks (#3, lib/change-watch.ts): every few
 // seconds while shown, at once when the device is back online, shared
 // between the tabs of a browser.
-import { useEffect, useRef, type RefObject } from "react";
-import { changeWatch, type StampMessage } from "@/lib/change-watch";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { changeWatch, ownChange, type StampMessage } from "@/lib/change-watch";
 import { visiblePoll } from "@/lib/visible-poll";
 import { localToday } from "@/lib/task-due";
 import type { Bootstrap } from "@/lib/types";
@@ -19,6 +19,8 @@ export function useChangeChecks(
   bootRef: RefObject<Bootstrap>,
   navigating: RefObject<boolean>,
   refresh: () => Promise<unknown>,
+  // A save of this tab whose result it applies itself is under way.
+  saving: () => boolean,
 ) {
   const seen = useRef(boot.changes);
   // What the newest bootstrap was built at needs no refresh.
@@ -37,7 +39,7 @@ export function useChangeChecks(
       },
       fetchStamp: async () => (await api<{ stamp: string }>(`/api/changes?workspace=${workspaceId}`)).stamp,
       refresh,
-      ready: () => !navigating.current,
+      ready: () => !navigating.current && !saving(),
       // A new day: tasks due today count anew without any change.
       stale: () => !!bootRef.current.taskDay && bootRef.current.taskDay !== localToday(),
       publish: (message) => channel?.postMessage(message),
@@ -55,5 +57,9 @@ export function useChangeChecks(
       window.removeEventListener("online", online);
       channel?.close();
     };
-  }, [enabled, workspaceId, bootRef, navigating, refresh]);
+  }, [enabled, workspaceId, bootRef, navigating, refresh, saving]);
+  // This tab wrote and shows the result already: nothing to load for it.
+  return useCallback((version: number) => {
+    seen.current = ownChange(seen.current, version);
+  }, []);
 }

@@ -22,6 +22,7 @@ import { useUserSettings } from "../user-context";
 import { DEFAULT_THEME_ID, FLOWPLAN_THEME, ThemeError, editableCopy, portableTheme, readThemeFile, serializeTheme, themeFileName, type ThemeEntry, type ThemeFile } from "@/lib/ui-theme";
 import type { ThemeFont } from "@/lib/workspace-theme";
 import type { EditorScope } from "./theme-editor";
+import { rememberThemes } from "@/lib/theme-choice";
 
 const ThemeEditor = dynamic(() => import("./theme-editor"), { ssr: false, loading: () => <p className="muted">…</p> });
 
@@ -51,7 +52,11 @@ export default function ThemesSection() {
   const load = useCallback(
     () =>
       api<View>("/api/command", { action: "theme.list", workspaceId })
-        .then(setView)
+        .then((list) => {
+          // So a choice applies before it is saved (#1).
+          rememberThemes(list.themes, list.fonts);
+          setView(list);
+        })
         .catch((e) => errorRef.current((e as Error).message)),
     [workspaceId],
   );
@@ -62,15 +67,12 @@ export default function ThemesSection() {
   const nameOf = useThemeName();
   const newScopes = (v: View): EditorScope[] => ["user", ...(v.canSetDefault ? (["workspace"] as const) : []), ...(v.canInstall ? (["instance"] as const) : [])];
 
+  // Not "busy": one choice after the other applies at once (#1).
   async function choose(themeId: string | null) {
-    setBusy(true);
     try {
       await mutate({ action: "theme.choose", workspaceId, themeId });
-      await load();
     } catch (e) {
       onError((e as Error).message);
-    } finally {
-      setBusy(false);
     }
   }
   async function setDefault(themeId: string) {
@@ -151,7 +153,7 @@ export default function ThemesSection() {
       ) : (
         <>
           <SettingRow anchor="theme-choice" id="theme-choice-select" label={t("Dein Theme", "Your theme")} description={t("In allen Arbeitsbereichen und auf allen Geräten.", "In every workspace and on every device.")}>
-            <Select id="theme-choice-select" className={CONTROL.md} value={view.choice ?? ""} disabled={busy} onChange={(e) => void choose(e.target.value || null)}>
+            <Select id="theme-choice-select" className={CONTROL.md} value={(boot.uiTheme ? boot.uiTheme.choice : view.choice) ?? ""} disabled={busy} onChange={(e) => void choose(e.target.value || null)}>
               <option value="">{t(`Wie der Arbeitsbereich (${activeName})`, `As the workspace (${activeName})`)}</option>
               {view.themes.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -174,7 +176,7 @@ export default function ThemesSection() {
           <ul className="theme-list" aria-label={t("Verfügbare Themes", "Available themes")}>
             {view.themes.map((entry) => {
               const theme = entry.theme ?? FLOWPLAN_THEME;
-              const active = entry.id === view.active;
+              const active = entry.id === (boot.uiTheme?.id ?? view.active);
               const description =
                 entry.scope === "builtin" && theme.description?.en
                   ? t(theme.description.de || theme.description.en, theme.description.en)

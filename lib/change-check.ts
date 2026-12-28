@@ -4,15 +4,17 @@
 // (cache_versions "changes"). A tab asks for the versions and loads the
 // bootstrap again only when they moved. Elsewhere (background jobs, other
 // writers) nothing is offered: the tab keeps its timed refresh.
-import { all, run } from "./db";
+import { all, one } from "./db";
 
 export const changeChecksOn = () => process.env.FLOWPLAN_CLOUDFLARE === "1" || process.env.FLOWPLAN_CHANGE_CHECK === "1";
 
+// Returns the new count: the tab whose request wrote knows from it that no
+// one else wrote since its last look (lib/change-watch.ts ownChange).
 export async function noteChange() {
-  await run(
-    "INSERT INTO cache_versions(name,version) VALUES('changes',?) ON CONFLICT(name) DO UPDATE SET version=excluded.version",
-    Math.floor(Math.random() * Number.MAX_SAFE_INTEGER),
+  const row = await one<{ version: number | string }>(
+    "INSERT INTO cache_versions(name,version) VALUES('changes',1) ON CONFLICT(name) DO UPDATE SET version=cache_versions.version+1 RETURNING version",
   );
+  return Number(row?.version ?? 0);
 }
 
 // What one person's tab of a workspace compares: the writes, rights, people

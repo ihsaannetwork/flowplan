@@ -631,6 +631,8 @@ export async function api<T = Record<string, unknown>>(
   headers: Record<string, string> = {},
   // Ends the request, and what the server does for it (the link check).
   signal?: AbortSignal,
+  // The answer's headers, where a caller needs them.
+  onResponse?: (response: Response) => void,
 ): Promise<T> {
   // Every change carries an Idempotency-Key (lib/idempotency-key.ts): the
   // body's own when the action already has one (retries, the offline queue).
@@ -655,6 +657,7 @@ export async function api<T = Record<string, unknown>>(
     r = await fetch(url, init);
   }
   if (body) noteOwnAction();
+  onResponse?.(r);
   const answer = await readAnswer<T>(r, url, body);
   // A page or record made here opens for editing (#938, lib/page-mode-client.ts).
   if (body && url === "/api/command") noteCreated(body, answer);

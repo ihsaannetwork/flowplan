@@ -434,7 +434,10 @@ import { setPageIconPrefLocal } from "@/lib/page-icon-pref-client";
 import { setExternalLinkIconLocal, useExternalLinkIcon } from "@/lib/external-link-icon-pref-client";
 import { primeDiscoveryPanels, setDiscoveryPanelsFromServer, takeOverDeviceChoice } from "@/lib/discovery-panels-prefs";
 import { primeDiscoveryFolds, setDiscoveryFoldsFromServer } from "@/lib/discovery-folds-client";
-import { afterOwnSaves } from "@/lib/own-setting-saves";
+import { afterOwnSaves, ownSettingSave } from "@/lib/own-setting-saves";
+import { themeChooser } from "@/lib/theme-choice";
+import type { BootTheme } from "@/lib/ui-themes-server";
+import { CHANGE_HEADER } from "@/lib/change-watch";
 import { setQuoteShortcutLocal } from "@/lib/quote-shortcut-pref-client";
 import { setEmbedConsent } from "@/lib/embed-consent";
 import { newOfficeFile, setOfficeOffer } from "@/lib/office-client";
@@ -2166,6 +2169,29 @@ export default function WorkspaceApp({
   // the server's message. Destructive and bulk changes then offer
   // "Rückgängig" (lib/undo.ts), unless the command is itself an undo.
   const undoRef = useRef<(plan: UndoPlan) => Promise<void>>(async () => {});
+  const ownChangeRef = useRef<(version: number) => void>(() => {});
+  const [themeSaver] = useState(() =>
+    themeChooser<BootTheme & { formattingToolbar?: Bootstrap["formattingToolbar"] }>({
+      current: () => bootRef.current.uiTheme!,
+      apply: (theme) => {
+        const { formattingToolbar, ...uiTheme } = theme as BootTheme & { formattingToolbar?: Bootstrap["formattingToolbar"] };
+        setBoot((b) => ({ ...b, uiTheme, ...(formattingToolbar ? { formattingToolbar } : {}) }));
+        bootRef.current = { ...bootRef.current, uiTheme };
+      },
+      // Counted as an own setting's save: a bootstrap asked before it ends
+      // is asked again (lib/own-setting-saves.ts).
+      send: (themeId) =>
+        ownSettingSave(
+          api<BootTheme & { formattingToolbar?: Bootstrap["formattingToolbar"] }>(
+            "/api/command",
+            { action: "theme.choose", workspaceId: currentWorkspace.current, themeId },
+            {},
+            undefined,
+            (r) => ownChangeRef.current(Number(r.headers.get(CHANGE_HEADER)) || 0),
+          ),
+        ),
+    }),
+  );
   // `refresh: false`: the caller reloads once itself when it is done – the
   // batches of a large import (lib/import-batches.ts).
   const mutate = useCallback(
@@ -2199,6 +2225,9 @@ export default function WorkspaceApp({
         return offlineQueue.enqueue(b, rows());
       // New pages, spaces, imports … need the server (#333): a calm note.
       if (needsServer(b) && deviceOffline()) throw new OfflineNotice();
+      // A theme applies at once and is saved behind it, without reloading
+      // the workspace (#1, lib/theme-choice.ts).
+      if (b.action === "theme.choose") return themeSaver.choose((b.themeId as string | null) ?? null);
       // Taken before the first await: callers may leave the page right after.
       const before = { boot: bootRef.current, data: dataRef.current };
       const openBefore = screenRef.current === "page" ? currentId.current : null;
@@ -3401,7 +3430,7 @@ export default function WorkspaceApp({
   // lib/change-watch.ts, Cloudflare Workers): the bootstrap then loads only
   // when something changed; the timed refresh is a rare safety net.
   const checks = !live && !!boot.changes;
-  useChangeChecks(checks && !signedOut, boot, bootRef, navigationPending, refresh);
+  ownChangeRef.current = useChangeChecks(checks && !signedOut, boot, bootRef, navigationPending, refresh, themeSaver.busy);
   useEffect(() => {
     // Paused while the tab is hidden, made up for when it is shown (#383).
     // One background refresh at a time: a slow one (or the day check's

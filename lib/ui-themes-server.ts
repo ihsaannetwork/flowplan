@@ -15,6 +15,7 @@ import { workspaceFonts } from "./workspace-fonts";
 import type { ThemeFont } from "./workspace-theme";
 import type { Identity } from "./types";
 import { userRow } from "./user-row";
+import { userFormattingToolbar } from "./user-formatting-toolbar";
 
 type Row = { id: string; scope: Exclude<ThemeScope, "builtin">; workspace_id: string | null; user_id: string | null; data: string; updated_at: number };
 
@@ -200,7 +201,9 @@ export async function chooseTheme(user: Identity, input: unknown, workspaceId: s
   if (choice && !BUILTIN_THEME_IDS.includes(choice) && !(await availableThemes(user.id, workspaceId)).some((e) => e.id === choice))
     throw bad("Dieses Theme gibt es nicht.", "This theme does not exist.", 404);
   await run("UPDATE users SET ui_theme=? WHERE id=?", choice, user.id);
-  return await bootTheme(user.id, workspaceId);
+  const theme = await bootTheme(user.id, workspaceId);
+  // With what follows from it, so the tab needs no bootstrap (#1).
+  return { ...theme, formattingToolbar: await userFormattingToolbar(user.id, themeToolbarDefault(theme)) };
 }
 // The workspace's default (owners): a built-in, the instance's or its own.
 export async function setWorkspaceTheme(user: Identity, workspaceId: string, input: unknown) {

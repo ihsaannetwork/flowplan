@@ -2,6 +2,17 @@
 // again only when it moved, the person's day changed or the answer says the
 // access is gone. Tabs of one browser share the answers, so several visible
 // windows do not each ask.
+// The header on the answer of a request that wrote.
+export const CHANGE_HEADER = "X-Flowplan-Change";
+
+// The stamp after this tab's own write number `version`: unchanged when
+// someone else wrote in between, so the next check loads that.
+export function ownChange(stamp: string | undefined, version: number) {
+  if (!stamp || !version) return stamp;
+  if (version === 1 && !stamp.includes("|changes:")) return stamp.replace(/^([^|]*)/, "$1|changes:1");
+  return stamp.replace(`|changes:${version - 1}|`, `|changes:${version}|`);
+}
+
 export type StampMessage = { workspaceId: string; stamp: string };
 export type ChangeWatchInput = {
   workspaceId: string;

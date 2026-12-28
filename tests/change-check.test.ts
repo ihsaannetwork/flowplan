@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { changeWatch, type StampMessage } from "../lib/change-watch";
+import { changeWatch, ownChange, type StampMessage } from "../lib/change-watch";
 
 process.env.FLOWPLAN_DATA_DIR = mkdtempSync(join(tmpdir(), "flowplan-change-check-"));
 const { run, id } = await import("../lib/db");
@@ -100,4 +100,17 @@ test("another tab's answer is used, another account's or workspace's is not", as
   state.clock += 10_000;
   await watch.check();
   assert.equal(state.refreshes, 2);
+});
+
+test("a tab's own write is not loaded again, someone else's in between is", async () => {
+  const owner = await account("own-write");
+  const wid = await createWorkspace(owner, "Own");
+  await noteChange();
+  const seen = await changeStamp(owner, wid);
+  const mine = await noteChange();
+  assert.equal(ownChange(seen, mine), await changeStamp(owner, wid));
+  await noteChange();
+  const later = await noteChange();
+  assert.notEqual(ownChange(await changeStamp(owner, wid), later + 5), "");
+  assert.equal(ownChange(seen, later), seen);
 });
