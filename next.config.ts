@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { zhHantCatalogComplete } from "./lib/zh-hant-auto";
+import { cloudflareExternalExclusions, cloudflareWebpack } from "./cloudflare/next-webpack";
 
 // What is running, shown in the administration: the version from
 // package.json and the commit – from the build (GIT_COMMIT in our Docker
@@ -46,6 +47,9 @@ const e2eBuild = process.env.FLOWPLAN_E2E_BUILD === "1";
 if (e2eBuild && process.env.FLOWPLAN_CHANNEL)
   throw new Error("FLOWPLAN_E2E_BUILD=1 is for the browser specs' build only, not for an image (FLOWPLAN_CHANNEL is set).");
 
+// The Cloudflare Workers build (open-next.config.ts, docs/cloudflare-workers.md).
+const cloudflare = process.env.FLOWPLAN_CLOUDFLARE === "1";
+
 // What the pages may ask the browser for (tests/calls.test.ts reads it).
 const PERMISSIONS_POLICY = "camera=(self), microphone=(self), display-capture=(self)";
 
@@ -78,6 +82,12 @@ const config: NextConfig = {
     // Always defined, also as "" – then the server's code holds the literal,
     // not a lookup of the variable at runtime (lib/e2e-build.ts).
     FLOWPLAN_E2E_BUILD: e2eBuild ? "1" : "",
+    // Likewise literal, so the Node.js build drops the Workers code.
+    FLOWPLAN_CLOUDFLARE: cloudflare ? "1" : "",
+    // Workers have no lasting disk, but writes to /tmp would succeed and be
+    // lost after the request. Below the read-only /bundle every write of a
+    // file fails instead, before anything refers to it.
+    ...(cloudflare ? { FLOWPLAN_DATA_DIR: "/bundle/no-local-disk" } : {}),
     // Browser detection of Traditional Chinese only once its catalogue is
     // translated (lib/zh-hant-auto.ts, #1057): "1" or "".
     FLOWPLAN_ZH_HANT_AUTO: zhHantCatalogComplete(JSON.parse(readFileSync("./locales/zh-Hant.json", "utf8")) as Record<string, unknown>) ? "1" : "",
@@ -150,7 +160,10 @@ const config: NextConfig = {
     // SheetJS (1 MB, only lib/sheet-numbers.ts, loaded on demand): once from
     // node_modules instead of a copy in each route's chunks.
     "xlsx",
-  ],
+  ].filter((name) => !cloudflare || !cloudflareExternalExclusions.includes(name)),
+  // Workers: shiki is bundled (external by default), since wrangler cannot
+  // resolve the chunks of its external copy; sharp so that its stub applies.
+  ...(cloudflare ? { webpack: cloudflareWebpack, transpilePackages: ["shiki", "sharp"] } : {}),
   // The PDF text worker loads pdf.js and its worker module at runtime (not
   // their minified twins or the scripting sandbox; an include here is kept
   // even where an exclude below matches it).

@@ -1,0 +1,25 @@
+// Copy to wrangler.jsonc (ignored by Git) and fill in your own values: the
+// Hyperdrive ID, the bucket name and APP_URL. No secrets in this file: set
+// them with `cf deploy --secrets-file` (FLOWPLAN_SETUP_TOKEN, FLOWPLAN_SECRETS_KEY).
+// docs/cloudflare-workers.md
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ihsaan-flowplan",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Create it with --caching-disabled: sessions and permissions must be fresh.
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "<HYPERDRIVE_ID>" }],
+  "r2_buckets": [{ "binding": "FLOWPLAN_FILES", "bucket_name": "ihsaan-flowplan-files" }],
+  "vars": {
+    "APP_URL": "https://flowplan.example.invalid",
+    // No worker threads.
+    "FLOWPLAN_WORKERS": "0",
+    // Nothing runs workflows or text recognition here.
+    "FLOWPLAN_WORKFLOWS": "off",
+    "FLOWPLAN_OCR": "0",
+    // Required by the AGPL: the published source of the deployed revision.
+    "FLOWPLAN_SOURCE_URL": "https://github.com/mwijanarko1/flowplan/tree/<DEPLOYED_COMMIT>"
+  }
+}
